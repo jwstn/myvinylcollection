@@ -142,6 +142,46 @@ function InputGroupInput({
   )
 }
 
+type TagInputProps = {
+  id: string
+  name: string
+  placeholder?: string
+  onChange: (value: string[]) => void
+  onBlur: () => void
+  value: string[]
+}
+
+function InputGroupTagInput(props: TagInputProps) {
+  const [inputValue, setInputValue] = React.useState("")
+
+  function handleEnter(value: string) {
+    const trimmed = value.trim()
+    if (trimmed.length <= 0) {
+      return
+    }
+    props.onChange([...props.value, trimmed])
+    setInputValue("")
+  }
+
+  return (
+    <React.Fragment>
+      <InputGroupInput
+        id={props.id}
+        name={props.name}
+        placeholder={props.placeholder}
+        value={inputValue}
+        onChange={({ target }) => setInputValue(target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault()
+            handleEnter(event.currentTarget.value)
+          }
+        }}
+      />
+    </React.Fragment>
+  )
+}
+
 function InputGroupTextarea({
   className,
   ...props
@@ -159,6 +199,7 @@ function InputGroupTextarea({
 }
 
 export {
+  InputGroupTagInput,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
