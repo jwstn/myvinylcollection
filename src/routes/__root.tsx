@@ -51,7 +51,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="w-dvw h-dvh">
         <div className="mx-auto container px-4">
           <Navigation />
-          {children}
+          <main className="lg:max-w-4xl">{children}</main>
           <Toaster position="bottom-right" richColors />
         </div>
         <TanStackDevtools

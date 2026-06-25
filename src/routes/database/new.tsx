@@ -9,10 +9,13 @@ import * as z from "zod"
 import { toast } from "sonner"
 import {
   Field,
+  FieldContent,
   FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
 } from "#/components/ui/field"
 import { Input } from "#/components/ui/input"
 import {
@@ -33,7 +36,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "#/components/ui/popover"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, XIcon } from "lucide-react"
 import { Calendar } from "#/components/ui/calendar"
 import { formatDate, isValidDate } from "#/lib/utils"
 import { useState } from "react"
@@ -58,6 +61,11 @@ const formSchema = z.object({
   description: z.string().max(MAX_DESCRIPTION_LENGTH),
   genre: z.array(z.string()).min(0),
   productLabel: z.string(),
+  tracklist: z.array(
+    z.object({
+      title: z.string(),
+    })
+  ),
   releaseDate: z.string(),
 })
 
@@ -71,6 +79,7 @@ function RouteComponent() {
       artist: "",
       productLabel: "",
       genre: [] as string[],
+      tracklist: [{ title: "" }],
       description: "",
       releaseDate: "2001-04-17",
     },
@@ -194,6 +203,7 @@ function RouteComponent() {
             )
           }}
         />
+
         <form.Field
           name="releaseDate"
           children={(field) => {
@@ -257,6 +267,92 @@ function RouteComponent() {
                 </InputGroup>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
+            )
+          }}
+        />
+        <form.Field
+          name="tracklist"
+          mode="array"
+          children={(field) => {
+            const isInvalid =
+              field.state.meta.isTouched && !field.state.meta.isValid
+            return (
+              <FieldSet data-invalid={isInvalid}>
+                <FieldLegend variant="label">Tracklist</FieldLegend>
+                <FieldDescription>
+                  Add the tracklist of given vinyl.
+                </FieldDescription>
+                <FieldGroup className="gap-4">
+                  {field.state.value.map((_, index) => (
+                    <form.Field
+                      key={index}
+                      name={`tracklist[${index}].title`}
+                      children={(subField) => {
+                        const isSubFieldInvalid =
+                          subField.state.meta.isTouched &&
+                          !subField.state.meta.isValid
+                        return (
+                          <Field
+                            orientation="horizontal"
+                            data-invalid={isSubFieldInvalid}
+                          >
+                            <FieldContent>
+                              <InputGroup>
+                                <InputGroupInput
+                                  id={`tracklist-subfield-${index}`}
+                                  name={subField.name}
+                                  value={subField.state.value}
+                                  onBlur={subField.handleBlur}
+                                  onChange={(event) =>
+                                    subField.handleChange(event.target.value)
+                                  }
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      event.preventDefault()
+                                      field.pushValue({ title: "" })
+                                    }
+                                  }}
+                                  aria-invalid={isSubFieldInvalid}
+                                  placeholder="Hey ya!"
+                                  type="text"
+                                />
+                                {field.state.value.length > 1 && (
+                                  <InputGroupAddon align="inline-end">
+                                    <InputGroupButton
+                                      type="button"
+                                      variant="ghost"
+                                      size="icon-xs"
+                                      onClick={() => field.removeValue(index)}
+                                      aria-label={`Remove song ${index + 1} from tracklist`}
+                                    >
+                                      <XIcon />
+                                    </InputGroupButton>
+                                  </InputGroupAddon>
+                                )}
+                              </InputGroup>
+                              {isSubFieldInvalid && (
+                                <FieldError
+                                  errors={subField.state.meta.errors}
+                                />
+                              )}
+                            </FieldContent>
+                          </Field>
+                        )
+                      }}
+                    />
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => field.pushValue({ title: "" })}
+                    disabled={field.state.value.length >= 5}
+                  >
+                    Add Song
+                  </Button>
+                </FieldGroup>
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+              </FieldSet>
             )
           }}
         />
