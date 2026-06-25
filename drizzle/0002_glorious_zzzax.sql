@@ -1,0 +1,1 @@
+ALTER TABLE `genre` RENAME COLUMN "email_verified" TO "is_new";

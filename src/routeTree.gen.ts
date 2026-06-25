@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DatabaseIndexRouteImport } from './routes/database/index'
 import { Route as DatabaseNewRouteImport } from './routes/database/new'
+import { Route as ApiGenreRouteImport } from './routes/api/genre'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const DatabaseNewRoute = DatabaseNewRouteImport.update({
   path: '/database/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiGenreRoute = ApiGenreRouteImport.update({
+  id: '/api/genre',
+  path: '/api/genre',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -37,12 +43,14 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/api/genre': typeof ApiGenreRoute
   '/database/new': typeof DatabaseNewRoute
   '/database/': typeof DatabaseIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/api/genre': typeof ApiGenreRoute
   '/database/new': typeof DatabaseNewRoute
   '/database': typeof DatabaseIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -50,20 +58,28 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/api/genre': typeof ApiGenreRoute
   '/database/new': typeof DatabaseNewRoute
   '/database/': typeof DatabaseIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/database/new' | '/database/' | '/api/auth/$'
+  fullPaths: '/' | '/api/genre' | '/database/new' | '/database/' | '/api/auth/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/database/new' | '/database' | '/api/auth/$'
-  id: '__root__' | '/' | '/database/new' | '/database/' | '/api/auth/$'
+  to: '/' | '/api/genre' | '/database/new' | '/database' | '/api/auth/$'
+  id:
+    | '__root__'
+    | '/'
+    | '/api/genre'
+    | '/database/new'
+    | '/database/'
+    | '/api/auth/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ApiGenreRoute: typeof ApiGenreRoute
   DatabaseNewRoute: typeof DatabaseNewRoute
   DatabaseIndexRoute: typeof DatabaseIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -92,6 +108,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DatabaseNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/genre': {
+      id: '/api/genre'
+      path: '/api/genre'
+      fullPath: '/api/genre'
+      preLoaderRoute: typeof ApiGenreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -104,6 +127,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ApiGenreRoute: ApiGenreRoute,
   DatabaseNewRoute: DatabaseNewRoute,
   DatabaseIndexRoute: DatabaseIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
