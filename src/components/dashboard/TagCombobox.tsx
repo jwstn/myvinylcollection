@@ -14,17 +14,13 @@ import {
 import { useMutation } from "@tanstack/react-query"
 import { apiClient } from "#/lib/api-client"
 import { PlusIcon } from "lucide-react"
-
-type Item = {
-  id: number
-  value: string
-  creatable?: string
-}
+import type { Item } from "#/routes/database/types"
+import { toId } from "#/lib/utils"
 
 type Props = {
   items: Item[]
-  values: string[]
-  handleChange: (value: string[]) => void
+  values: Item[]
+  handleChange: (value: Item[]) => void
 }
 
 export default function TagCombobox(props: Props) {
@@ -53,26 +49,31 @@ export default function TagCombobox(props: Props) {
     if (existing) {
       setSelected((prev) =>
         prev.some((item) =>
-          item.id === existing.id ? prev : [...prev, existing]
+          item.title === existing.title ? prev : [...prev, existing]
         )
       )
     }
     setState("")
-    addGenreMutation.mutate(normalized)
-    props.handleChange(selected.map((genre) => genre.value))
+    addGenreMutation.mutate({ title: toId(normalized), value: normalized })
+    props.handleChange(selected.map((genre) => genre))
     return
   }
 
   const addGenreMutation = useMutation({
     // actuall async stuff
-    mutationFn: async (newGenre: string) => {
+    mutationFn: async (newGenre: Item) => {
       return await apiClient
-        .post("/api/genre", { json: { value: newGenre } })
+        .post("/api/genre", {
+          json: { title: newGenre.title, value: newGenre.creatable },
+        })
         .json()
     },
     // optimstic stuff
-    onMutate: async (newGenreName, context) => {
-      const newGenre = { value: newGenreName, id: newGenreName }
+    onMutate: async ({ title, creatable }, context) => {
+      const newGenre = {
+        value: creatable,
+        id: toId(title),
+      }
       await context.client.cancelQueries({ queryKey: ["genre"] })
       const previousGenre = context.client.getQueryData(["genre"])
       context.client.setQueryData(["genre"], (old) => [...old, newGenre])
@@ -80,8 +81,18 @@ export default function TagCombobox(props: Props) {
     },
     onError: (error, newGenre, onMutationResult, context) => {
       context.client.setQueryData(["genre"], onMutationResult?.previousGenre)
+      setSelected((prev) => prev.filter((p) => p.value === newGenre.value))
+      props.handleChange(selected)
+      if (error) {
+        console.error(error)
+        throw new Error(error.message)
+      }
     },
     onSettled: (data, error, variables, onMutationResult, context) => {
+      if (error) {
+        console.error(error)
+        throw new Error(error.message)
+      }
       context.client.invalidateQueries({ queryKey: ["genre"] })
       return onMutationResult?.newGenre.value
     },
@@ -99,7 +110,7 @@ export default function TagCombobox(props: Props) {
           ...props.items,
           {
             creatable: trimmed,
-            id: `create:${lowered}`,
+            title: toId(lowered),
             value: `Create "${trimmed}"`,
           },
         ]
@@ -113,13 +124,13 @@ export default function TagCombobox(props: Props) {
         const creatableSelection = next.find(
           (item) =>
             item.creatable &&
-            !selected.some((current) => current.id === item.id)
+            !selected.some((current) => current.title === item.title)
         )
 
         if (creatableSelection?.creatable) {
-          addGenreMutation.mutate(creatableSelection.creatable)
-          props.handleChange(next.map((genre) => genre.value))
+          addGenreMutation.mutate(creatableSelection)
         }
+        props.handleChange(next)
         setSelected(next)
         setState("")
       }}
@@ -136,7 +147,7 @@ export default function TagCombobox(props: Props) {
           {(values) => (
             <Fragment>
               {values.map((item: Item) => (
-                <ComboboxChip key={item.id}>
+                <ComboboxChip key={item.title}>
                   {item.creatable ?? item.value}
                 </ComboboxChip>
               ))}

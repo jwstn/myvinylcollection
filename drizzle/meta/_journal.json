@@ -36,6 +36,20 @@
       "when": 1782394551307,
       "tag": "0004_dizzy_siren",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1782422561952,
+      "tag": "0005_graceful_human_cannonball",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1782423697420,
+      "tag": "0006_tidy_fantastic_four",
+      "breakpoints": true
     }
   ]
 }

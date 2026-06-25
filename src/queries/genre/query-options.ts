@@ -6,7 +6,6 @@ import { z } from "zod"
 
 export const getGenre = createServerFn({ method: "GET" }).handler(async () => {
   const allGenre = await db.select().from(genre)
-  console.log(allGenre)
   return allGenre
 })
 
@@ -19,16 +18,18 @@ export function getGenreOptions() {
 }
 
 const UpdateGenreSchema = z.object({
+  title: z.string(),
   value: z.string(),
 })
 
 export const updateGenre = createServerFn({ method: "POST" })
   .validator(UpdateGenreSchema)
   .handler(async ({ data }) => {
+    console.log(data, "[data in updateGenre]")
     const newGenres = await db
       .insert(genre)
-      .values({ value: data.value })
+      .values({ title: data.title, value: data.value })
       .onConflictDoNothing()
-      .returning({ id: genre.id, value: genre.value })
+      .returning({ title: genre.title, value: genre.value })
     return newGenres
   })

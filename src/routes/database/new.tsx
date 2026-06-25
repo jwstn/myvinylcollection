@@ -40,6 +40,7 @@ import { CalendarIcon, XIcon } from "lucide-react"
 import { Calendar } from "#/components/ui/calendar"
 import { formatDate, isValidDate } from "#/lib/utils"
 import { useState } from "react"
+import type { Item } from "./-types"
 
 export const Route = createFileRoute("/database/new")({
   loader: async ({ context }) => {
@@ -59,7 +60,7 @@ const formSchema = z.object({
   title: z.string(),
   artist: z.string(),
   description: z.string().max(MAX_DESCRIPTION_LENGTH),
-  genre: z.array(z.string()).min(0),
+  genre: z.array(z.object({ title: z.string(), value: z.string() })).min(0),
   productLabel: z.string(),
   tracklist: z.array(
     z.object({
@@ -67,40 +68,37 @@ const formSchema = z.object({
     })
   ),
   releaseDate: z.string(),
+  recordDate: z.string(),
 })
 
 function RouteComponent() {
   const genre = useSuspenseQuery(getGenreOptions())
-  const [dateDialogState, setDateDialogState] = useState(false)
+  const [releaseDateDialogState, setReleaseDateDialogState] = useState(false)
+  const [releaseDateValue, setReleaseDateValue] = useState(
+    formatDate(new Date("2001-04-17"))
+  )
+  const [recordDateDialogState, setRecordDateDialogState] = useState(false)
+  const [recordDateValue, setRecordDateValue] = useState(
+    formatDate(new Date("1996-04-19"))
+  )
 
   const form = useForm({
     defaultValues: {
       title: "",
       artist: "",
       productLabel: "",
-      genre: [] as string[],
+      genre: [] as Item[],
       tracklist: [{ title: "" }],
       description: "",
-      releaseDate: "2001-04-17",
+      releaseDate: formatDate(new Date("2001-04-17")),
+      recordDate: formatDate(new Date("1996-04-19")),
     },
     validators: {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      const sanitized = {
-        ...value,
-        genre: value.genre.filter((s) => s.length > 0),
-        releaseDate: value.releaseDate,
-      }
-      const res = await fetch("/api/genre", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sanitized),
-      })
-      if (!res.ok) throw new Error("Failed to submit")
-      const data = await res.json()
       toast.success("Vinyl was added!", {
-        description: <pre>{JSON.stringify(data)}</pre>,
+        description: <pre>{JSON.stringify(value)}</pre>,
       })
     },
   })
@@ -187,9 +185,11 @@ function RouteComponent() {
           children={(field) => {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid
+
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel>Genre</FieldLabel>
+                <pre>{JSON.stringify(field.state.value, null, 2)}</pre>
                 <TagCombobox
                   items={genre.data}
                   values={field.state.value}
@@ -216,29 +216,30 @@ function RouteComponent() {
                   <InputGroupInput
                     id={field.name}
                     name={field.name}
-                    value={field.state.value}
-                    placeholder="April 17, 2001"
+                    value={releaseDateValue}
                     onChange={(event) => {
+                      setReleaseDateValue(event.target.value)
                       const date = new Date(event.target.value)
                       if (isValidDate(date)) {
-                        field.handleChange(formatDate(date))
+                        field.handleChange(event.target.value)
                       }
                     }}
+                    placeholder="April 17, 2001"
                     onKeyDown={(event) => {
                       if (event.key === "ArrowDown") {
                         event.preventDefault()
-                        setDateDialogState(true)
+                        setReleaseDateDialogState(true)
                       }
                     }}
                   />
                   <InputGroupAddon align={"inline-end"}>
                     <Popover
-                      open={dateDialogState}
-                      onOpenChange={setDateDialogState}
+                      open={releaseDateDialogState}
+                      onOpenChange={setReleaseDateDialogState}
                     >
                       <PopoverTrigger asChild>
                         <InputGroupButton
-                          id="date-picker"
+                          id="release-date-picker"
                           variant={"ghost"}
                           size={"icon-xs"}
                           aria-label="select date"
@@ -255,10 +256,16 @@ function RouteComponent() {
                       >
                         <Calendar
                           mode="single"
-                          selected={new Date(field.state.value)}
+                          selected={
+                            field.state.value
+                              ? new Date(field.state.value)
+                              : undefined
+                          }
                           onSelect={(date) => {
-                            field.handleChange(formatDate(date))
-                            setDateDialogState(false)
+                            if (date) {
+                              field.handleChange(formatDate(date))
+                              setReleaseDateDialogState(false)
+                            }
                           }}
                         />
                       </PopoverContent>
@@ -270,6 +277,81 @@ function RouteComponent() {
             )
           }}
         />
+
+        <form.Field
+          name="recordDate"
+          children={(field) => {
+            const isInvalid =
+              field.state.meta.isTouched && !field.state.meta.isValid
+            return (
+              <Field data-invalid={isInvalid}>
+                <FieldLabel htmlFor={field.name}>Record Date</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id={field.name}
+                    name={field.name}
+                    value={recordDateValue}
+                    onChange={(event) => {
+                      setRecordDateValue(event.target.value)
+                      const date = new Date(event.target.value)
+                      if (isValidDate(date)) {
+                        field.handleChange(event.target.value)
+                      }
+                    }}
+                    placeholder="April 17, 2001"
+                    onKeyDown={(event) => {
+                      if (event.key === "ArrowDown") {
+                        event.preventDefault()
+                        setRecordDateDialogState(true)
+                      }
+                    }}
+                  />
+                  <InputGroupAddon align={"inline-end"}>
+                    <Popover
+                      open={recordDateDialogState}
+                      onOpenChange={setRecordDateDialogState}
+                    >
+                      <PopoverTrigger asChild>
+                        <InputGroupButton
+                          id="release-date-picker"
+                          variant={"ghost"}
+                          size={"icon-xs"}
+                          aria-label="select date"
+                        >
+                          <CalendarIcon />
+                          <span className="sr-only">Select Date</span>
+                        </InputGroupButton>
+                      </PopoverTrigger>
+                      <PopoverContent
+                        className="w-auto overflow-hidden p-0"
+                        align="end"
+                        alignOffset={-8}
+                        sideOffset={10}
+                      >
+                        <Calendar
+                          mode="single"
+                          selected={
+                            field.state.value
+                              ? new Date(field.state.value)
+                              : undefined
+                          }
+                          onSelect={(date) => {
+                            if (date) {
+                              field.handleChange(formatDate(date))
+                              setRecordDateDialogState(false)
+                            }
+                          }}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  </InputGroupAddon>
+                </InputGroup>
+                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+              </Field>
+            )
+          }}
+        />
+
         <form.Field
           name="tracklist"
           mode="array"
@@ -346,7 +428,6 @@ function RouteComponent() {
                     variant="outline"
                     size="sm"
                     onClick={() => field.pushValue({ title: "" })}
-                    disabled={field.state.value.length >= 5}
                   >
                     Add Song
                   </Button>

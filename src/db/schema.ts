@@ -124,8 +124,8 @@ export const vinyl = sqliteTable("vinyl", {
 })
 
 export const genre = sqliteTable("genre", {
-  id: integer("id").primaryKey(),
-  value: text("title").notNull().unique(),
+  title: text("title").primaryKey(),
+  value: text("value").notNull().unique(),
 })
 
 export const vinylGenre = sqliteTable(
@@ -136,7 +136,7 @@ export const vinylGenre = sqliteTable(
       .references(() => vinyl.id, { onDelete: "cascade" }),
     genreId: text("genre_id")
       .notNull()
-      .references(() => genre.id, { onDelete: "cascade" }),
+      .references(() => genre.title, { onDelete: "cascade" }),
   },
   (table) => ({
     pk: primaryKey({ columns: [table.vinylId, table.genreId] }),
@@ -158,6 +158,6 @@ export const vinylGenreRelations = relations(vinylGenre, ({ one }) => ({
   }),
   genre: one(genre, {
     fields: [vinylGenre.genreId],
-    references: [genre.id],
+    references: [genre.title],
   }),
 }))

@@ -14,8 +14,8 @@ export const Route = createFileRoute("/api/genre")({
         )
       },
       POST: async ({ request }) => {
-        const body = (await request.json()) as { value: string }
-        await updateGenre({ data: { value: body.value } })
+        const body = (await request.json()) as { title: string; value: string }
+        await updateGenre({ data: { value: body.value, title: body.title } })
         return new Response(JSON.stringify(body), {
           headers: { "Content-Type": "application/json" },
         })
