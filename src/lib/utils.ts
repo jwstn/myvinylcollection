@@ -25,10 +25,6 @@ export function isValidDate(date: Date | undefined) {
   return !isNaN(date.getTime())
 }
 
-export function toId(input: string) {
-  return input
-    .split(" ")
-    .filter(Boolean)
-    .join("-")
-    .toLocaleLowerCase()
+export function toLowerCaseId(input: string) {
+  return input.split(" ").filter(Boolean).join("-").toLocaleLowerCase()
 }

@@ -1,13 +1,20 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router"
 import { getGenresOptions } from "#/queries/genre/query-options"
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { buttonVariants } from "#/components/ui/button"
+import { toLowerCaseId } from "#/lib/utils"
 
 export const Route = createFileRoute("/home")({
+  loader: ({ location }) => {
+    return { locationHref: location.href }
+  },
   component: RouteComponent,
 })
 
 function RouteComponent() {
   const genresData = useSuspenseQuery(getGenresOptions())
+  const loaderData = Route.useLoaderData()
+
   return (
     <div>
       <h1 className="text-4xl font-bold">Recently added!</h1>
@@ -17,8 +24,23 @@ function RouteComponent() {
             key={genre.title}
             to="/home/$genreTitle"
             params={{ genreTitle: genre.title }}
+            activeOptions={{
+              includeHash: loaderData.locationHref.includes(
+                toLowerCaseId(genre.title)
+              ),
+            }}
           >
-            {genre.value}
+            {({ isActive }) => {
+              return (
+                <span
+                  className={buttonVariants({
+                    variant: isActive ? "default" : "secondary",
+                  })}
+                >
+                  {genre.value}
+                </span>
+              )
+            }}
           </Link>
         ))}
       </div>

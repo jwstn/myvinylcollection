@@ -15,7 +15,7 @@ import { useMutation } from "@tanstack/react-query"
 import { apiClient } from "#/lib/api-client"
 import { PlusIcon } from "lucide-react"
 import type { Item } from "#/routes/database/-types"
-import { toId } from "#/lib/utils"
+import { toLowerCaseId } from "#/lib/utils"
 
 type Props = {
   items: Item[]
@@ -54,7 +54,10 @@ export default function TagCombobox(props: Props) {
       )
     }
     setState("")
-    addGenreMutation.mutate({ title: toId(normalized), value: normalized })
+    addGenreMutation.mutate({
+      title: toLowerCaseId(normalized),
+      value: normalized,
+    })
     props.handleChange(selected.map((genre) => genre))
     return
   }
@@ -72,7 +75,7 @@ export default function TagCombobox(props: Props) {
     onMutate: async ({ title, creatable }, context) => {
       const newGenre = {
         value: creatable,
-        id: toId(title),
+        id: toLowerCaseId(title),
       }
       await context.client.cancelQueries({ queryKey: ["genre"] })
       const previousGenre = context.client.getQueryData(["genre"])
@@ -110,7 +113,7 @@ export default function TagCombobox(props: Props) {
           ...props.items,
           {
             creatable: trimmed,
-            title: toId(lowered),
+            title: toLowerCaseId(lowered),
             value: `Create "${trimmed}"`,
           },
         ]
