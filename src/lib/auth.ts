@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth"
 import { tanstackStartCookies } from "better-auth/tanstack-start"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { db } from "#/db"
+import * as schema from "#/db/schema.ts"
 
 export const auth = betterAuth({
   baseURL: "http://localhost:3000",
@@ -9,7 +10,9 @@ export const auth = betterAuth({
     enabled: true,
   },
   database: drizzleAdapter(db, {
-    provider: "sqlite",
+    provider: "pg",
+    transaction: true,
+    schema: { ...schema },
   }),
   plugins: [tanstackStartCookies()],
 })

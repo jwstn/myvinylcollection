@@ -9,12 +9,20 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as HomeRouteRouteImport } from './routes/home/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DatabaseIndexRouteImport } from './routes/database/index'
-import { Route as DatabaseNewRouteImport } from './routes/database/new'
+import { Route as HomeGenreTitleRouteImport } from './routes/home/$genreTitle'
 import { Route as ApiGenreRouteImport } from './routes/api/genre'
+import { Route as DatabaseVinylNewRouteImport } from './routes/database/vinyl/new'
+import { Route as DatabaseVinylVinylTitleRouteImport } from './routes/database/vinyl/$vinylTitle'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
+const HomeRouteRoute = HomeRouteRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -25,14 +33,24 @@ const DatabaseIndexRoute = DatabaseIndexRouteImport.update({
   path: '/database/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DatabaseNewRoute = DatabaseNewRouteImport.update({
-  id: '/database/new',
-  path: '/database/new',
-  getParentRoute: () => rootRouteImport,
+const HomeGenreTitleRoute = HomeGenreTitleRouteImport.update({
+  id: '/$genreTitle',
+  path: '/$genreTitle',
+  getParentRoute: () => HomeRouteRoute,
 } as any)
 const ApiGenreRoute = ApiGenreRouteImport.update({
   id: '/api/genre',
   path: '/api/genre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatabaseVinylNewRoute = DatabaseVinylNewRouteImport.update({
+  id: '/database/vinyl/new',
+  path: '/database/vinyl/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DatabaseVinylVinylTitleRoute = DatabaseVinylVinylTitleRouteImport.update({
+  id: '/database/vinyl/$vinylTitle',
+  path: '/database/vinyl/$vinylTitle',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -43,50 +61,87 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/home': typeof HomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
-  '/database/new': typeof DatabaseNewRoute
+  '/home/$genreTitle': typeof HomeGenreTitleRoute
   '/database/': typeof DatabaseIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/database/vinyl/$vinylTitle': typeof DatabaseVinylVinylTitleRoute
+  '/database/vinyl/new': typeof DatabaseVinylNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/home': typeof HomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
-  '/database/new': typeof DatabaseNewRoute
+  '/home/$genreTitle': typeof HomeGenreTitleRoute
   '/database': typeof DatabaseIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/database/vinyl/$vinylTitle': typeof DatabaseVinylVinylTitleRoute
+  '/database/vinyl/new': typeof DatabaseVinylNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/home': typeof HomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
-  '/database/new': typeof DatabaseNewRoute
+  '/home/$genreTitle': typeof HomeGenreTitleRoute
   '/database/': typeof DatabaseIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/database/vinyl/$vinylTitle': typeof DatabaseVinylVinylTitleRoute
+  '/database/vinyl/new': typeof DatabaseVinylNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/genre' | '/database/new' | '/database/' | '/api/auth/$'
+  fullPaths:
+    | '/'
+    | '/home'
+    | '/api/genre'
+    | '/home/$genreTitle'
+    | '/database/'
+    | '/api/auth/$'
+    | '/database/vinyl/$vinylTitle'
+    | '/database/vinyl/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/genre' | '/database/new' | '/database' | '/api/auth/$'
+  to:
+    | '/'
+    | '/home'
+    | '/api/genre'
+    | '/home/$genreTitle'
+    | '/database'
+    | '/api/auth/$'
+    | '/database/vinyl/$vinylTitle'
+    | '/database/vinyl/new'
   id:
     | '__root__'
     | '/'
+    | '/home'
     | '/api/genre'
-    | '/database/new'
+    | '/home/$genreTitle'
     | '/database/'
     | '/api/auth/$'
+    | '/database/vinyl/$vinylTitle'
+    | '/database/vinyl/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  HomeRouteRoute: typeof HomeRouteRouteWithChildren
   ApiGenreRoute: typeof ApiGenreRoute
-  DatabaseNewRoute: typeof DatabaseNewRoute
   DatabaseIndexRoute: typeof DatabaseIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  DatabaseVinylVinylTitleRoute: typeof DatabaseVinylVinylTitleRoute
+  DatabaseVinylNewRoute: typeof DatabaseVinylNewRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -101,18 +156,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DatabaseIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/database/new': {
-      id: '/database/new'
-      path: '/database/new'
-      fullPath: '/database/new'
-      preLoaderRoute: typeof DatabaseNewRouteImport
-      parentRoute: typeof rootRouteImport
+    '/home/$genreTitle': {
+      id: '/home/$genreTitle'
+      path: '/$genreTitle'
+      fullPath: '/home/$genreTitle'
+      preLoaderRoute: typeof HomeGenreTitleRouteImport
+      parentRoute: typeof HomeRouteRoute
     }
     '/api/genre': {
       id: '/api/genre'
       path: '/api/genre'
       fullPath: '/api/genre'
       preLoaderRoute: typeof ApiGenreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/database/vinyl/new': {
+      id: '/database/vinyl/new'
+      path: '/database/vinyl/new'
+      fullPath: '/database/vinyl/new'
+      preLoaderRoute: typeof DatabaseVinylNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/database/vinyl/$vinylTitle': {
+      id: '/database/vinyl/$vinylTitle'
+      path: '/database/vinyl/$vinylTitle'
+      fullPath: '/database/vinyl/$vinylTitle'
+      preLoaderRoute: typeof DatabaseVinylVinylTitleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -125,12 +194,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface HomeRouteRouteChildren {
+  HomeGenreTitleRoute: typeof HomeGenreTitleRoute
+}
+
+const HomeRouteRouteChildren: HomeRouteRouteChildren = {
+  HomeGenreTitleRoute: HomeGenreTitleRoute,
+}
+
+const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
+  HomeRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  HomeRouteRoute: HomeRouteRouteWithChildren,
   ApiGenreRoute: ApiGenreRoute,
-  DatabaseNewRoute: DatabaseNewRoute,
   DatabaseIndexRoute: DatabaseIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  DatabaseVinylVinylTitleRoute: DatabaseVinylVinylTitleRoute,
+  DatabaseVinylNewRoute: DatabaseVinylNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

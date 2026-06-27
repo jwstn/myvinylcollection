@@ -26,7 +26,7 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "#/components/ui/input-group"
-import { getGenreOptions } from "#/queries/genre/query-options"
+import { getGenresOptions } from "#/queries/genre/query-options"
 import { useSuspenseQuery } from "@tanstack/react-query"
 
 import TagCombobox from "#/components/dashboard/TagCombobox"
@@ -40,11 +40,12 @@ import { CalendarIcon, XIcon } from "lucide-react"
 import { Calendar } from "#/components/ui/calendar"
 import { formatDate, isValidDate } from "#/lib/utils"
 import { useState } from "react"
-import type { Item } from "./-types"
+import type { Item } from "#/routes/database/-types"
+import { createVinyl } from "#/queries/vinyl/server-fn"
 
-export const Route = createFileRoute("/database/new")({
+export const Route = createFileRoute("/database/vinyl/new")({
   loader: async ({ context }) => {
-    return context.queryClient.ensureQueryData(getGenreOptions())
+    return context.queryClient.ensureQueryData(getGenresOptions())
   },
   component: RouteComponent,
   errorComponent: ({ error }: ErrorComponentProps) => (
@@ -54,7 +55,7 @@ export const Route = createFileRoute("/database/new")({
   ),
 })
 
-const MAX_DESCRIPTION_LENGTH = 200
+const MAX_DESCRIPTION_LENGTH = 500
 
 const formSchema = z.object({
   title: z.string(),
@@ -72,7 +73,8 @@ const formSchema = z.object({
 })
 
 function RouteComponent() {
-  const genre = useSuspenseQuery(getGenreOptions())
+  const genre = useSuspenseQuery(getGenresOptions())
+
   const [releaseDateDialogState, setReleaseDateDialogState] = useState(false)
   const [releaseDateValue, setReleaseDateValue] = useState(
     formatDate(new Date("2001-04-17"))
@@ -84,12 +86,12 @@ function RouteComponent() {
 
   const form = useForm({
     defaultValues: {
-      title: "",
-      artist: "",
-      productLabel: "",
+      title: "Audioslave",
+      artist: "Audioslave",
+      productLabel: "Epic",
       genre: [] as Item[],
-      tracklist: [{ title: "" }],
-      description: "",
+      tracklist: [{ title: "Cochise" }],
+      description: "Test 123",
       releaseDate: formatDate(new Date("2001-04-17")),
       recordDate: formatDate(new Date("1996-04-19")),
     },
@@ -97,6 +99,7 @@ function RouteComponent() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
+      await createVinyl({ data: value })
       toast.success("Vinyl was added!", {
         description: <pre>{JSON.stringify(value)}</pre>,
       })
@@ -381,6 +384,14 @@ function RouteComponent() {
                             <FieldContent>
                               <InputGroup>
                                 <InputGroupInput
+                                  ref={(element: HTMLInputElement | null) => {
+                                    if (
+                                      element &&
+                                      index === field.state.value.length - 1
+                                    ) {
+                                      element.focus()
+                                    }
+                                  }}
                                   id={`tracklist-subfield-${index}`}
                                   name={subField.name}
                                   value={subField.state.value}

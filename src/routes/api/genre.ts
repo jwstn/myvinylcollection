@@ -1,4 +1,4 @@
-import { updateGenre } from "#/queries/genre/query-options"
+import { updateGenre } from "#/queries/genre/server-fn"
 import { createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/api/genre")({

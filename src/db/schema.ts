@@ -1,40 +1,41 @@
 import { relations, sql } from "drizzle-orm"
 import {
-  sqliteTable,
+  pgTable,
   text,
   integer,
+  bigint,
+  jsonb,
   index,
   primaryKey,
-} from "drizzle-orm/sqlite-core"
+} from "drizzle-orm/pg-core"
 
-export const user = sqliteTable("user", {
+export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  emailVerified: integer("email_verified", { mode: "boolean" })
-    .default(false)
-    .notNull(),
+  emailVerified: integer("email_verified").default(0).notNull(),
   image: text("image"),
-  createdAt: integer("created_at", { mode: "timestamp_ms" })
-    .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+  createdAt: bigint("created_at", { mode: "number" })
+    .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
     .notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-    .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-    .$onUpdate(() => /* @__PURE__ */ new Date())
+  updatedAt: bigint("updated_at", { mode: "number" })
+    .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+    .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
     .notNull(),
 })
 
-export const session = sqliteTable(
+export const session = pgTable(
   "session",
   {
     id: text("id").primaryKey(),
-    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+    expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
     token: text("token").notNull().unique(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+    createdAt: bigint("created_at", { mode: "number" })
+      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-      .$onUpdate(() => /* @__PURE__ */ new Date())
+    updatedAt: bigint("updated_at", { mode: "number" })
+      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+      .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
       .notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
@@ -45,7 +46,7 @@ export const session = sqliteTable(
   (table) => [index("session_userId_idx").on(table.userId)]
 )
 
-export const account = sqliteTable(
+export const account = pgTable(
   "account",
   {
     id: text("id").primaryKey(),
@@ -57,37 +58,36 @@ export const account = sqliteTable(
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: integer("access_token_expires_at", {
-      mode: "timestamp_ms",
-    }),
-    refreshTokenExpiresAt: integer("refresh_token_expires_at", {
-      mode: "timestamp_ms",
+    accessTokenExpiresAt: bigint("access_token_expires_at", { mode: "number" }),
+    refreshTokenExpiresAt: bigint("refresh_token_expires_at", {
+      mode: "number",
     }),
     scope: text("scope"),
     password: text("password"),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+    createdAt: bigint("created_at", { mode: "number" })
+      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-      .$onUpdate(() => /* @__PURE__ */ new Date())
+    updatedAt: bigint("updated_at", { mode: "number" })
+      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+      .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
       .notNull(),
   },
   (table) => [index("account_userId_idx").on(table.userId)]
 )
 
-export const verification = sqliteTable(
+export const verification = pgTable(
   "verification",
   {
     id: text("id").primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
-    expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-    createdAt: integer("created_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
+    expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
+    createdAt: bigint("created_at", { mode: "number" })
+      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
       .notNull(),
-    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
-      .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-      .$onUpdate(() => /* @__PURE__ */ new Date())
+    updatedAt: bigint("updated_at", { mode: "number" })
+      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+      .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
       .notNull(),
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)]
@@ -112,23 +112,23 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }))
 
-export const vinyl = sqliteTable("vinyl", {
+export const vinyl = pgTable("vinyl", {
   id: text("id").primaryKey(),
   title: text("title"),
   artist: text("artist"),
   label: text("label"),
+  tracklist: jsonb("tracklist").$type<Array<{ title: string }>>().default([]),
   description: text("description"),
-  releaseDate: integer("release_date", { mode: "timestamp_ms" })
-    .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
-    .notNull(),
+  releaseDate: bigint("release_date", { mode: "number" }).notNull(),
+  recordDate: bigint("record_date", { mode: "number" }).notNull(),
 })
 
-export const genre = sqliteTable("genre", {
+export const genre = pgTable("genre", {
   title: text("title").primaryKey(),
   value: text("value").notNull().unique(),
 })
 
-export const vinylGenre = sqliteTable(
+export const vinylGenre = pgTable(
   "vinyl_genre",
   {
     vinylId: text("vinyl_id")

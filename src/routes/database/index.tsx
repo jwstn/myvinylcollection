@@ -1,20 +1,38 @@
 import { Button } from "#/components/ui/button"
+import { getVinylsOptions } from "#/queries/vinyl/query-options"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 
 export const Route = createFileRoute("/database/")({
+  loader: async ({ context }) => {
+    return context.queryClient.ensureQueryData(getVinylsOptions())
+  },
   component: RouteComponent,
 })
 
 function RouteComponent() {
+  const vinylData = useSuspenseQuery(getVinylsOptions())
+
   return (
     <div className="container mx-auto">
       <div className="xl:max-w-2xl mx-auto p-2">
-        <div className="flex items-center flex-col justify-center mt-5">
-          <h1 className="mb-5 text-2xl">
-            Es konnten keine Vinyl's gefunden werden!
+        <div className="flex flex-col justify-center mt-5">
+          <h1 className="mb-5 text-2xl flex flex-col space-y-2">
+            {vinylData.data.map(
+              (vinyl) =>
+                vinyl.title && (
+                  <Link
+                    key={vinyl.title}
+                    to="/database/vinyl/$vinylTitle"
+                    params={{ vinylTitle: vinyl.title }}
+                  >
+                    {vinyl.title}
+                  </Link>
+                )
+            )}
           </h1>
-          <Link to="/database/new">
+          <Link to="/database/vinyl/new">
             <Button size="xl" className="text-xl">
               Vinyl Eintragen <Plus className="size-6" />
             </Button>

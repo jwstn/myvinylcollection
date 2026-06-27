@@ -1,0 +1,28 @@
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router"
+import { getGenresOptions } from "#/queries/genre/query-options"
+import { useSuspenseQuery } from "@tanstack/react-query"
+
+export const Route = createFileRoute("/home")({
+  component: RouteComponent,
+})
+
+function RouteComponent() {
+  const genresData = useSuspenseQuery(getGenresOptions())
+  return (
+    <div>
+      <h1 className="text-4xl font-bold">Recently added!</h1>
+      <div className="mt-10 flex gap-2">
+        {genresData.data.map((genre) => (
+          <Link
+            key={genre.title}
+            to="/home/$genreTitle"
+            params={{ genreTitle: genre.title }}
+          >
+            {genre.value}
+          </Link>
+        ))}
+      </div>
+      <Outlet />
+    </div>
+  )
+}

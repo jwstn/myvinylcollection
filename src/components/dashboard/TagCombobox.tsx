@@ -14,7 +14,7 @@ import {
 import { useMutation } from "@tanstack/react-query"
 import { apiClient } from "#/lib/api-client"
 import { PlusIcon } from "lucide-react"
-import type { Item } from "#/routes/database/types"
+import type { Item } from "#/routes/database/-types"
 import { toId } from "#/lib/utils"
 
 type Props = {
@@ -166,14 +166,14 @@ export default function TagCombobox(props: Props) {
         <ComboboxList>
           {(item) =>
             item.creatable ? (
-              <ComboboxItem key={item.id} value={item}>
+              <ComboboxItem key={item.title} value={item}>
                 <span>
                   <PlusIcon />
                 </span>
                 Create "{item.creatable}"
               </ComboboxItem>
             ) : (
-              <ComboboxItem key={item.id} value={item}>
+              <ComboboxItem key={item.title} value={item}>
                 {item.value}
               </ComboboxItem>
             )
