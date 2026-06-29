@@ -1,6 +1,7 @@
+import { VinylCard } from "#/components/vinyl/card"
 import { getVinylBaseOnGenreOptions } from "#/queries/vinyl/query-options"
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/home/$genreTitle")({
   loader: ({ params, context }) => {
@@ -20,9 +21,18 @@ function RouteComponent() {
     <div className="mt-4 flex flex-col space-y-2">
       {vinylBasedOnGenreData.data.map((vinylBasedOnGenre) => (
         <div key={vinylBasedOnGenre.vinyl.title}>
-          <div>
-            {vinylBasedOnGenre.vinyl.title} - {vinylBasedOnGenre.vinyl.artist}
-          </div>
+          {vinylBasedOnGenre.vinyl.title && (
+            <Link
+              to="/database/vinyl/$vinylTitle"
+              params={{ vinylTitle: vinylBasedOnGenre.vinyl.title }}
+            >
+              <VinylCard
+                artist={vinylBasedOnGenre.vinyl.artist}
+                title={vinylBasedOnGenre.vinyl.title}
+                genre={vinylBasedOnGenre.genre}
+              />
+            </Link>
+          )}
         </div>
       ))}
     </div>

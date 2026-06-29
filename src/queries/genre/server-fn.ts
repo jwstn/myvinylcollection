@@ -35,3 +35,9 @@ export const updateGenre = createServerFn({ method: "POST" })
       .returning({ title: genre.title, value: genre.value })
     return newGenres
   })
+
+export const getTop5Genres = createServerFn({ method: "GET" }).handler(
+  async () => {
+    return await db.select().from(genre).limit(5)
+  }
+)

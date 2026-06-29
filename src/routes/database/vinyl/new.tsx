@@ -29,7 +29,7 @@ import {
 import { getGenresOptions } from "#/queries/genre/query-options"
 import { useSuspenseQuery } from "@tanstack/react-query"
 
-import TagCombobox from "#/components/dashboard/TagCombobox"
+import TagCombobox from "#/components/database/TagCombobox"
 import { Button } from "#/components/ui/button"
 import {
   Popover,
