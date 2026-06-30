@@ -5,7 +5,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 
-export const Route = createFileRoute("/database/")({
+export const Route = createFileRoute("/_appLayout/database/")({
   loader: async ({ context }) => {
     return context.queryClient.ensureQueryData(getVinylsOptions())
   },
@@ -17,7 +17,7 @@ function RouteComponent() {
 
   return (
     <div className="container mx-auto">
-      <div className="xl:max-w-2xl mx-auto p-2">
+      <div className="xl:max-w-2xl p-2">
         <div className="flex flex-col justify-center mt-5">
           <h1 className="mb-5 text-2xl flex flex-col space-y-2">
             {vinylData.data.map(

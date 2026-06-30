@@ -3,7 +3,7 @@ import { getVinylBaseOnGenreOptions } from "#/queries/vinyl/query-options"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 
-export const Route = createFileRoute("/home/$genreTitle")({
+export const Route = createFileRoute("/_appLayout/home/$genreTitle")({
   loader: ({ params, context }) => {
     return context.queryClient.ensureQueryData(
       getVinylBaseOnGenreOptions(params.genreTitle)

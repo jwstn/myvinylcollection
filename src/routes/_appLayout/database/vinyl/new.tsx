@@ -40,10 +40,10 @@ import { CalendarIcon, XIcon } from "lucide-react"
 import { Calendar } from "#/components/ui/calendar"
 import { formatDate, isValidDate } from "#/lib/utils"
 import { useState } from "react"
-import type { Item } from "#/routes/database/-types"
+import type { Item } from "#/routes/_appLayout/database/-types"
 import { createVinyl } from "#/queries/vinyl/server-fn"
 
-export const Route = createFileRoute("/database/vinyl/new")({
+export const Route = createFileRoute("/_appLayout/database/vinyl/new")({
   loader: async ({ context }) => {
     return context.queryClient.ensureQueryData(getGenresOptions())
   },

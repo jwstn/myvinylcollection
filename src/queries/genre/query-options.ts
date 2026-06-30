@@ -20,7 +20,7 @@ export function getGenresOptions() {
 export function getTop5GenresOption() {
   return queryOptions({
     queryKey: ["genres"],
-    queryFn: () => getGenres(),
+    queryFn: () => getTop5Genres(),
     staleTime: 5 * 1000,
   })
 }

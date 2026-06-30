@@ -5,7 +5,6 @@ import {
 } from "@tanstack/react-router"
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools"
 import { TanStackDevtools } from "@tanstack/react-devtools"
-import Navigation from "#/components/navigation/nav"
 
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools"
 
@@ -49,11 +48,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="w-dvw h-dvh">
-        <div className="mx-auto container px-4">
-          <Navigation />
-          <main className="lg:max-w-4xl">{children}</main>
+        <main className="mx-auto container">
+          {children}
           <Toaster position="bottom-right" richColors />
-        </div>
+        </main>
         <TanStackDevtools
           config={{
             position: "bottom-right",

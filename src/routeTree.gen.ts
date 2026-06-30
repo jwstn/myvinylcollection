@@ -9,159 +9,190 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as HomeRouteRouteImport } from './routes/home/route'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as DatabaseIndexRouteImport } from './routes/database/index'
-import { Route as HomeGenreTitleRouteImport } from './routes/home/$genreTitle'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SigninRouteImport } from './routes/signin'
+import { Route as AppLayoutRouteRouteImport } from './routes/_appLayout/route'
+import { Route as AppLayoutIndexRouteImport } from './routes/_appLayout/index'
 import { Route as ApiGenreRouteImport } from './routes/api/genre'
-import { Route as DatabaseVinylNewRouteImport } from './routes/database/vinyl/new'
-import { Route as DatabaseVinylVinylTitleRouteImport } from './routes/database/vinyl/$vinylTitle'
+import { Route as AppLayoutHomeRouteRouteImport } from './routes/_appLayout/home/route'
+import { Route as AppLayoutDatabaseIndexRouteImport } from './routes/_appLayout/database/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AppLayoutHomeGenreTitleRouteImport } from './routes/_appLayout/home/$genreTitle'
+import { Route as AppLayoutDatabaseVinylNewRouteImport } from './routes/_appLayout/database/vinyl/new'
+import { Route as AppLayoutDatabaseVinylVinylTitleRouteImport } from './routes/_appLayout/database/vinyl/$vinylTitle'
 
-const HomeRouteRoute = HomeRouteRouteImport.update({
-  id: '/home',
-  path: '/home',
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const SigninRoute = SigninRouteImport.update({
+  id: '/signin',
+  path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppLayoutRouteRoute = AppLayoutRouteRouteImport.update({
+  id: '/_appLayout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppLayoutIndexRoute = AppLayoutIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DatabaseIndexRoute = DatabaseIndexRouteImport.update({
-  id: '/database/',
-  path: '/database/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomeGenreTitleRoute = HomeGenreTitleRouteImport.update({
-  id: '/$genreTitle',
-  path: '/$genreTitle',
-  getParentRoute: () => HomeRouteRoute,
+  getParentRoute: () => AppLayoutRouteRoute,
 } as any)
 const ApiGenreRoute = ApiGenreRouteImport.update({
   id: '/api/genre',
   path: '/api/genre',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DatabaseVinylNewRoute = DatabaseVinylNewRouteImport.update({
-  id: '/database/vinyl/new',
-  path: '/database/vinyl/new',
-  getParentRoute: () => rootRouteImport,
+const AppLayoutHomeRouteRoute = AppLayoutHomeRouteRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppLayoutRouteRoute,
 } as any)
-const DatabaseVinylVinylTitleRoute = DatabaseVinylVinylTitleRouteImport.update({
-  id: '/database/vinyl/$vinylTitle',
-  path: '/database/vinyl/$vinylTitle',
-  getParentRoute: () => rootRouteImport,
+const AppLayoutDatabaseIndexRoute = AppLayoutDatabaseIndexRouteImport.update({
+  id: '/database/',
+  path: '/database/',
+  getParentRoute: () => AppLayoutRouteRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppLayoutHomeGenreTitleRoute = AppLayoutHomeGenreTitleRouteImport.update({
+  id: '/$genreTitle',
+  path: '/$genreTitle',
+  getParentRoute: () => AppLayoutHomeRouteRoute,
+} as any)
+const AppLayoutDatabaseVinylNewRoute =
+  AppLayoutDatabaseVinylNewRouteImport.update({
+    id: '/database/vinyl/new',
+    path: '/database/vinyl/new',
+    getParentRoute: () => AppLayoutRouteRoute,
+  } as any)
+const AppLayoutDatabaseVinylVinylTitleRoute =
+  AppLayoutDatabaseVinylVinylTitleRouteImport.update({
+    id: '/database/vinyl/$vinylTitle',
+    path: '/database/vinyl/$vinylTitle',
+    getParentRoute: () => AppLayoutRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/home': typeof HomeRouteRouteWithChildren
+  '/': typeof AppLayoutIndexRoute
+  '/signin': typeof SigninRoute
+  '/signup': typeof SignupRoute
+  '/home': typeof AppLayoutHomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
-  '/home/$genreTitle': typeof HomeGenreTitleRoute
-  '/database/': typeof DatabaseIndexRoute
+  '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/database/vinyl/$vinylTitle': typeof DatabaseVinylVinylTitleRoute
-  '/database/vinyl/new': typeof DatabaseVinylNewRoute
+  '/database/': typeof AppLayoutDatabaseIndexRoute
+  '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
+  '/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/home': typeof HomeRouteRouteWithChildren
+  '/signin': typeof SigninRoute
+  '/signup': typeof SignupRoute
+  '/home': typeof AppLayoutHomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
-  '/home/$genreTitle': typeof HomeGenreTitleRoute
-  '/database': typeof DatabaseIndexRoute
+  '/': typeof AppLayoutIndexRoute
+  '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/database/vinyl/$vinylTitle': typeof DatabaseVinylVinylTitleRoute
-  '/database/vinyl/new': typeof DatabaseVinylNewRoute
+  '/database': typeof AppLayoutDatabaseIndexRoute
+  '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
+  '/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/home': typeof HomeRouteRouteWithChildren
+  '/_appLayout': typeof AppLayoutRouteRouteWithChildren
+  '/signin': typeof SigninRoute
+  '/signup': typeof SignupRoute
+  '/_appLayout/home': typeof AppLayoutHomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
-  '/home/$genreTitle': typeof HomeGenreTitleRoute
-  '/database/': typeof DatabaseIndexRoute
+  '/_appLayout/': typeof AppLayoutIndexRoute
+  '/_appLayout/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/database/vinyl/$vinylTitle': typeof DatabaseVinylVinylTitleRoute
-  '/database/vinyl/new': typeof DatabaseVinylNewRoute
+  '/_appLayout/database/': typeof AppLayoutDatabaseIndexRoute
+  '/_appLayout/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
+  '/_appLayout/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/signin'
+    | '/signup'
     | '/home'
     | '/api/genre'
     | '/home/$genreTitle'
-    | '/database/'
     | '/api/auth/$'
+    | '/database/'
     | '/database/vinyl/$vinylTitle'
     | '/database/vinyl/new'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
+    | '/signin'
+    | '/signup'
     | '/home'
     | '/api/genre'
+    | '/'
     | '/home/$genreTitle'
-    | '/database'
     | '/api/auth/$'
+    | '/database'
     | '/database/vinyl/$vinylTitle'
     | '/database/vinyl/new'
   id:
     | '__root__'
-    | '/'
-    | '/home'
+    | '/_appLayout'
+    | '/signin'
+    | '/signup'
+    | '/_appLayout/home'
     | '/api/genre'
-    | '/home/$genreTitle'
-    | '/database/'
+    | '/_appLayout/'
+    | '/_appLayout/home/$genreTitle'
     | '/api/auth/$'
-    | '/database/vinyl/$vinylTitle'
-    | '/database/vinyl/new'
+    | '/_appLayout/database/'
+    | '/_appLayout/database/vinyl/$vinylTitle'
+    | '/_appLayout/database/vinyl/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  HomeRouteRoute: typeof HomeRouteRouteWithChildren
+  AppLayoutRouteRoute: typeof AppLayoutRouteRouteWithChildren
+  SigninRoute: typeof SigninRoute
+  SignupRoute: typeof SignupRoute
   ApiGenreRoute: typeof ApiGenreRoute
-  DatabaseIndexRoute: typeof DatabaseIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  DatabaseVinylVinylTitleRoute: typeof DatabaseVinylVinylTitleRoute
-  DatabaseVinylNewRoute: typeof DatabaseVinylNewRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/home': {
-      id: '/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof HomeRouteRouteImport
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/signin': {
+      id: '/signin'
+      path: '/signin'
+      fullPath: '/signin'
+      preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_appLayout': {
+      id: '/_appLayout'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppLayoutRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_appLayout/': {
+      id: '/_appLayout/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/database/': {
-      id: '/database/'
-      path: '/database'
-      fullPath: '/database/'
-      preLoaderRoute: typeof DatabaseIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/home/$genreTitle': {
-      id: '/home/$genreTitle'
-      path: '/$genreTitle'
-      fullPath: '/home/$genreTitle'
-      preLoaderRoute: typeof HomeGenreTitleRouteImport
-      parentRoute: typeof HomeRouteRoute
+      preLoaderRoute: typeof AppLayoutIndexRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
     }
     '/api/genre': {
       id: '/api/genre'
@@ -170,19 +201,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGenreRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/database/vinyl/new': {
-      id: '/database/vinyl/new'
-      path: '/database/vinyl/new'
-      fullPath: '/database/vinyl/new'
-      preLoaderRoute: typeof DatabaseVinylNewRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_appLayout/home': {
+      id: '/_appLayout/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppLayoutHomeRouteRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
     }
-    '/database/vinyl/$vinylTitle': {
-      id: '/database/vinyl/$vinylTitle'
-      path: '/database/vinyl/$vinylTitle'
-      fullPath: '/database/vinyl/$vinylTitle'
-      preLoaderRoute: typeof DatabaseVinylVinylTitleRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_appLayout/database/': {
+      id: '/_appLayout/database/'
+      path: '/database'
+      fullPath: '/database/'
+      preLoaderRoute: typeof AppLayoutDatabaseIndexRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -191,29 +222,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_appLayout/home/$genreTitle': {
+      id: '/_appLayout/home/$genreTitle'
+      path: '/$genreTitle'
+      fullPath: '/home/$genreTitle'
+      preLoaderRoute: typeof AppLayoutHomeGenreTitleRouteImport
+      parentRoute: typeof AppLayoutHomeRouteRoute
+    }
+    '/_appLayout/database/vinyl/new': {
+      id: '/_appLayout/database/vinyl/new'
+      path: '/database/vinyl/new'
+      fullPath: '/database/vinyl/new'
+      preLoaderRoute: typeof AppLayoutDatabaseVinylNewRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
+    }
+    '/_appLayout/database/vinyl/$vinylTitle': {
+      id: '/_appLayout/database/vinyl/$vinylTitle'
+      path: '/database/vinyl/$vinylTitle'
+      fullPath: '/database/vinyl/$vinylTitle'
+      preLoaderRoute: typeof AppLayoutDatabaseVinylVinylTitleRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
+    }
   }
 }
 
-interface HomeRouteRouteChildren {
-  HomeGenreTitleRoute: typeof HomeGenreTitleRoute
+interface AppLayoutHomeRouteRouteChildren {
+  AppLayoutHomeGenreTitleRoute: typeof AppLayoutHomeGenreTitleRoute
 }
 
-const HomeRouteRouteChildren: HomeRouteRouteChildren = {
-  HomeGenreTitleRoute: HomeGenreTitleRoute,
+const AppLayoutHomeRouteRouteChildren: AppLayoutHomeRouteRouteChildren = {
+  AppLayoutHomeGenreTitleRoute: AppLayoutHomeGenreTitleRoute,
 }
 
-const HomeRouteRouteWithChildren = HomeRouteRoute._addFileChildren(
-  HomeRouteRouteChildren,
+const AppLayoutHomeRouteRouteWithChildren =
+  AppLayoutHomeRouteRoute._addFileChildren(AppLayoutHomeRouteRouteChildren)
+
+interface AppLayoutRouteRouteChildren {
+  AppLayoutHomeRouteRoute: typeof AppLayoutHomeRouteRouteWithChildren
+  AppLayoutIndexRoute: typeof AppLayoutIndexRoute
+  AppLayoutDatabaseIndexRoute: typeof AppLayoutDatabaseIndexRoute
+  AppLayoutDatabaseVinylVinylTitleRoute: typeof AppLayoutDatabaseVinylVinylTitleRoute
+  AppLayoutDatabaseVinylNewRoute: typeof AppLayoutDatabaseVinylNewRoute
+}
+
+const AppLayoutRouteRouteChildren: AppLayoutRouteRouteChildren = {
+  AppLayoutHomeRouteRoute: AppLayoutHomeRouteRouteWithChildren,
+  AppLayoutIndexRoute: AppLayoutIndexRoute,
+  AppLayoutDatabaseIndexRoute: AppLayoutDatabaseIndexRoute,
+  AppLayoutDatabaseVinylVinylTitleRoute: AppLayoutDatabaseVinylVinylTitleRoute,
+  AppLayoutDatabaseVinylNewRoute: AppLayoutDatabaseVinylNewRoute,
+}
+
+const AppLayoutRouteRouteWithChildren = AppLayoutRouteRoute._addFileChildren(
+  AppLayoutRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  HomeRouteRoute: HomeRouteRouteWithChildren,
+  AppLayoutRouteRoute: AppLayoutRouteRouteWithChildren,
+  SigninRoute: SigninRoute,
+  SignupRoute: SignupRoute,
   ApiGenreRoute: ApiGenreRoute,
-  DatabaseIndexRoute: DatabaseIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  DatabaseVinylVinylTitleRoute: DatabaseVinylVinylTitleRoute,
-  DatabaseVinylNewRoute: DatabaseVinylNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

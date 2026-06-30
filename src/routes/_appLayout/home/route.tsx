@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { buttonVariants } from "#/components/ui/button"
 import { toLowerCaseId } from "#/lib/utils"
 
-export const Route = createFileRoute("/home")({
+export const Route = createFileRoute("/_appLayout/home")({
   loader: ({ location }) => {
     return { locationHref: location.href }
   },
