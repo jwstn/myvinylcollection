@@ -14,6 +14,7 @@ import { Route as SigninRouteImport } from './routes/signin'
 import { Route as AppLayoutRouteRouteImport } from './routes/_appLayout/route'
 import { Route as AppLayoutIndexRouteImport } from './routes/_appLayout/index'
 import { Route as ApiGenreRouteImport } from './routes/api/genre'
+import { Route as AppLayoutProfileRouteImport } from './routes/_appLayout/profile'
 import { Route as AppLayoutHomeRouteRouteImport } from './routes/_appLayout/home/route'
 import { Route as AppLayoutDatabaseIndexRouteImport } from './routes/_appLayout/database/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -44,6 +45,11 @@ const ApiGenreRoute = ApiGenreRouteImport.update({
   id: '/api/genre',
   path: '/api/genre',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppLayoutProfileRoute = AppLayoutProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppLayoutRouteRoute,
 } as any)
 const AppLayoutHomeRouteRoute = AppLayoutHomeRouteRouteImport.update({
   id: '/home',
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
+  '/profile': typeof AppLayoutProfileRoute
   '/api/genre': typeof ApiGenreRoute
   '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
+  '/profile': typeof AppLayoutProfileRoute
   '/api/genre': typeof ApiGenreRoute
   '/': typeof AppLayoutIndexRoute
   '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/_appLayout/home': typeof AppLayoutHomeRouteRouteWithChildren
+  '/_appLayout/profile': typeof AppLayoutProfileRoute
   '/api/genre': typeof ApiGenreRoute
   '/_appLayout/': typeof AppLayoutIndexRoute
   '/_appLayout/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
@@ -123,6 +132,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/home'
+    | '/profile'
     | '/api/genre'
     | '/home/$genreTitle'
     | '/api/auth/$'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/home'
+    | '/profile'
     | '/api/genre'
     | '/'
     | '/home/$genreTitle'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/_appLayout/home'
+    | '/_appLayout/profile'
     | '/api/genre'
     | '/_appLayout/'
     | '/_appLayout/home/$genreTitle'
@@ -200,6 +212,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/genre'
       preLoaderRoute: typeof ApiGenreRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_appLayout/profile': {
+      id: '/_appLayout/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AppLayoutProfileRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
     }
     '/_appLayout/home': {
       id: '/_appLayout/home'
@@ -259,6 +278,7 @@ const AppLayoutHomeRouteRouteWithChildren =
 
 interface AppLayoutRouteRouteChildren {
   AppLayoutHomeRouteRoute: typeof AppLayoutHomeRouteRouteWithChildren
+  AppLayoutProfileRoute: typeof AppLayoutProfileRoute
   AppLayoutIndexRoute: typeof AppLayoutIndexRoute
   AppLayoutDatabaseIndexRoute: typeof AppLayoutDatabaseIndexRoute
   AppLayoutDatabaseVinylVinylTitleRoute: typeof AppLayoutDatabaseVinylVinylTitleRoute
@@ -267,6 +287,7 @@ interface AppLayoutRouteRouteChildren {
 
 const AppLayoutRouteRouteChildren: AppLayoutRouteRouteChildren = {
   AppLayoutHomeRouteRoute: AppLayoutHomeRouteRouteWithChildren,
+  AppLayoutProfileRoute: AppLayoutProfileRoute,
   AppLayoutIndexRoute: AppLayoutIndexRoute,
   AppLayoutDatabaseIndexRoute: AppLayoutDatabaseIndexRoute,
   AppLayoutDatabaseVinylVinylTitleRoute: AppLayoutDatabaseVinylVinylTitleRoute,
