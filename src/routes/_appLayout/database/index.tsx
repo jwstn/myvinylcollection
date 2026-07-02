@@ -1,14 +1,17 @@
-import { Button } from "#/components/ui/button"
-import { VinylCard } from "#/components/vinyl/card"
-import { getVinylsOptions } from "#/queries/vinyl/query-options"
+import * as Sentry from "@sentry/tanstackstart-react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
+import { Button } from "#/components/ui/button"
+import { VinylCard } from "#/components/vinyl/card"
+import { getVinylsOptions } from "#/queries/vinyl/query-options"
 
 export const Route = createFileRoute("/_appLayout/database/")({
-  loader: async ({ context }) => {
-    return context.queryClient.ensureQueryData(getVinylsOptions())
-  },
+  loader: async ({ context }) =>
+    Sentry.startSpan(
+      { name: "loader /_appLayout/database/", op: "function" },
+      () => context.queryClient.ensureQueryData(getVinylsOptions())
+    ),
   component: RouteComponent,
 })
 

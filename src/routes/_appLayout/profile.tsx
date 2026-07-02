@@ -1,19 +1,19 @@
-import { getSession } from "#/lib/auth.functions"
-import { createFileRoute, redirect } from "@tanstack/react-router"
+// import { getSession } from "#/lib/auth.functions"
+import { createFileRoute } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/_appLayout/profile")({
-  beforeLoad: async ({ location }) => {
-    const session = await getSession()
+  // beforeLoad: async ({ location }) => {
+  //   const session = await getSession()
 
-    if (!session) {
-      throw redirect({
-        to: "/signin",
-        search: { redirect: location.href },
-      })
-    }
+  //   if (!session) {
+  //     throw redirect({
+  //       to: "/signin",
+  //       search: { redirect: location.href },
+  //     })
+  //   }
 
-    return { user: session.user }
-  },
+  //   return { user: session.user }
+  // },
   component: RouteComponent,
 })
 

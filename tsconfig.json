@@ -3,7 +3,6 @@
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
-    "module": "ESNext",
     "paths": {
       "#/*": ["./src/*"],
     },
@@ -11,6 +10,7 @@
     "types": ["vite/client"],
 
     /* Bundler mode */
+    "module": "preserve",
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
@@ -23,5 +23,22 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "noUncheckedSideEffectImports": true,
+
+    /* effect optimisation */
+    "incremental": true,
+    "moduleDetection": "force",
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "sourceMap": true,
+
+    /* Plugins */
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "transform": "@effect/language-service/transform",
+        "namespaceImportPackages": ["effect", "@effect/*"],
+      },
+    ],
   },
+  // "$schema": "https://raw.githubusercontent.com/Effect-TS/language-service/refs/heads/main/schema.json",
 }
