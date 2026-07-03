@@ -34,7 +34,7 @@ function RouteComponent() {
                     <VinylCard
                       title={vinyl.title}
                       artist={vinyl.artist}
-                      genre={vinyl}
+                      genre={[]}
                     />
                   </Link>
                 )
