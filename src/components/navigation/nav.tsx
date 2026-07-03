@@ -18,7 +18,7 @@ export function NavLinkButton({
 
 export default function Nav() {
   return (
-    <div className="py-4 text-xl flex justify-between">
+    <nav className="py-4 text-xl flex justify-between">
       <div className="flex gap-2">
         <NavLinkButton to="/">Home</NavLinkButton>
         <NavLinkButton to="/database">Database</NavLinkButton>
@@ -26,6 +26,6 @@ export default function Nav() {
       <div>
         <HeaderUser />
       </div>
-    </div>
+    </nav>
   )
 }

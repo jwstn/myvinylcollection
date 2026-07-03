@@ -1,5 +1,5 @@
 {
-  "id": "29e63259-6e41-4a4b-925b-8dd57a0a0c5a",
+  "id": "aff53e67-132a-4801-b9e9-d179827f83cb",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -52,13 +52,13 @@
         },
         "access_token_expires_at": {
           "name": "access_token_expires_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
         "refresh_token_expires_at": {
           "name": "refresh_token_expires_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
@@ -76,17 +76,16 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
-          "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "notNull": true
         }
       },
       "indexes": {
@@ -172,7 +171,7 @@
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true
         },
@@ -184,17 +183,16 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
-          "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "notNull": true
         },
         "ip_address": {
           "name": "ip_address",
@@ -285,10 +283,10 @@
         },
         "email_verified": {
           "name": "email_verified",
-          "type": "integer",
+          "type": "boolean",
           "primaryKey": false,
           "notNull": true,
-          "default": 0
+          "default": false
         },
         "image": {
           "name": "image",
@@ -298,17 +296,17 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -351,23 +349,23 @@
         },
         "expires_at": {
           "name": "expires_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true
         },
         "created_at": {
           "name": "created_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "default": "now()"
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "bigint",
+          "type": "timestamp",
           "primaryKey": false,
           "notNull": true,
-          "default": "(floor(extract(epoch from now()) * 1000))::bigint"
+          "default": "now()"
         }
       },
       "indexes": {

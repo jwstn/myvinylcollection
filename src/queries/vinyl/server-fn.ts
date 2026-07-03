@@ -7,7 +7,7 @@ import {
   getVinylFlow,
   getVinylsFlow,
 } from "#/services/vinyl"
-import { effectRuntimeMiddleware } from "#/middleware/effect"
+import { viynlEffectRuntimeMiddleware } from "#/middleware/effect"
 
 const CreateVinylSchema = z.object({
   title: z.string(),
@@ -52,7 +52,7 @@ export const createVinyl = createServerFn({ method: "POST" })
   })
 
 export const getVinyls = createServerFn({ method: "GET" })
-  .middleware([effectRuntimeMiddleware])
+  .middleware([viynlEffectRuntimeMiddleware])
   .handler(async ({ context }) => {
     return await context.runEffect(getVinylsFlow)
   })
@@ -62,7 +62,7 @@ const GetVinylSchema = z.object({
 })
 
 export const getVinyl = createServerFn({ method: "GET" })
-  .middleware([effectRuntimeMiddleware])
+  .middleware([viynlEffectRuntimeMiddleware])
   .validator(GetVinylSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(getVinylFlow(data.title))
@@ -73,7 +73,7 @@ const GetVinylsBasedOnGenre = z.object({
 })
 
 export const getVinylsBasedOnGenre = createServerFn({ method: "GET" })
-  .middleware([effectRuntimeMiddleware])
+  .middleware([viynlEffectRuntimeMiddleware])
   .validator(GetVinylsBasedOnGenre)
   .handler(async ({ data, context }) => {
     return await context.runEffect(getVinylBasedOnGenreFlow(data.title))

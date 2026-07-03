@@ -1,26 +1,25 @@
-import { relations, sql } from "drizzle-orm"
+import { relations } from "drizzle-orm"
 import {
   pgTable,
   text,
-  integer,
   bigint,
   jsonb,
   index,
   primaryKey,
+  boolean,
+  timestamp,
 } from "drizzle-orm/pg-core"
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
-  emailVerified: integer("email_verified").default(0).notNull(),
+  emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
-  createdAt: bigint("created_at", { mode: "number" })
-    .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-    .notNull(),
-  updatedAt: bigint("updated_at", { mode: "number" })
-    .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-    .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
 })
 
@@ -28,14 +27,11 @@ export const session = pgTable(
   "session",
   {
     id: text("id").primaryKey(),
-    expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
     token: text("token").notNull().unique(),
-    createdAt: bigint("created_at", { mode: "number" })
-      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-      .notNull(),
-    updatedAt: bigint("updated_at", { mode: "number" })
-      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-      .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
@@ -58,18 +54,13 @@ export const account = pgTable(
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
     idToken: text("id_token"),
-    accessTokenExpiresAt: bigint("access_token_expires_at", { mode: "number" }),
-    refreshTokenExpiresAt: bigint("refresh_token_expires_at", {
-      mode: "number",
-    }),
+    accessTokenExpiresAt: timestamp("access_token_expires_at"),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at"),
     scope: text("scope"),
     password: text("password"),
-    createdAt: bigint("created_at", { mode: "number" })
-      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-      .notNull(),
-    updatedAt: bigint("updated_at", { mode: "number" })
-      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-      .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
   (table) => [index("account_userId_idx").on(table.userId)]
@@ -81,13 +72,11 @@ export const verification = pgTable(
     id: text("id").primaryKey(),
     identifier: text("identifier").notNull(),
     value: text("value").notNull(),
-    expiresAt: bigint("expires_at", { mode: "number" }).notNull(),
-    createdAt: bigint("created_at", { mode: "number" })
-      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-      .notNull(),
-    updatedAt: bigint("updated_at", { mode: "number" })
-      .default(sql`(floor(extract(epoch from now()) * 1000))::bigint`)
-      .$onUpdate(() => sql`(floor(extract(epoch from now()) * 1000))::bigint`)
+    expiresAt: timestamp("expires_at").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)]

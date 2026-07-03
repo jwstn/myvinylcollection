@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router"
 import Navigation from "#/components/navigation/nav"
+import { Fragment } from "react/jsx-runtime"
 
 export const Route = createFileRoute("/_appLayout")({
   component: RouteComponent,
@@ -7,9 +8,11 @@ export const Route = createFileRoute("/_appLayout")({
 
 function RouteComponent() {
   return (
-    <main className="lg:max-w-4xl">
+    <Fragment>
       <Navigation />
-      <Outlet />
-    </main>
+      <main className="lg:max-w-4xl">
+        <Outlet />
+      </main>
+    </Fragment>
   )
 }

@@ -2,25 +2,58 @@ import { Button } from "#/components/ui/button"
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldSeparator,
 } from "#/components/ui/field"
 import { Input } from "#/components/ui/input"
-import { cn } from "#/lib/utils"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { useForm } from "@tanstack/react-form"
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { GalleryVerticalEnd } from "lucide-react"
+import * as z from "zod"
+import { toast } from "sonner"
+import { signInUser } from "#/queries/user/server-fn"
 
 export const Route = createFileRoute("/signin")({
   component: RouteComponent,
 })
 
-function RouteComponent({ className, ...props }: React.ComponentProps<"div">) {
+const formSchema = z.object({
+  email: z.email(),
+  password: z
+    .string()
+    .min(8, { error: "Password needs to be 8 characters or longer" }),
+})
+
+function RouteComponent() {
+  const navigate = useNavigate()
+  const form = useForm({
+    defaultValues: {
+      email: "jwstn@mail.de",
+      password: "test1234",
+    },
+    validators: {
+      onBlur: formSchema,
+      onSubmit: formSchema,
+    },
+    onSubmit: async ({ value }) => {
+      await signInUser({ data: value })
+      toast.success("Logged in!")
+      navigate({ to: "/home" })
+    },
+  })
+
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
       <div className="w-full max-w-sm">
-        <div className={cn("flex flex-col gap-6", className)} {...props}>
-          <form>
+        <div className="flex flex-col gap-6">
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              form.handleSubmit()
+            }}
+          >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
                 <Link
@@ -39,15 +72,60 @@ function RouteComponent({ className, ...props }: React.ComponentProps<"div">) {
                   Don&apos;t have an account? <Link to="/signup">Sign up</Link>
                 </FieldDescription>
               </div>
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                />
-              </Field>
+              <form.Field name="email">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field aria-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        value={field.state.value}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                        type="email"
+                        placeholder="jwstn@mail.de"
+                        required
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              </form.Field>
+              <form.Field name="password">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field aria-invalid={isInvalid}>
+                      <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                      <Input
+                        id={field.name}
+                        name={field.name}
+                        value={field.state.value}
+                        onChange={(event) =>
+                          field.handleChange(event.target.value)
+                        }
+                        onBlur={field.handleBlur}
+                        aria-invalid={isInvalid}
+                        type="password"
+                        placeholder="******************"
+                        required
+                      />
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              </form.Field>
               <Field>
                 <Button type="submit">Sign in</Button>
               </Field>
