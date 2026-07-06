@@ -1,8 +1,12 @@
-import { db } from "#/db"
-import { genre } from "#/db/schema"
+import { genreEffectRuntimeMiddleware } from "#/middleware/effect"
+import {
+  createGenreFlow,
+  getGenreFlow,
+  getGenresFlow,
+  getTop5GenreFlow,
+} from "#/services/genre"
 
 import { createServerFn } from "@tanstack/react-start"
-import { eq } from "drizzle-orm"
 import { z } from "zod"
 
 const GetGenreSchema = z.object({
@@ -10,14 +14,17 @@ const GetGenreSchema = z.object({
 })
 
 export const getGenre = createServerFn({ method: "GET" })
+  .middleware([genreEffectRuntimeMiddleware])
   .validator(GetGenreSchema)
-  .handler(async ({ data }) => {
-    return await db.select().from(genre).where(eq(genre.title, data.title))
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(getGenreFlow(data.title))
   })
 
-export const getGenres = createServerFn({ method: "GET" }).handler(async () => {
-  return await db.select().from(genre)
-})
+export const getGenres = createServerFn({ method: "GET" })
+  .middleware([genreEffectRuntimeMiddleware])
+  .handler(async ({ context }) => {
+    return await context.runEffect(getGenresFlow)
+  })
 
 const UpdateGenreSchema = z.object({
   title: z.string(),
@@ -25,19 +32,14 @@ const UpdateGenreSchema = z.object({
 })
 
 export const updateGenre = createServerFn({ method: "POST" })
+  .middleware([genreEffectRuntimeMiddleware])
   .validator(UpdateGenreSchema)
-  .handler(async ({ data }) => {
-    console.log(data, "[data in updateGenre]")
-    const newGenres = await db
-      .insert(genre)
-      .values({ title: data.title, value: data.value })
-      .onConflictDoNothing()
-      .returning({ title: genre.title, value: genre.value })
-    return newGenres
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(createGenreFlow(data.title, data.value))
   })
 
-export const getTop5Genres = createServerFn({ method: "GET" }).handler(
-  async () => {
-    return await db.select().from(genre).limit(5)
-  }
-)
+export const getTop5Genres = createServerFn({ method: "GET" })
+  .middleware([genreEffectRuntimeMiddleware])
+  .handler(async ({ context }) => {
+    return await context.runEffect(getTop5GenreFlow)
+  })

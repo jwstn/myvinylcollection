@@ -49,16 +49,18 @@ const VinylError = Schema.Union([
   VinylCouldNotBeCreatedError,
 ])
 
-type VinylError = typeof VinylError.Type
+export type VinylError = typeof VinylError.Type
 
 export class VinylService extends Context.Service<
   VinylService,
   {
-    readonly getVinyl: (title: string) => Effect.Effect<Vinyl[], VinylError>
-    readonly getVinyls: () => Effect.Effect<Vinyl[], VinylError>
+    readonly getVinyl: (
+      title: string
+    ) => Effect.Effect<Vinyl[], VinylNotFoundError>
+    readonly getVinyls: () => Effect.Effect<Vinyl[], GenerelVinylError>
     readonly getVinylBasedOnGenre: (
       genreTitle: string
-    ) => Effect.Effect<VinylWithGenre[], VinylError>
+    ) => Effect.Effect<VinylWithGenre[], VinylNotFoundError>
   }
 >()("myvinylcollection/services/vinyl/VinylService") {
   static readonly Live = Layer.effect(
@@ -67,7 +69,7 @@ export class VinylService extends Context.Service<
       const db = yield* Database
 
       const getVinyls = Effect.fn("Vinyl.getVinyls")(
-        (): Effect.Effect<Vinyl[], VinylError> =>
+        (): Effect.Effect<Vinyl[], GenerelVinylError> =>
           Effect.tryPromise({
             try: () => db.select().from(vinyl),
             catch: (cause) =>
@@ -79,7 +81,7 @@ export class VinylService extends Context.Service<
       )
 
       const getVinyl = Effect.fn("Vinyl.getVinyl")(
-        (title: string): Effect.Effect<Vinyl[], VinylError> =>
+        (title: string): Effect.Effect<Vinyl[], VinylNotFoundError> =>
           Effect.tryPromise({
             try: () => db.select().from(vinyl).where(eq(vinyl.title, title)),
             catch: (cause) =>
@@ -94,7 +96,9 @@ export class VinylService extends Context.Service<
       )
 
       const getVinylBasedOnGenre = Effect.fn("Vinyl.getVinylBasedOnGenre")(
-        (genreTitle: string): Effect.Effect<VinylWithGenre[], VinylError> =>
+        (
+          genreTitle: string
+        ): Effect.Effect<VinylWithGenre[], VinylNotFoundError> =>
           Effect.tryPromise({
             try: async () => {
               const queryData = await db
