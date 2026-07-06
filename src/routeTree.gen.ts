@@ -14,10 +14,10 @@ import { Route as SigninRouteImport } from './routes/signin'
 import { Route as AppLayoutRouteRouteImport } from './routes/_appLayout/route'
 import { Route as AppLayoutIndexRouteImport } from './routes/_appLayout/index'
 import { Route as ApiGenreRouteImport } from './routes/api/genre'
-import { Route as AppLayoutProfileRouteImport } from './routes/_appLayout/profile'
 import { Route as AppLayoutHomeRouteRouteImport } from './routes/_appLayout/home/route'
 import { Route as AppLayoutDatabaseIndexRouteImport } from './routes/_appLayout/database/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AppLayoutProfileUsernameRouteImport } from './routes/_appLayout/profile/$username'
 import { Route as AppLayoutHomeGenreTitleRouteImport } from './routes/_appLayout/home/$genreTitle'
 import { Route as AppLayoutDatabaseVinylNewRouteImport } from './routes/_appLayout/database/vinyl/new'
 import { Route as AppLayoutDatabaseVinylVinylTitleRouteImport } from './routes/_appLayout/database/vinyl/$vinylTitle'
@@ -46,11 +46,6 @@ const ApiGenreRoute = ApiGenreRouteImport.update({
   path: '/api/genre',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppLayoutProfileRoute = AppLayoutProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppLayoutRouteRoute,
-} as any)
 const AppLayoutHomeRouteRoute = AppLayoutHomeRouteRouteImport.update({
   id: '/home',
   path: '/home',
@@ -66,6 +61,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppLayoutProfileUsernameRoute =
+  AppLayoutProfileUsernameRouteImport.update({
+    id: '/profile/$username',
+    path: '/profile/$username',
+    getParentRoute: () => AppLayoutRouteRoute,
+  } as any)
 const AppLayoutHomeGenreTitleRoute = AppLayoutHomeGenreTitleRouteImport.update({
   id: '/$genreTitle',
   path: '/$genreTitle',
@@ -89,9 +90,9 @@ export interface FileRoutesByFullPath {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
-  '/profile': typeof AppLayoutProfileRoute
   '/api/genre': typeof ApiGenreRoute
   '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
+  '/profile/$username': typeof AppLayoutProfileUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/database/': typeof AppLayoutDatabaseIndexRoute
   '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
@@ -101,10 +102,10 @@ export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
-  '/profile': typeof AppLayoutProfileRoute
   '/api/genre': typeof ApiGenreRoute
   '/': typeof AppLayoutIndexRoute
   '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
+  '/profile/$username': typeof AppLayoutProfileUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/database': typeof AppLayoutDatabaseIndexRoute
   '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
@@ -116,10 +117,10 @@ export interface FileRoutesById {
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/_appLayout/home': typeof AppLayoutHomeRouteRouteWithChildren
-  '/_appLayout/profile': typeof AppLayoutProfileRoute
   '/api/genre': typeof ApiGenreRoute
   '/_appLayout/': typeof AppLayoutIndexRoute
   '/_appLayout/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
+  '/_appLayout/profile/$username': typeof AppLayoutProfileUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_appLayout/database/': typeof AppLayoutDatabaseIndexRoute
   '/_appLayout/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
@@ -132,9 +133,9 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/home'
-    | '/profile'
     | '/api/genre'
     | '/home/$genreTitle'
+    | '/profile/$username'
     | '/api/auth/$'
     | '/database/'
     | '/database/vinyl/$vinylTitle'
@@ -144,10 +145,10 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/home'
-    | '/profile'
     | '/api/genre'
     | '/'
     | '/home/$genreTitle'
+    | '/profile/$username'
     | '/api/auth/$'
     | '/database'
     | '/database/vinyl/$vinylTitle'
@@ -158,10 +159,10 @@ export interface FileRouteTypes {
     | '/signin'
     | '/signup'
     | '/_appLayout/home'
-    | '/_appLayout/profile'
     | '/api/genre'
     | '/_appLayout/'
     | '/_appLayout/home/$genreTitle'
+    | '/_appLayout/profile/$username'
     | '/api/auth/$'
     | '/_appLayout/database/'
     | '/_appLayout/database/vinyl/$vinylTitle'
@@ -213,13 +214,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGenreRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_appLayout/profile': {
-      id: '/_appLayout/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AppLayoutProfileRouteImport
-      parentRoute: typeof AppLayoutRouteRoute
-    }
     '/_appLayout/home': {
       id: '/_appLayout/home'
       path: '/home'
@@ -240,6 +234,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_appLayout/profile/$username': {
+      id: '/_appLayout/profile/$username'
+      path: '/profile/$username'
+      fullPath: '/profile/$username'
+      preLoaderRoute: typeof AppLayoutProfileUsernameRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
     }
     '/_appLayout/home/$genreTitle': {
       id: '/_appLayout/home/$genreTitle'
@@ -278,8 +279,8 @@ const AppLayoutHomeRouteRouteWithChildren =
 
 interface AppLayoutRouteRouteChildren {
   AppLayoutHomeRouteRoute: typeof AppLayoutHomeRouteRouteWithChildren
-  AppLayoutProfileRoute: typeof AppLayoutProfileRoute
   AppLayoutIndexRoute: typeof AppLayoutIndexRoute
+  AppLayoutProfileUsernameRoute: typeof AppLayoutProfileUsernameRoute
   AppLayoutDatabaseIndexRoute: typeof AppLayoutDatabaseIndexRoute
   AppLayoutDatabaseVinylVinylTitleRoute: typeof AppLayoutDatabaseVinylVinylTitleRoute
   AppLayoutDatabaseVinylNewRoute: typeof AppLayoutDatabaseVinylNewRoute
@@ -287,8 +288,8 @@ interface AppLayoutRouteRouteChildren {
 
 const AppLayoutRouteRouteChildren: AppLayoutRouteRouteChildren = {
   AppLayoutHomeRouteRoute: AppLayoutHomeRouteRouteWithChildren,
-  AppLayoutProfileRoute: AppLayoutProfileRoute,
   AppLayoutIndexRoute: AppLayoutIndexRoute,
+  AppLayoutProfileUsernameRoute: AppLayoutProfileUsernameRoute,
   AppLayoutDatabaseIndexRoute: AppLayoutDatabaseIndexRoute,
   AppLayoutDatabaseVinylVinylTitleRoute: AppLayoutDatabaseVinylVinylTitleRoute,
   AppLayoutDatabaseVinylNewRoute: AppLayoutDatabaseVinylNewRoute,

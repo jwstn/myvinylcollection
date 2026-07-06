@@ -10,7 +10,7 @@ function RouteComponent() {
   return (
     <Fragment>
       <Navigation />
-      <main className="lg:max-w-4xl">
+      <main className="lg:max-w-4xl mx-auto">
         <Outlet />
       </main>
     </Fragment>

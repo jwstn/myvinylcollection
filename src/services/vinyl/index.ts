@@ -5,17 +5,10 @@ import * as Layer from "effect/Layer"
 import { genre, vinyl, vinylGenre } from "#/db/schema"
 import type { Vinyl, VinylWithGenre } from "#/queries/vinyl/types"
 import { Database } from "#/services/database"
+import { Message, ErrorMessage } from "#/services/types"
 
 const VinylId = Schema.String.pipe(Schema.brand("VinylId"))
 type VinylId = typeof VinylId.Type
-
-const ErrorMessage = Schema.String.pipe(Schema.brand("ErrorMessage"))
-type ErrorMessage = typeof ErrorMessage.Type
-
-class Message extends Schema.Class<Message>("Message")({
-  message: ErrorMessage,
-  cause: Schema.Unknown,
-}) {}
 
 class GenerelVinylError extends Schema.TaggedClass<GenerelVinylError>()(
   "GenerelVinylError",
@@ -124,24 +117,4 @@ export class VinylService extends Context.Service<
       return { getVinyls, getVinyl, getVinylBasedOnGenre }
     })
   )
-}
-
-export const getVinylsFlow = Effect.gen(function* () {
-  const vinylService = yield* VinylService
-  const vinyls = yield* vinylService.getVinyls()
-  return vinyls
-})
-
-export const getVinylFlow = (title: string) => {
-  return Effect.gen(function* () {
-    const vinylService = yield* VinylService
-    return yield* vinylService.getVinyl(title)
-  })
-}
-
-export const getVinylBasedOnGenreFlow = (genreTitle: string) => {
-  return Effect.gen(function* () {
-    const vinylService = yield* VinylService
-    return yield* vinylService.getVinylBasedOnGenre(genreTitle)
-  })
 }

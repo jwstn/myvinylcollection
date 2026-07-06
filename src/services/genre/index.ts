@@ -5,17 +5,10 @@ import * as Layer from "effect/Layer"
 import { genre } from "#/db/schema"
 import { Database } from "#/services/database"
 import type { Genre } from "#/queries/genre/types"
+import { Message, ErrorMessage } from "#/services/types"
 
 const GenreId = Schema.String.pipe(Schema.brand("GenreId"))
 type GenreId = typeof GenreId.Type
-
-const ErrorMessage = Schema.String.pipe(Schema.brand("ErrorMessage"))
-type ErrorMessage = typeof ErrorMessage.Type
-
-class Message extends Schema.Class<Message>("Message")({
-  message: ErrorMessage,
-  cause: Schema.Unknown,
-}) {}
 
 class GenerelGenreError extends Schema.TaggedClass<GenerelGenreError>()(
   "GenerelGenreError",
@@ -133,25 +126,3 @@ export class GenreService extends Context.Service<
     })
   )
 }
-
-export const getGenreFlow = (title: string) =>
-  Effect.gen(function* () {
-    const genreService = yield* GenreService
-    return yield* genreService.getGenre(title)
-  })
-
-export const getTop5GenreFlow = Effect.gen(function* () {
-  const genreService = yield* GenreService
-  return yield* genreService.getTop5Genre()
-})
-
-export const getGenresFlow = Effect.gen(function* () {
-  const genreService = yield* GenreService
-  return yield* genreService.getGenres()
-})
-
-export const createGenreFlow = (title: string, value: string) =>
-  Effect.gen(function* () {
-    const genreService = yield* GenreService
-    return yield* genreService.createGenre(title, value)
-  })

@@ -3,17 +3,10 @@ import { Effect, Schema } from "effect"
 import * as Layer from "effect/Layer"
 import { auth } from "#/lib/auth"
 import { getRequestHeaders } from "@tanstack/react-start/server"
+import { Message, ErrorMessage } from "#/services/types"
 
 const UserId = Schema.String.pipe(Schema.brand("UserId"))
 type UserId = typeof UserId.Type
-
-const ErrorMessage = Schema.String.pipe(Schema.brand("ErrorMessage"))
-type ErrorMessage = typeof ErrorMessage.Type
-
-class Message extends Schema.Class<Message>("Message")({
-  message: ErrorMessage,
-  cause: Schema.Unknown,
-}) {}
 
 class UnauthorizedError extends Schema.TaggedClass<UnauthorizedError>()(
   "UnauthorizedError",
@@ -129,26 +122,3 @@ export class AuthService extends Context.Service<
     })
   )
 }
-
-export const signInFlow = (email: string, password: string) => {
-  return Effect.gen(function* () {
-    const authService = yield* AuthService
-    return yield* authService.signIn(email, password)
-  })
-}
-
-export const signUpFlow = (
-  username: string,
-  email: string,
-  password: string
-) => {
-  return Effect.gen(function* () {
-    const authService = yield* AuthService
-    return yield* authService.signUp(username, email, password)
-  })
-}
-
-export const signOutFlow = Effect.gen(function* () {
-  const authService = yield* AuthService
-  yield* authService.signOut()
-})

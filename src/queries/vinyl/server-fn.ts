@@ -2,12 +2,9 @@ import { createServerFn } from "@tanstack/react-start"
 import { z } from "zod"
 import { db } from "#/db"
 import { vinyl, vinylGenre } from "#/db/schema"
-import {
-  getVinylBasedOnGenreFlow,
-  getVinylFlow,
-  getVinylsFlow,
-} from "#/services/vinyl"
+import { VinylService } from "#/services/vinyl"
 import { viynlEffectRuntimeMiddleware } from "#/middleware/effect"
+import * as Effect from "effect/Effect"
 
 const CreateVinylSchema = z.object({
   title: z.string(),
@@ -54,7 +51,12 @@ export const createVinyl = createServerFn({ method: "POST" })
 export const getVinyls = createServerFn({ method: "GET" })
   .middleware([viynlEffectRuntimeMiddleware])
   .handler(async ({ context }) => {
-    return await context.runEffect(getVinylsFlow)
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService
+        return yield* vinylService.getVinyls()
+      })
+    )
   })
 
 const GetVinylSchema = z.object({
@@ -65,7 +67,12 @@ export const getVinyl = createServerFn({ method: "GET" })
   .middleware([viynlEffectRuntimeMiddleware])
   .validator(GetVinylSchema)
   .handler(async ({ data, context }) => {
-    return await context.runEffect(getVinylFlow(data.title))
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService
+        return yield* vinylService.getVinyl(data.title)
+      })
+    )
   })
 
 const GetVinylsBasedOnGenre = z.object({
@@ -76,5 +83,10 @@ export const getVinylsBasedOnGenre = createServerFn({ method: "GET" })
   .middleware([viynlEffectRuntimeMiddleware])
   .validator(GetVinylsBasedOnGenre)
   .handler(async ({ data, context }) => {
-    return await context.runEffect(getVinylBasedOnGenreFlow(data.title))
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService
+        return yield* vinylService.getVinylBasedOnGenre(data.title)
+      })
+    )
   })

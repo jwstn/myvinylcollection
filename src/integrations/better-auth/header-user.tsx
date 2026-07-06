@@ -1,4 +1,5 @@
 import { useSession, signOut } from "#/lib/auth-client"
+import { Link } from "@tanstack/react-router"
 import { useNavigate } from "@tanstack/react-router"
 
 export default function BetterAuthHeader() {
@@ -14,15 +15,17 @@ export default function BetterAuthHeader() {
   if (session?.user) {
     return (
       <div className="flex items-center gap-2">
-        {session.user.image ? (
-          <img src={session.user.image} alt="" className="h-8 w-8" />
-        ) : (
-          <div className="h-8 w-8 bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
-            <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
-              {session.user.name?.charAt(0).toUpperCase() || "U"}
-            </span>
-          </div>
-        )}
+        <Link to="/profile/$username" params={{ username: session.user.name }}>
+          {session.user.image ? (
+            <img src={session.user.image} alt="" className="h-8 w-8" />
+          ) : (
+            <div className="h-8 w-8 bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center">
+              <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+                {session.user.name?.charAt(0).toUpperCase() || "U"}
+              </span>
+            </div>
+          )}
+        </Link>
         <button
           onClick={() => {
             void signOut()

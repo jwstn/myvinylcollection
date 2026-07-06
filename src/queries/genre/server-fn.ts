@@ -1,12 +1,8 @@
 import { genreEffectRuntimeMiddleware } from "#/middleware/effect"
-import {
-  createGenreFlow,
-  getGenreFlow,
-  getGenresFlow,
-  getTop5GenreFlow,
-} from "#/services/genre"
+import { GenreService } from "#/services/genre"
 
 import { createServerFn } from "@tanstack/react-start"
+import * as Effect from "effect/Effect"
 import { z } from "zod"
 
 const GetGenreSchema = z.object({
@@ -17,13 +13,23 @@ export const getGenre = createServerFn({ method: "GET" })
   .middleware([genreEffectRuntimeMiddleware])
   .validator(GetGenreSchema)
   .handler(async ({ data, context }) => {
-    return await context.runEffect(getGenreFlow(data.title))
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const genreService = yield* GenreService
+        return yield* genreService.getGenre(data.title)
+      })
+    )
   })
 
 export const getGenres = createServerFn({ method: "GET" })
   .middleware([genreEffectRuntimeMiddleware])
   .handler(async ({ context }) => {
-    return await context.runEffect(getGenresFlow)
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const genreService = yield* GenreService
+        return yield* genreService.getGenres()
+      })
+    )
   })
 
 const UpdateGenreSchema = z.object({
@@ -35,11 +41,21 @@ export const updateGenre = createServerFn({ method: "POST" })
   .middleware([genreEffectRuntimeMiddleware])
   .validator(UpdateGenreSchema)
   .handler(async ({ data, context }) => {
-    return await context.runEffect(createGenreFlow(data.title, data.value))
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const genreService = yield* GenreService
+        return yield* genreService.createGenre(data.title, data.value)
+      })
+    )
   })
 
 export const getTop5Genres = createServerFn({ method: "GET" })
   .middleware([genreEffectRuntimeMiddleware])
   .handler(async ({ context }) => {
-    return await context.runEffect(getTop5GenreFlow)
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const genreService = yield* GenreService
+        return yield* genreService.getTop5Genre()
+      })
+    )
   })
