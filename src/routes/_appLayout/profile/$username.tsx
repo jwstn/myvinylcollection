@@ -1,39 +1,53 @@
-import { Button } from "#/components/ui/button"
+import { createFileRoute } from "@tanstack/react-router"
+import { EditIcon, InfoIcon } from "lucide-react"
+import * as Sentry from "@sentry/tanstackstart-react"
+import { useSuspenseQuery } from "@tanstack/react-query"
+
+import { CompositeComponent } from "@tanstack/react-start/rsc"
+
 import {
   ContentBoxGroup,
   ContentBoxGroupAddon,
   ContentBoxGroupContent,
   ContentBoxGroupText,
 } from "#/components/ui/content-box"
-import { createFileRoute } from "@tanstack/react-router"
-import { EditIcon, InfoIcon } from "lucide-react"
+import { Button } from "#/components/ui/button"
+import { getUserRSCQueryOptions } from "#/components/profile/rsc"
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
-  loader: async ({ context, params }) => {
-    const username = params.username
-    // await context.queryClient()
+  loader: ({ context, params }) => {
+    Sentry.startSpan(
+      { name: "loader /_appLayout/profile/$username", op: "function" },
+      () => {
+        return context.queryClient.ensureQueryData(
+          getUserRSCQueryOptions(params.username)
+        )
+      }
+    )
   },
   component: RouteComponent,
 })
 
 function RouteComponent() {
+  const params = Route.useParams()
+  const { data } = useSuspenseQuery(getUserRSCQueryOptions(params.username))
+
   return (
-    <div className="size-full flex flex-col space-y-4 mt-4">
-      <div className="inline-flex items-center justify-between">
-        <span className="text-2xl text-primary-foreground font-medium">
-          ImHereForThePlot
-        </span>
-        <Button size="icon-sm" variant={"ghost"}>
-          <EditIcon className="size-5" />
-        </Button>
-      </div>
-
-      <div className="w-full min-h-64 h-64 relative">
-        <div className="w-full h-1/2 bg-secondary"></div>
-        <div className="w-full h-1/2 bg-primary"></div>
-        <div className="absolute rounded-full size-40 left-1/2 border-4 top-1/2 -translate-y-1/2 -translate-x-1/2"></div>
-      </div>
-
+    <CompositeComponent
+      src={data.src}
+      editProfileButton={({ username }) => (
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            console.log(username)
+          }}
+        >
+          <Button type="submit" size="icon-sm" variant={"ghost"}>
+            <EditIcon className="size-5" />
+          </Button>
+        </form>
+      )}
+    >
       <ContentBoxGroup>
         <ContentBoxGroupAddon align="block-start" className="border-b">
           <InfoIcon className="size-5" />
@@ -41,6 +55,6 @@ function RouteComponent() {
         </ContentBoxGroupAddon>
         <ContentBoxGroupContent>dasdas</ContentBoxGroupContent>
       </ContentBoxGroup>
-    </div>
+    </CompositeComponent>
   )
 }

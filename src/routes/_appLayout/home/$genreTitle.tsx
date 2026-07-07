@@ -24,7 +24,7 @@ function RouteComponent() {
   return (
     <div className="mt-4 flex flex-col space-y-2">
       {vinylBasedOnGenreData.data.map((vinylBasedOnGenre) => (
-        <div key={vinylBasedOnGenre.vinyl.title}>
+        <div key={vinylBasedOnGenre.vinyl.id}>
           {vinylBasedOnGenre.vinyl.title && (
             <Link
               to="/database/vinyl/$vinylTitle"

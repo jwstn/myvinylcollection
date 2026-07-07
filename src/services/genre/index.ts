@@ -116,7 +116,7 @@ export class GenreService extends Context.Service<
             catch: (cause) =>
               new GenreCouldNotBeCreatedError({
                 id: GenreId.make(title),
-                message: ErrorMessage.make("Could not query Genre"),
+                message: ErrorMessage.make("Could not insert Genre"),
                 cause,
               }),
           })

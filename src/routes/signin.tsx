@@ -13,7 +13,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { GalleryVerticalEnd } from "lucide-react"
 import * as z from "zod"
 import { toast } from "sonner"
-import { signInUser } from "#/queries/user/server-fn"
+import { signInUser } from "#/queries/auth/server-fn"
 
 export const Route = createFileRoute("/signin")({
   component: RouteComponent,

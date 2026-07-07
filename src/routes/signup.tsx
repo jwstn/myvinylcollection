@@ -9,7 +9,7 @@ import {
 } from "#/components/ui/field"
 import { Input } from "#/components/ui/input"
 import { cn } from "#/lib/utils"
-import { signUpUser } from "#/queries/user/server-fn"
+import { signUpUser } from "#/queries/auth/server-fn"
 import { useForm } from "@tanstack/react-form"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { GalleryVerticalEnd } from "lucide-react"
