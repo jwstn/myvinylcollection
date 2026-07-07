@@ -11,7 +11,7 @@ import {
   ComboboxValue,
   useComboboxAnchor,
 } from "#/components/ui/combobox"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiClient } from "#/lib/api-client"
 import { PlusIcon } from "lucide-react"
 import type { Item } from "#/routes/_appLayout/database/-types"
@@ -28,6 +28,7 @@ export default function TagCombobox(props: Props) {
 
   const [selected, setSelected] = useState<Item[]>([])
   const [state, setState] = useState("")
+  const queryClient = useQueryClient()
 
   const highlightedItemRef = useRef<Item | undefined>(undefined)
 
@@ -48,9 +49,9 @@ export default function TagCombobox(props: Props) {
 
     if (existing) {
       setSelected((prev) =>
-        prev.some((item) =>
-          item.title === existing.title ? prev : [...prev, existing]
-        )
+        prev.some((item) => item.title === existing.title)
+          ? prev
+          : [...prev, existing]
       )
     }
     setState("")
@@ -72,18 +73,23 @@ export default function TagCombobox(props: Props) {
         .json()
     },
     // optimstic stuff
-    onMutate: async ({ title, creatable }, context) => {
-      const newGenre = {
-        value: creatable,
-        id: toLowerCaseId(title),
+    onMutate: async ({ title, creatable }) => {
+      const newGenre: Item = {
+        title: toLowerCaseId(title),
+        value: creatable ?? title,
       }
-      await context.client.cancelQueries({ queryKey: ["genre"] })
-      const previousGenre = context.client.getQueryData(["genre"])
-      context.client.setQueryData(["genre"], (old) => [...old, newGenre])
+      await queryClient.cancelQueries({ queryKey: ["genres"] })
+      const previousGenre = queryClient.getQueryData<Item[]>(["genres"])
+      queryClient.setQueryData<Item[]>(["genres"], (old) => [
+        ...(old ?? []),
+        newGenre,
+      ])
       return { previousGenre, newGenre }
     },
-    onError: (error, newGenre, onMutationResult, context) => {
-      context.client.setQueryData(["genre"], onMutationResult?.previousGenre)
+    onError: (error, newGenre, context) => {
+      if (context?.previousGenre) {
+        queryClient.setQueryData(["genres"], context.previousGenre)
+      }
       setSelected((prev) => prev.filter((p) => p.value === newGenre.value))
       props.handleChange(selected)
       if (error) {
@@ -91,13 +97,13 @@ export default function TagCombobox(props: Props) {
         throw new Error(error.message)
       }
     },
-    onSettled: (data, error, variables, onMutationResult, context) => {
+    onSettled: (_data, error, _variables, context) => {
       if (error) {
         console.error(error)
         throw new Error(error.message)
       }
-      context.client.invalidateQueries({ queryKey: ["genre"] })
-      return onMutationResult?.newGenre.value
+      queryClient.invalidateQueries({ queryKey: ["genres"] })
+      return context?.newGenre.value
     },
   })
 
