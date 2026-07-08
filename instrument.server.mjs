@@ -1,8 +1,8 @@
 import * as Sentry from "@sentry/tanstackstart-react"
+import { config } from "dotenv"
+config({ path: [".env.local", ".env"] })
 
-const sentryDsn =
-  import.meta.env?.VITE_SENTRY_DSN ?? process.env.VITE_SENTRY_DSN
-
+const sentryDsn = process.env.VITE_SENTRY_DSN
 if (!sentryDsn) {
   console.warn("VITE_SENTRY_DSN is not defined. Sentry is not running.")
 } else {

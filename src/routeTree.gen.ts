@@ -19,6 +19,7 @@ import { Route as AppLayoutDatabaseIndexRouteImport } from './routes/_appLayout/
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AppLayoutProfileUsernameRouteImport } from './routes/_appLayout/profile/$username'
 import { Route as AppLayoutHomeGenreTitleRouteImport } from './routes/_appLayout/home/$genreTitle'
+import { Route as AppLayoutProfileUsernameEditRouteImport } from './routes/_appLayout/profile/$username.edit'
 import { Route as AppLayoutDatabaseVinylNewRouteImport } from './routes/_appLayout/database/vinyl/new'
 import { Route as AppLayoutDatabaseVinylVinylTitleRouteImport } from './routes/_appLayout/database/vinyl/$vinylTitle'
 
@@ -72,6 +73,12 @@ const AppLayoutHomeGenreTitleRoute = AppLayoutHomeGenreTitleRouteImport.update({
   path: '/$genreTitle',
   getParentRoute: () => AppLayoutHomeRouteRoute,
 } as any)
+const AppLayoutProfileUsernameEditRoute =
+  AppLayoutProfileUsernameEditRouteImport.update({
+    id: '/edit',
+    path: '/edit',
+    getParentRoute: () => AppLayoutProfileUsernameRoute,
+  } as any)
 const AppLayoutDatabaseVinylNewRoute =
   AppLayoutDatabaseVinylNewRouteImport.update({
     id: '/database/vinyl/new',
@@ -92,11 +99,12 @@ export interface FileRoutesByFullPath {
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
   '/api/genre': typeof ApiGenreRoute
   '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
-  '/profile/$username': typeof AppLayoutProfileUsernameRoute
+  '/profile/$username': typeof AppLayoutProfileUsernameRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/database/': typeof AppLayoutDatabaseIndexRoute
   '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
   '/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
+  '/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
 }
 export interface FileRoutesByTo {
   '/signin': typeof SigninRoute
@@ -105,11 +113,12 @@ export interface FileRoutesByTo {
   '/api/genre': typeof ApiGenreRoute
   '/': typeof AppLayoutIndexRoute
   '/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
-  '/profile/$username': typeof AppLayoutProfileUsernameRoute
+  '/profile/$username': typeof AppLayoutProfileUsernameRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/database': typeof AppLayoutDatabaseIndexRoute
   '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
   '/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
+  '/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -120,11 +129,12 @@ export interface FileRoutesById {
   '/api/genre': typeof ApiGenreRoute
   '/_appLayout/': typeof AppLayoutIndexRoute
   '/_appLayout/home/$genreTitle': typeof AppLayoutHomeGenreTitleRoute
-  '/_appLayout/profile/$username': typeof AppLayoutProfileUsernameRoute
+  '/_appLayout/profile/$username': typeof AppLayoutProfileUsernameRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_appLayout/database/': typeof AppLayoutDatabaseIndexRoute
   '/_appLayout/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
   '/_appLayout/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
+  '/_appLayout/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -140,6 +150,7 @@ export interface FileRouteTypes {
     | '/database/'
     | '/database/vinyl/$vinylTitle'
     | '/database/vinyl/new'
+    | '/profile/$username/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/signin'
@@ -153,6 +164,7 @@ export interface FileRouteTypes {
     | '/database'
     | '/database/vinyl/$vinylTitle'
     | '/database/vinyl/new'
+    | '/profile/$username/edit'
   id:
     | '__root__'
     | '/_appLayout'
@@ -167,6 +179,7 @@ export interface FileRouteTypes {
     | '/_appLayout/database/'
     | '/_appLayout/database/vinyl/$vinylTitle'
     | '/_appLayout/database/vinyl/new'
+    | '/_appLayout/profile/$username/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -249,6 +262,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLayoutHomeGenreTitleRouteImport
       parentRoute: typeof AppLayoutHomeRouteRoute
     }
+    '/_appLayout/profile/$username/edit': {
+      id: '/_appLayout/profile/$username/edit'
+      path: '/edit'
+      fullPath: '/profile/$username/edit'
+      preLoaderRoute: typeof AppLayoutProfileUsernameEditRouteImport
+      parentRoute: typeof AppLayoutProfileUsernameRoute
+    }
     '/_appLayout/database/vinyl/new': {
       id: '/_appLayout/database/vinyl/new'
       path: '/database/vinyl/new'
@@ -277,10 +297,24 @@ const AppLayoutHomeRouteRouteChildren: AppLayoutHomeRouteRouteChildren = {
 const AppLayoutHomeRouteRouteWithChildren =
   AppLayoutHomeRouteRoute._addFileChildren(AppLayoutHomeRouteRouteChildren)
 
+interface AppLayoutProfileUsernameRouteChildren {
+  AppLayoutProfileUsernameEditRoute: typeof AppLayoutProfileUsernameEditRoute
+}
+
+const AppLayoutProfileUsernameRouteChildren: AppLayoutProfileUsernameRouteChildren =
+  {
+    AppLayoutProfileUsernameEditRoute: AppLayoutProfileUsernameEditRoute,
+  }
+
+const AppLayoutProfileUsernameRouteWithChildren =
+  AppLayoutProfileUsernameRoute._addFileChildren(
+    AppLayoutProfileUsernameRouteChildren,
+  )
+
 interface AppLayoutRouteRouteChildren {
   AppLayoutHomeRouteRoute: typeof AppLayoutHomeRouteRouteWithChildren
   AppLayoutIndexRoute: typeof AppLayoutIndexRoute
-  AppLayoutProfileUsernameRoute: typeof AppLayoutProfileUsernameRoute
+  AppLayoutProfileUsernameRoute: typeof AppLayoutProfileUsernameRouteWithChildren
   AppLayoutDatabaseIndexRoute: typeof AppLayoutDatabaseIndexRoute
   AppLayoutDatabaseVinylVinylTitleRoute: typeof AppLayoutDatabaseVinylVinylTitleRoute
   AppLayoutDatabaseVinylNewRoute: typeof AppLayoutDatabaseVinylNewRoute
@@ -289,7 +323,7 @@ interface AppLayoutRouteRouteChildren {
 const AppLayoutRouteRouteChildren: AppLayoutRouteRouteChildren = {
   AppLayoutHomeRouteRoute: AppLayoutHomeRouteRouteWithChildren,
   AppLayoutIndexRoute: AppLayoutIndexRoute,
-  AppLayoutProfileUsernameRoute: AppLayoutProfileUsernameRoute,
+  AppLayoutProfileUsernameRoute: AppLayoutProfileUsernameRouteWithChildren,
   AppLayoutDatabaseIndexRoute: AppLayoutDatabaseIndexRoute,
   AppLayoutDatabaseVinylVinylTitleRoute: AppLayoutDatabaseVinylVinylTitleRoute,
   AppLayoutDatabaseVinylNewRoute: AppLayoutDatabaseVinylNewRoute,

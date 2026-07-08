@@ -28,15 +28,6 @@ const config = defineConfig({
       authToken: process.env.SENTRY_AUTH_TOKEN!,
     }),
   ],
-  // build: {
-  //   rolldownOptions: {
-  //     external: [
-  //       "@vitejs/plugin-rsc/browser",
-  //       "@vitejs/plugin-rsc/ssr",
-  //       "@vitejs/plugin-rsc/rsc",
-  //     ],
-  //   },
-  // },
 })
 
 export default config

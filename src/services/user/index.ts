@@ -27,7 +27,20 @@ class UserNotFoundError extends Schema.TaggedClass<UserNotFoundError>()(
   }
 ) {}
 
-const UserError = Schema.Union([UnauthorizedError, UserNotFoundError])
+class CouldNotUpdateUser extends Schema.TaggedClass<CouldNotUpdateUser>()(
+  "CouldNotUpdateUser",
+  {
+    id: UserId,
+    message: Message.fields.message,
+    cause: Message.fields.cause,
+  }
+) {}
+
+const UserError = Schema.Union([
+  UnauthorizedError,
+  UserNotFoundError,
+  CouldNotUpdateUser,
+])
 export type UserError = typeof UserError.Type
 
 export class UserService extends Context.Service<
@@ -36,6 +49,11 @@ export class UserService extends Context.Service<
     readonly getUser: (
       username: string
     ) => Effect.Effect<User[], UserNotFoundError, Database>
+    readonly updateUser: (
+      username: string,
+      email: string,
+      image: string
+    ) => Effect.Effect<void, CouldNotUpdateUser, Database>
   }
 >()("UserService") {
   static readonly Live = Layer.effect(
@@ -60,7 +78,30 @@ export class UserService extends Context.Service<
           })
       )
 
-      return { getUser }
+      const updateUser = Effect.fn("updateUser")(
+        (
+          username: string,
+          image: string,
+          email: string
+        ): Effect.Effect<void, CouldNotUpdateUser, Database> =>
+          Effect.tryPromise({
+            try: () => {
+              console.log(image, username, email)
+              return db
+                .update(user)
+                .set({ image, name: username, email })
+                .where(eq(user.email, email))
+            },
+            catch: (cause) =>
+              new CouldNotUpdateUser({
+                id: UserId.make(username),
+                message: ErrorMessage.make("Could not update user" + username),
+                cause,
+              }),
+          }).pipe(Effect.asVoid)
+      )
+
+      return { getUser, updateUser }
     })
   )
 }

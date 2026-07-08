@@ -74,8 +74,8 @@ const formSchema = z.object({
 })
 
 function RouteComponent() {
+  const navigate = Route.useNavigate()
   const genre = useSuspenseQuery(getGenresOptions())
-
   const [releaseDateDialogState, setReleaseDateDialogState] = useState(false)
   const [releaseDateValue, setReleaseDateValue] = useState(
     formatDate(new Date("2001-04-17"))
@@ -103,6 +103,10 @@ function RouteComponent() {
       await createVinyl({ data: value })
       toast.success("Vinyl was added!", {
         description: <pre>{JSON.stringify(value)}</pre>,
+      })
+      navigate({
+        to: "/database/vinyl/$vinylTitle",
+        params: { vinylTitle: value.title },
       })
     },
   })

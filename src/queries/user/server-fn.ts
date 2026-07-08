@@ -3,6 +3,7 @@ import { UserService } from "#/services/user"
 import { createServerFn } from "@tanstack/react-start"
 import * as Effect from "effect/Effect"
 import * as z from "zod"
+
 const GetUserSchema = z.object({
   username: z.string(),
 })
@@ -11,10 +12,32 @@ export const getUserFn = createServerFn({ method: "GET" })
   .middleware([userEffectRuntimeMiddleware])
   .validator(GetUserSchema)
   .handler(async ({ data, context }) => {
-    return context.runEffect(
+    return await context.runEffect(
       Effect.gen(function* () {
         const userService = yield* UserService
         return yield* userService.getUser(data.username)
+      })
+    )
+  })
+
+const UpdateUserSchema = z.object({
+  username: z.string(),
+  email: z.string(),
+  image: z.string(),
+})
+
+export const updateUserFn = createServerFn({ method: "POST" })
+  .middleware([userEffectRuntimeMiddleware])
+  .validator(UpdateUserSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const userService = yield* UserService
+        return yield* userService.updateUser(
+          data.username,
+          data.email,
+          data.image
+        )
       })
     )
   })
