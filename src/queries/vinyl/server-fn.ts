@@ -3,7 +3,7 @@ import { z } from "zod"
 import { db } from "#/db"
 import { vinyl, vinylGenre } from "#/db/schema"
 import { VinylService } from "#/services/vinyl"
-import { viynlEffectRuntimeMiddleware } from "#/middleware/effect"
+import { effectRuntimeMiddleware } from "#/middleware/effect"
 import * as Effect from "effect/Effect"
 
 const CreateVinylSchema = z.object({
@@ -49,7 +49,7 @@ export const createVinyl = createServerFn({ method: "POST" })
   })
 
 export const getVinyls = createServerFn({ method: "GET" })
-  .middleware([viynlEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .handler(async ({ context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
@@ -64,7 +64,7 @@ const GetVinylSchema = z.object({
 })
 
 export const getVinyl = createServerFn({ method: "GET" })
-  .middleware([viynlEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(GetVinylSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(
@@ -80,7 +80,7 @@ const GetVinylsBasedOnGenre = z.object({
 })
 
 export const getVinylsBasedOnGenre = createServerFn({ method: "GET" })
-  .middleware([viynlEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(GetVinylsBasedOnGenre)
   .handler(async ({ data, context }) => {
     return await context.runEffect(

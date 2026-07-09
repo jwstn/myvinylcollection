@@ -1,4 +1,4 @@
-import { userEffectRuntimeMiddleware } from "#/middleware/effect"
+import { effectRuntimeMiddleware } from "#/middleware/effect"
 import { UserService } from "#/services/user"
 import { createServerFn } from "@tanstack/react-start"
 import * as Effect from "effect/Effect"
@@ -9,7 +9,7 @@ const GetUserSchema = z.object({
 })
 
 export const getUserFn = createServerFn({ method: "GET" })
-  .middleware([userEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(GetUserSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(
@@ -28,7 +28,7 @@ const UpdateUserSchema = z.object({
 })
 
 export const updateUserFn = createServerFn({ method: "POST" })
-  .middleware([userEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(UpdateUserSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(

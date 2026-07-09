@@ -1,4 +1,4 @@
-import { genreEffectRuntimeMiddleware } from "#/middleware/effect"
+import { effectRuntimeMiddleware } from "#/middleware/effect"
 import { GenreService } from "#/services/genre"
 
 import { createServerFn } from "@tanstack/react-start"
@@ -10,7 +10,7 @@ const GetGenreSchema = z.object({
 })
 
 export const getGenre = createServerFn({ method: "GET" })
-  .middleware([genreEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(GetGenreSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(
@@ -22,7 +22,7 @@ export const getGenre = createServerFn({ method: "GET" })
   })
 
 export const getGenres = createServerFn({ method: "GET" })
-  .middleware([genreEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .handler(async ({ context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
@@ -38,7 +38,7 @@ const UpdateGenreSchema = z.object({
 })
 
 export const updateGenre = createServerFn({ method: "POST" })
-  .middleware([genreEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(UpdateGenreSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(
@@ -50,7 +50,7 @@ export const updateGenre = createServerFn({ method: "POST" })
   })
 
 export const getTop5Genres = createServerFn({ method: "GET" })
-  .middleware([genreEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .handler(async ({ context }) => {
     return await context.runEffect(
       Effect.gen(function* () {

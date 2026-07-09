@@ -1,4 +1,4 @@
-import { authEffectRuntimeMiddleware } from "#/middleware/effect"
+import { effectRuntimeMiddleware } from "#/middleware/effect"
 import { AuthenticationService } from "#/services/authentication"
 
 import { createServerFn } from "@tanstack/react-start"
@@ -11,7 +11,7 @@ const SignInUserSchema = z.object({
 })
 
 export const signInUser = createServerFn({ method: "GET" })
-  .middleware([authEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(SignInUserSchema)
   .handler(async ({ data, context }) => {
     await context.runEffect(
@@ -29,7 +29,7 @@ const SignUpUserSchema = z.object({
 })
 
 export const signUpUser = createServerFn({ method: "GET" })
-  .middleware([authEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(SignUpUserSchema)
   .handler(async ({ data, context }) => {
     await context.runEffect(
@@ -45,7 +45,7 @@ export const signUpUser = createServerFn({ method: "GET" })
   })
 
 export const signOutUser = createServerFn({ method: "GET" })
-  .middleware([authEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .handler(async ({ context }) => {
     await context.runEffect(
       Effect.gen(function* () {
