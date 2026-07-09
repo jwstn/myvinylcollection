@@ -34,30 +34,30 @@ class UserNotFoundError extends Schema.TaggedClass<UserNotFoundError>()(
   }
 ) {}
 
-const AuthError = Schema.Union([
+const AuthenticationError = Schema.Union([
   UnauthorizedError,
   CouldNotCreateUserError,
   UserNotFoundError,
 ])
-type AuthError = typeof AuthError.Type
+type AuthenticationError = typeof AuthenticationError.Type
 
-export class AuthService extends Context.Service<
-  AuthService,
+export class AuthenticationService extends Context.Service<
+  AuthenticationService,
   {
     readonly signUp: (
       username: string,
       email: string,
       password: string
-    ) => Effect.Effect<void, AuthError>
+    ) => Effect.Effect<void, AuthenticationError>
     readonly signIn: (
       email: string,
       password: string
-    ) => Effect.Effect<void, AuthError>
-    readonly signOut: () => Effect.Effect<void, AuthError>
+    ) => Effect.Effect<void, AuthenticationError>
+    readonly signOut: () => Effect.Effect<void, AuthenticationError>
   }
->()("AuthService") {
+>()("AuthenticationService") {
   static readonly Live = Layer.effect(
-    AuthService,
+    AuthenticationService,
     Effect.gen(function* () {
       const signUp = Effect.fn("Auth.SignUp")(
         (username: string, email: string, password: string) =>

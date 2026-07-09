@@ -1,4 +1,4 @@
-import { AuthService } from "#/services/auth"
+import { AuthenticationService } from "#/services/authentication"
 import { Database } from "#/services/database"
 import { GenreService } from "#/services/genre"
 import { SentryLive } from "#/services/sentry"
@@ -51,7 +51,7 @@ export const genreEffectRuntimeMiddleware = createMiddleware({
   )
 })
 
-const authServiceLayer = Layer.mergeAll(AuthService.Live, SentryLive)
+const authServiceLayer = Layer.mergeAll(AuthenticationService.Live, SentryLive)
 
 export const authEffectRuntimeMiddleware = createMiddleware({
   type: "function",
