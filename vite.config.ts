@@ -7,19 +7,13 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
 import babel from "@rolldown/plugin-babel"
 import tailwindcss from "@tailwindcss/vite"
-import rsc from "@vitejs/plugin-rsc"
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
     tailwindcss(),
-    tanstackStart({
-      rsc: {
-        enabled: true,
-      },
-    }),
-    rsc(),
+    tanstackStart(),
     viteReact(),
     babel({ presets: [reactCompilerPreset()] }),
     sentryTanstackStart({

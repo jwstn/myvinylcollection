@@ -7,7 +7,7 @@
       "#/*": ["./src/*"],
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    // "types": ["vite/client"],
 
     /* Bundler mode */
     "module": "preserve",
@@ -27,9 +27,9 @@
     /* effect optimisation */
     "incremental": true,
     "moduleDetection": "force",
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "sourceMap": true,
+    // "exactOptionalPropertyTypes": true,
+    // "noImplicitOverride": true,
+    // "sourceMap": true,
 
     /* Plugins */
     "plugins": [
