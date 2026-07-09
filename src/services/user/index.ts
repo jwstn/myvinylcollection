@@ -50,6 +50,7 @@ export class UserService extends Context.Service<
       username: string
     ) => Effect.Effect<User[], UserNotFoundError, Database>
     readonly updateUser: (
+      id: string,
       username: string,
       email: string,
       image: string
@@ -80,18 +81,17 @@ export class UserService extends Context.Service<
 
       const updateUser = Effect.fn("updateUser")(
         (
+          id: string,
           username: string,
-          image: string,
-          email: string
+          email: string,
+          image: string
         ): Effect.Effect<void, CouldNotUpdateUser, Database> =>
           Effect.tryPromise({
-            try: () => {
-              console.log(image, username, email)
-              return db
+            try: () =>
+              db
                 .update(user)
                 .set({ image, name: username, email })
-                .where(eq(user.email, email))
-            },
+                .where(eq(user.id, id)),
             catch: (cause) =>
               new CouldNotUpdateUser({
                 id: UserId.make(username),

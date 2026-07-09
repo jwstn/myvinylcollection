@@ -61,15 +61,17 @@ function RouteComponent() {
     validators: {
       onSubmit: formSchema,
     },
-    onSubmit: async ({ value, formApi }) => {
+    onSubmit: async ({ value }) => {
       await updateUserFn({
-        data: { username: value.name, email: value.email, image: value.image },
+        data: {
+          id: user.id,
+          username: value.name,
+          email: value.email,
+          image: value.image,
+        },
       })
-      console.log(JSON.stringify(formApi.state, null, 2))
-      if (formApi.state.isSubmitSuccessful) {
-        queryClient.invalidateQueries({ queryKey: ["user", value.name] })
-        navigate({ to: ".." })
-      }
+      queryClient.invalidateQueries({ queryKey: ["user", value.name] })
+      navigate({ to: ".." })
     },
   })
 

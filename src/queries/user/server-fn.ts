@@ -21,6 +21,7 @@ export const getUserFn = createServerFn({ method: "GET" })
   })
 
 const UpdateUserSchema = z.object({
+  id: z.string(),
   username: z.string(),
   email: z.string(),
   image: z.string(),
@@ -34,6 +35,7 @@ export const updateUserFn = createServerFn({ method: "POST" })
       Effect.gen(function* () {
         const userService = yield* UserService
         return yield* userService.updateUser(
+          data.id,
           data.username,
           data.email,
           data.image
