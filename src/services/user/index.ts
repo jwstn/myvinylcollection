@@ -98,7 +98,7 @@ export class UserService extends Context.Service<
                 message: ErrorMessage.make("Could not update user" + username),
                 cause,
               }),
-          }).pipe(Effect.asVoid)
+          })
       )
 
       return { getUser, updateUser }
