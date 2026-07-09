@@ -1,24 +1,20 @@
 import * as Sentry from "@sentry/tanstackstart-react"
 import { useForm } from "@tanstack/react-form"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { Fragment } from "react/jsx-runtime"
 import { toast } from "sonner"
 import * as z from "zod"
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
 } from "#/components/ui/card"
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from "#/components/ui/field"
+import { Field, FieldError, FieldGroup } from "#/components/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
@@ -33,26 +29,42 @@ import {
   TableHeader,
   TableRow,
 } from "#/components/ui/table"
-import { getVinylOptions } from "#/queries/vinyl/query-options"
+import {
+  getCommentsForVinylOptions,
+  getVinylOptions,
+} from "#/queries/vinyl/query-options"
+import { Button } from "#/components/ui/button"
+import { commentOnVinylFn } from "#/queries/vinyl/server-fn"
+import { Label } from "#/components/ui/label"
+import { ReplyIcon } from "lucide-react"
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
     Sentry.startSpan(
       { name: "loader /_appLayout/database/vinyl/$vinylTitle", op: "function" },
       () =>
-        context.queryClient.ensureQueryData(getVinylOptions(params.vinylTitle))
+        Promise.all([
+          context.queryClient.ensureQueryData(
+            getVinylOptions(params.vinylTitle)
+          ),
+          context.queryClient.ensureQueryData(
+            getCommentsForVinylOptions(params.vinylTitle)
+          ),
+        ])
     ),
   component: RouteComponent,
 })
 
 const MAX_COMMENT_LENGTH = 500
 const formSchema = z.object({
-  comment: z.string().max(MAX_COMMENT_LENGTH),
+  comment: z.string().min(1).max(MAX_COMMENT_LENGTH),
 })
 
 function RouteComponent() {
   const { vinylTitle } = Route.useParams()
+  const queryClient = useQueryClient()
   const vinylData = useSuspenseQuery(getVinylOptions(vinylTitle))
+  const commentsData = useSuspenseQuery(getCommentsForVinylOptions(vinylTitle))
 
   const form = useForm({
     defaultValues: {
@@ -62,9 +74,17 @@ function RouteComponent() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      toast.success("Comment added!", {
-        description: <pre>{JSON.stringify(value.comment)}</pre>,
+      await commentOnVinylFn({
+        data: {
+          vinylId: vinylData.data[0].id,
+          comment: value.comment,
+        },
       })
+      toast.success("Comment added!")
+      queryClient.invalidateQueries({
+        queryKey: ["commentsForVinyl", vinylTitle],
+      })
+      form.resetField("comment")
     },
   })
 
@@ -105,8 +125,14 @@ function RouteComponent() {
         ))}
       </Card>
 
-      <div className="mt-10">
-        <form>
+      <Label className="my-4">Comments</Label>
+      <div className="space-y-4">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            form.handleSubmit()
+          }}
+        >
           <FieldGroup>
             <form.Field name="comment">
               {(field) => {
@@ -114,7 +140,6 @@ function RouteComponent() {
                   field.state.meta.isTouched && !field.state.meta.isValid
                 return (
                   <Field data-invalid={isInvalid}>
-                    <FieldLabel htmlFor={field.name}>Comment</FieldLabel>
                     <InputGroup>
                       <InputGroupTextarea
                         id={field.name}
@@ -129,11 +154,15 @@ function RouteComponent() {
                         className="min-h-24 resize-none"
                         aria-invalid={isInvalid}
                       />
+
                       <InputGroupAddon align="block-end">
                         <InputGroupText className="tabular-nums">
                           {field.state.value.length}/{MAX_COMMENT_LENGTH}{" "}
                           characters
                         </InputGroupText>
+                        <Button className="ml-auto" type="submit">
+                          Comment
+                        </Button>
                       </InputGroupAddon>
                     </InputGroup>
                     {isInvalid && (
@@ -145,6 +174,18 @@ function RouteComponent() {
             </form.Field>
           </FieldGroup>
         </form>
+        {commentsData.data.map(({ comment, user }) => (
+          <Card key={comment.id}>
+            <CardHeader>
+              <CardTitle>{user.name}</CardTitle>
+              <CardAction>
+                {/*TODO: ADD REPLY FUNCTION */}
+                <ReplyIcon />
+              </CardAction>
+            </CardHeader>
+            <CardContent>{comment.text}</CardContent>
+          </Card>
+        ))}
       </div>
     </div>
   )

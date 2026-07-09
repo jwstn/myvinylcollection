@@ -2,8 +2,12 @@ import { eq } from "drizzle-orm"
 import { Effect, Schema } from "effect"
 import * as Context from "effect/Context"
 import * as Layer from "effect/Layer"
-import { genre, vinyl, vinylGenre } from "#/db/schema"
-import type { Vinyl, VinylWithGenre } from "#/queries/vinyl/types"
+import { comment, genre, user, vinyl, vinylGenre } from "#/db/schema"
+import type {
+  Vinyl,
+  VinylWithComment,
+  VinylWithGenre,
+} from "#/queries/vinyl/types"
 import { Database } from "#/services/database"
 import { Message, ErrorMessage } from "#/services/types"
 
@@ -27,6 +31,24 @@ class VinylNotFoundError extends Schema.TaggedErrorClass<VinylNotFoundError>()(
   }
 ) {}
 
+class CommentsNotFoundError extends Schema.TaggedErrorClass<CommentsNotFoundError>()(
+  "CommentsNotFoundError",
+  {
+    id: VinylId,
+    message: Message.fields.message,
+    cause: Message.fields.cause,
+  }
+) {}
+
+class CouldNotCommentOnVinylError extends Schema.TaggedErrorClass<CouldNotCommentOnVinylError>()(
+  "CouldNotCommentOnVinylError",
+  {
+    id: VinylId,
+    message: Message.fields.message,
+    cause: Message.fields.cause,
+  }
+) {}
+
 class VinylCouldNotBeCreatedError extends Schema.TaggedErrorClass<VinylCouldNotBeCreatedError>()(
   "VinylCouldNotBeCreatedError",
   {
@@ -40,6 +62,8 @@ const VinylError = Schema.Union([
   GenerelVinylError,
   VinylNotFoundError,
   VinylCouldNotBeCreatedError,
+  CommentsNotFoundError,
+  CouldNotCommentOnVinylError,
 ])
 
 export type VinylError = typeof VinylError.Type
@@ -54,6 +78,14 @@ export class VinylService extends Context.Service<
     readonly getVinylBasedOnGenre: (
       genreTitle: string
     ) => Effect.Effect<VinylWithGenre[], VinylNotFoundError>
+    readonly getVinylWithComment: (
+      vinylId: string
+    ) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>
+    readonly commentOnVinyl: (
+      text: string,
+      vinylId: string,
+      userId: string
+    ) => Effect.Effect<void, CouldNotCommentOnVinylError>
   }
 >()("myvinylcollection/services/vinyl/VinylService") {
   static readonly Live = Layer.effect(
@@ -114,7 +146,58 @@ export class VinylService extends Context.Service<
           })
       )
 
-      return { getVinyls, getVinyl, getVinylBasedOnGenre }
+      const getVinylWithComment = Effect.fn("Vinyl.GetVinylWithComment")(
+        (
+          vinylTitle: string
+        ): Effect.Effect<VinylWithComment[], CommentsNotFoundError> =>
+          Effect.tryPromise({
+            try: async () =>
+              db
+                .select()
+                .from(comment)
+                .innerJoin(vinyl, eq(comment.vinylId, vinyl.id))
+                .innerJoin(user, eq(comment.userId, user.id))
+                .where(eq(vinyl.title, vinylTitle)),
+            catch: (cause) =>
+              new CommentsNotFoundError({
+                id: VinylId.make(vinylTitle),
+                message: ErrorMessage.make(
+                  "Could not query comments for vinyl"
+                ),
+                cause,
+              }),
+          })
+      )
+
+      const commentOnVinyl = Effect.fn("Vinyl.CommentOnVinyl")(
+        (
+          text: string,
+          vinylId: string,
+          userId: string
+        ): Effect.Effect<void, CouldNotCommentOnVinylError> =>
+          Effect.tryPromise({
+            try: () =>
+              db.insert(comment).values({
+                text,
+                vinylId,
+                userId,
+              }),
+            catch: (cause) =>
+              new CouldNotCommentOnVinylError({
+                id: VinylId.make(vinylId),
+                message: ErrorMessage.make("Could not comment on vinyl"),
+                cause,
+              }),
+          })
+      )
+
+      return {
+        getVinyls,
+        getVinyl,
+        getVinylBasedOnGenre,
+        commentOnVinyl,
+        getVinylWithComment,
+      }
     })
   )
 }

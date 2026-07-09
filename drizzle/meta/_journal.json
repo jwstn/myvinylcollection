@@ -8,6 +8,20 @@
       "when": 1783111829124,
       "tag": "0000_tough_leech",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1783616394108,
+      "tag": "0001_talented_kingpin",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783616446987,
+      "tag": "0002_first_blob",
+      "breakpoints": true
     }
   ]
 }

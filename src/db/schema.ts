@@ -8,6 +8,7 @@ import {
   primaryKey,
   boolean,
   timestamp,
+  uuid,
 } from "drizzle-orm/pg-core"
 
 export const user = pgTable("user", {
@@ -85,6 +86,7 @@ export const verification = pgTable(
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
+  comments: many(comment),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -134,6 +136,7 @@ export const vinylGenre = pgTable(
 
 export const vinylRelations = relations(vinyl, ({ many }) => ({
   vinylGenre: many(vinylGenre),
+  comments: many(comment),
 }))
 
 export const genreRelations = relations(genre, ({ many }) => ({
@@ -148,5 +151,27 @@ export const vinylGenreRelations = relations(vinylGenre, ({ one }) => ({
   genre: one(genre, {
     fields: [vinylGenre.genreId],
     references: [genre.title],
+  }),
+}))
+
+export const comment = pgTable("comment", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  text: text("text").notNull(),
+  vinylId: text("vinyl_id")
+    .notNull()
+    .references(() => vinyl.id, { onDelete: "cascade" }),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+})
+
+export const commentRelations = relations(comment, ({ one }) => ({
+  vinyl: one(vinyl, {
+    fields: [comment.vinylId],
+    references: [vinyl.id],
+  }),
+  user: one(user, {
+    fields: [comment.userId],
+    references: [user.id],
   }),
 }))

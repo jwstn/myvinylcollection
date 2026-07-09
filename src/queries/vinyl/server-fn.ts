@@ -5,6 +5,7 @@ import { vinyl, vinylGenre } from "#/db/schema"
 import { VinylService } from "#/services/vinyl"
 import { effectRuntimeMiddleware } from "#/middleware/effect"
 import * as Effect from "effect/Effect"
+import { SessionService } from "#/services/session"
 
 const CreateVinylSchema = z.object({
   title: z.string(),
@@ -87,6 +88,46 @@ export const getVinylsBasedOnGenre = createServerFn({ method: "GET" })
       Effect.gen(function* () {
         const vinylService = yield* VinylService
         return yield* vinylService.getVinylBasedOnGenre(data.title)
+      })
+    )
+  })
+
+const GetCommentsForVinylSchema = z.object({
+  title: z.string(),
+})
+
+export const getCommentsForVinylFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetCommentsForVinylSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService
+        return yield* vinylService.getVinylWithComment(data.title)
+      })
+    )
+  })
+
+const CommentOnVinylSchema = z.object({
+  comment: z.string(),
+  vinylId: z.string(),
+})
+
+export const commentOnVinylFn = createServerFn({ method: "POST" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(CommentOnVinylSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService
+        const sessionService = yield* SessionService
+        const session = yield* sessionService.getSession()
+
+        return yield* vinylService.commentOnVinyl(
+          data.comment,
+          data.vinylId,
+          session.user.id
+        )
       })
     )
   })

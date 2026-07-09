@@ -12,6 +12,7 @@ import { Effect } from "effect"
 import * as Layer from "effect/Layer"
 
 const serviceLayer = Layer.mergeAll(
+  SessionService.Live,
   AuthorizationService.Live.pipe(Layer.provide(SessionService.Live)),
   AuthenticationService.Live,
   VinylService.Live.pipe(Layer.provide(Database.Live)),
