@@ -28,7 +28,7 @@ export type SessionError = typeof SessionError.Type
 export class SessionService extends Context.Service<
   SessionService,
   {
-    readonly getSession: () => Effect.Effect<Session, SessionError>
+    readonly getSession: () => Effect.Effect<Session | null, UnauthorizedError>
   }
 >()("SessionService") {
   static readonly Live = Layer.effect(
@@ -36,33 +36,15 @@ export class SessionService extends Context.Service<
     Effect.gen(function* () {
       const getSession = Effect.fn("Session.GetSession")(() =>
         Effect.tryPromise({
-          try: async () => {
-            const session = await auth.api.getSession({
+          try: async () =>
+            await auth.api.getSession({
               headers: getRequestHeaders(),
-            })
-
-            if (!session) {
-              throw new UnauthorizedError({
-                message: ErrorMessage.make("Session could not be found!"),
-                cause: null,
-              })
-            }
-
-            return session
-          },
-          catch: (cause) => {
-            return cause instanceof UnauthorizedError
-              ? new UnauthorizedError({
-                  message: ErrorMessage.make("Session could not be found!"),
-                  cause,
-                })
-              : new GenerelSessionError({
-                  message: ErrorMessage.make(
-                    "Something went wrong while tring to get session"
-                  ),
-                  cause,
-                })
-          },
+            }),
+          catch: (cause) =>
+            new UnauthorizedError({
+              message: ErrorMessage.make("Session could not be found!"),
+              cause,
+            }),
         })
       )
 

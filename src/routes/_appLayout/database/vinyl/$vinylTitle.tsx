@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/tanstackstart-react"
 import { useForm } from "@tanstack/react-form"
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 import { Fragment } from "react/jsx-runtime"
 import { toast } from "sonner"
 import * as z from "zod"
@@ -33,10 +33,12 @@ import {
   getCommentsForVinylOptions,
   getVinylOptions,
 } from "#/queries/vinyl/query-options"
-import { Button } from "#/components/ui/button"
+import { Button, buttonVariants } from "#/components/ui/button"
 import { commentOnVinylFn } from "#/queries/vinyl/server-fn"
 import { Label } from "#/components/ui/label"
 import { ReplyIcon } from "lucide-react"
+import { cn } from "#/lib/utils"
+import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
@@ -74,12 +76,27 @@ function RouteComponent() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      await commentOnVinylFn({
+      const response = await commentOnVinylFn({
         data: {
           vinylId: vinylData.data[0].id,
           comment: value.comment,
         },
       })
+
+      if (response === undefined) {
+        toast.error("You need to be logged in to comment!", {
+          description: (
+            <Link
+              to="/signin"
+              className={cn(buttonVariants({ variant: "link" }), "ml-0 pl-0")}
+            >
+              To Login
+            </Link>
+          ),
+        })
+        form.resetField("comment")
+        return
+      }
       toast.success("Comment added!")
       queryClient.invalidateQueries({
         queryKey: ["commentsForVinyl", vinylTitle],
@@ -127,53 +144,55 @@ function RouteComponent() {
 
       <Label className="my-4">Comments</Label>
       <div className="space-y-4">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            form.handleSubmit()
-          }}
-        >
-          <FieldGroup>
-            <form.Field name="comment">
-              {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
-                return (
-                  <Field data-invalid={isInvalid}>
-                    <InputGroup>
-                      <InputGroupTextarea
-                        id={field.name}
-                        name={field.name}
-                        value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
-                        placeholder="Leave a Comment. Something you want to know or want to tell other members!"
-                        rows={6}
-                        className="min-h-24 resize-none"
-                        aria-invalid={isInvalid}
-                      />
+        <AuthRestrictWrapper>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              form.handleSubmit()
+            }}
+          >
+            <FieldGroup>
+              <form.Field name="comment">
+                {(field) => {
+                  const isInvalid =
+                    field.state.meta.isTouched && !field.state.meta.isValid
+                  return (
+                    <Field data-invalid={isInvalid}>
+                      <InputGroup>
+                        <InputGroupTextarea
+                          id={field.name}
+                          name={field.name}
+                          value={field.state.value}
+                          onBlur={field.handleBlur}
+                          onChange={(event) =>
+                            field.handleChange(event.target.value)
+                          }
+                          placeholder="Leave a Comment. Something you want to know or want to tell other members!"
+                          rows={6}
+                          className="min-h-24 resize-none"
+                          aria-invalid={isInvalid}
+                        />
 
-                      <InputGroupAddon align="block-end">
-                        <InputGroupText className="tabular-nums">
-                          {field.state.value.length}/{MAX_COMMENT_LENGTH}{" "}
-                          characters
-                        </InputGroupText>
-                        <Button className="ml-auto" type="submit">
-                          Comment
-                        </Button>
-                      </InputGroupAddon>
-                    </InputGroup>
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
-                  </Field>
-                )
-              }}
-            </form.Field>
-          </FieldGroup>
-        </form>
+                        <InputGroupAddon align="block-end">
+                          <InputGroupText className="tabular-nums">
+                            {field.state.value.length}/{MAX_COMMENT_LENGTH}{" "}
+                            characters
+                          </InputGroupText>
+                          <Button className="ml-auto" type="submit">
+                            Comment
+                          </Button>
+                        </InputGroupAddon>
+                      </InputGroup>
+                      {isInvalid && (
+                        <FieldError errors={field.state.meta.errors} />
+                      )}
+                    </Field>
+                  )
+                }}
+              </form.Field>
+            </FieldGroup>
+          </form>
+        </AuthRestrictWrapper>
         {commentsData.data.map(({ comment, user }) => (
           <Card key={comment.id}>
             <CardHeader>

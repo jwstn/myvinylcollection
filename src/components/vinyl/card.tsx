@@ -8,6 +8,7 @@ import {
 } from "#/components/ui/card"
 import { Button } from "@base-ui/react"
 import { BookmarkIcon, LibraryIcon } from "lucide-react"
+import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
 
 type Props = {
   title: string | null
@@ -25,9 +26,11 @@ function VinylCard({ title, artist, genre }: Props) {
         <CardTitle>{title}</CardTitle>
         <CardDescription>{artist}</CardDescription>
         <CardAction>
-          <Button type="button">
-            <BookmarkIcon />
-          </Button>
+          <AuthRestrictWrapper>
+            <Button type="button">
+              <BookmarkIcon />
+            </Button>
+          </AuthRestrictWrapper>
         </CardAction>
       </CardHeader>
       <CardFooter className="justify-between text-muted-foreground">

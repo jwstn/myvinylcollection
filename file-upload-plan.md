@@ -153,8 +153,7 @@ export class Supabase extends Context.Service<
   SupabaseClient
 >()("myvinylcollection/services/supabase/Supabase") {
   static readonly Live = Layer.effect(
-    Supabase,
-    Effect.sync(() => {
+     Effect.sync(() => {
       const supabaseUrl = process.env.SUPABASE_URL
       const supabaseKey = process.env.SUPABASE_ANON_KEY
 
@@ -309,7 +308,7 @@ Inject `StorageService` alongside `UserService`:
 
 ```ts
 export const updateUserFn = createServerFn({ method: "POST" })
-  .middleware([userEffectRuntimeMiddleware])
+  .middleware([effectRuntimeMiddleware])
   .validator(UpdateUserSchema)
   .handler(async ({ data, context }) => {
     return context.runEffect(

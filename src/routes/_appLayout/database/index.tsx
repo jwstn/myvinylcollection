@@ -5,6 +5,7 @@ import { Plus } from "lucide-react"
 import { Button } from "#/components/ui/button"
 import { VinylCard } from "#/components/vinyl/card"
 import { getVinylsOptions } from "#/queries/vinyl/query-options"
+import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
 
 export const Route = createFileRoute("/_appLayout/database/")({
   loader: ({ context }) =>
@@ -20,15 +21,23 @@ function RouteComponent() {
 
   return (
     <div className="container mx-auto">
-      <div className="xl:max-w-2xl p-2">
+      <div className="xl:min-w-2xl p-2">
+        <AuthRestrictWrapper>
+          <Link to="/database/vinyl/new">
+            <Button size="xl" className="text-xl">
+              Inser vinyl <Plus className="size-6" />
+            </Button>
+          </Link>
+        </AuthRestrictWrapper>
         <div className="flex flex-col justify-center mt-5">
-          <h1 className="mb-5 text-2xl flex flex-col space-y-2">
+          <div className="flex flex-row flex-wrap gap-2">
             {vinylData.data.map(
               (vinyl) =>
                 vinyl.title && (
                   <Link
                     key={vinyl.title}
                     to="/database/vinyl/$vinylTitle"
+                    className="min-w-xs"
                     params={{ vinylTitle: vinyl.title }}
                   >
                     <VinylCard
@@ -39,12 +48,7 @@ function RouteComponent() {
                   </Link>
                 )
             )}
-          </h1>
-          <Link to="/database/vinyl/new">
-            <Button size="xl" className="text-xl">
-              Vinyl Eintragen <Plus className="size-6" />
-            </Button>
-          </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { VinylService } from "#/services/vinyl"
 import { effectRuntimeMiddleware } from "#/middleware/effect"
 import * as Effect from "effect/Effect"
 import { SessionService } from "#/services/session"
+import { redirect } from "@tanstack/react-router"
 
 const CreateVinylSchema = z.object({
   title: z.string(),
@@ -114,20 +115,25 @@ const CommentOnVinylSchema = z.object({
 })
 
 export const commentOnVinylFn = createServerFn({ method: "POST" })
-  .middleware([effectRuntimeMiddleware])
   .validator(CommentOnVinylSchema)
+  .middleware([effectRuntimeMiddleware])
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
         const vinylService = yield* VinylService
         const sessionService = yield* SessionService
+
         const session = yield* sessionService.getSession()
+
+        if (session === null) {
+          return
+        }
 
         return yield* vinylService.commentOnVinyl(
           data.comment,
           data.vinylId,
           session.user.id
         )
-      })
+      }).pipe(Effect.orDie)
     )
   })
