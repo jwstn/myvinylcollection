@@ -1,11 +1,13 @@
 import { Button, buttonVariants } from "#/components/ui/button"
-import { useSession, signOut } from "#/lib/auth-client"
+import { signOut } from "#/lib/auth-client"
+import { getSessionOptions } from "#/queries/session/query-options"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useNavigate } from "@tanstack/react-router"
 
 export default function BetterAuthHeader() {
   const navigate = useNavigate()
-  const { data: session, isPending } = useSession()
+  const { data: session, isPending } = useSuspenseQuery(getSessionOptions())
 
   if (isPending) {
     return (

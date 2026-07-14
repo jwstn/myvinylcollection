@@ -1,8 +1,16 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router"
-import Navigation from "#/components/navigation/nav"
 import { Fragment } from "react/jsx-runtime"
+import * as Sentry from "@sentry/tanstackstart-react"
+
+import Navigation from "#/components/navigation/nav"
+import { getSessionOptions } from "#/queries/session/query-options"
 
 export const Route = createFileRoute("/_appLayout")({
+  loader: ({ context }) => {
+    Sentry.startSpan({ name: "loader /_appLayout", op: "function" }, () => {
+      return context.queryClient.ensureQueryData(getSessionOptions())
+    })
+  },
   component: RouteComponent,
 })
 
