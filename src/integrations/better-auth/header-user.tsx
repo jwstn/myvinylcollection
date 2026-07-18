@@ -1,3 +1,9 @@
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+  AvatarImage,
+} from "#/components/ui/avatar"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { signOut } from "#/lib/auth-client"
 import { getSessionOptions } from "#/queries/session/query-options"
@@ -28,13 +34,19 @@ export default function BetterAuthHeader() {
       <div className="flex items-center gap-2">
         <Link to="/profile/$username" params={{ username: session.user.name }}>
           {session.user.image ? (
-            <img src={session.user.image} alt="" className="size-12" />
+            <Avatar variant="bracket" size="sm">
+              <AvatarImage
+                src={session.user.image}
+                alt="user-profile-picture"
+              />
+              <AvatarFallback>JW</AvatarFallback>
+            </Avatar>
           ) : (
-            <div className="size-12 bg-background flex items-center justify-center">
-              <span className="text-xs font-medium text-neutral-600 dark:text-neutral-400">
+            <Avatar variant="bracket" size="sm">
+              <AvatarFallback>
                 {session.user.name?.charAt(0).toUpperCase() || "U"}
-              </span>
-            </div>
+              </AvatarFallback>
+            </Avatar>
           )}
         </Link>
         <Button
