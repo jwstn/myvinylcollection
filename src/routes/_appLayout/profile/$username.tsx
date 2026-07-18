@@ -36,7 +36,7 @@ function RouteComponent() {
   return (
     <div className="size-full flex flex-col space-y-4 mt-4">
       <div className="inline-flex items-center justify-between">
-        <span className="text-2xl text-primary-foreground font-medium">
+        <span className="text-2xl text-foreground font-medium">
           {user.name}
         </span>
         <Link

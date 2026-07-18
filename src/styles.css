@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
 @plugin '@tailwindcss/typography';
 
@@ -7,124 +7,131 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.9851 0 0);
-  --foreground: oklch(0.1448 0 0);
-  --card: oklch(0.9702 0 0);
-  --card-foreground: oklch(0.1448 0 0);
-  --popover: oklch(0.9851 0 0);
-  --popover-foreground: oklch(0.1448 0 0);
-  --primary: oklch(0.6996 0.202 44.4414);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.9219 0 0);
-  --secondary-foreground: oklch(0.1448 0 0);
-  --muted: oklch(0.9401 0 0);
-  --muted-foreground: oklch(0.4495 0 0);
-  --accent: oklch(0.7512 0.168 52.0772);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(0.628 0.2577 29.2339);
-  --destructive-foreground: oklch(0.9851 0 0);
-  --border: oklch(0.8514 0 0);
-  --input: oklch(0.8514 0 0);
-  --ring: oklch(0.6996 0.202 44.4414);
-  --chart-1: oklch(0.6996 0.202 44.4414);
-  --chart-2: oklch(0.7653 0.1306 194.7689);
-  --chart-3: oklch(0.8403 0.1724 84.0757);
-  --chart-4: oklch(0.5812 0.2986 307.0272);
-  --chart-5: oklch(0.6152 0.2108 256.099);
-  --radius: 0rem;
-  --sidebar: oklch(0.9851 0 0);
-  --sidebar-foreground: oklch(0.1448 0 0);
-  --sidebar-primary: oklch(0.2046 0 0);
-  --sidebar-primary-foreground: oklch(0.9851 0 0);
-  --sidebar-accent: oklch(0.9702 0 0);
-  --sidebar-accent-foreground: oklch(0.2046 0 0);
-  --sidebar-border: oklch(0.9219 0 0);
-  --sidebar-ring: oklch(0.709 0 0);
-  --font-sans: IBM Plex Mono, ui-monospace, monospace;
-  --font-serif: IBM Plex Mono, ui-monospace, monospace;
-  --font-mono: IBM Plex Mono, ui-monospace, monospace;
-  --shadow-color: #000000;
-  --shadow-opacity: 0.08;
-  --shadow-blur: 2px;
-  --shadow-spread: 0px;
-  --shadow-offset-x: 0;
-  --shadow-offset-y: 1px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
-  --shadow-xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
-  --shadow-sm:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
-  --shadow:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
-  --shadow-md:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 2px 4px -1px hsl(0 0% 0% / 0.08);
-  --shadow-lg:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 4px 6px -1px hsl(0 0% 0% / 0.08);
-  --shadow-xl:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 8px 10px -1px hsl(0 0% 0% / 0.08);
-  --shadow-2xl: 0 1px 2px 0px hsl(0 0% 0% / 0.2);
-  --tracking-normal: 0em;
+	/* Warm off-white canvas, panels sit on top in pure white */
+	--background: oklch(0.9702 0.0013 106.4238);
+	--foreground: oklch(0.2178 0 0);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.2178 0 0);
+	--popover: oklch(1 0 0);
+	--popover-foreground: oklch(0.2178 0 0);
+	/* Vivid red-orange: links, active tags, progress bars */
+	--primary: oklch(0.6512 0.2154 36.7208);
+	--primary-foreground: oklch(1 0 0);
+	/* Light gray chips ("ROADMAP → PHASE 1", "COMMENT" pills) */
+	--secondary: oklch(0.9364 0.0009 106.4238);
+	--secondary-foreground: oklch(0.3711 0 0);
+	--muted: oklch(0.9491 0.0009 106.4238);
+	--muted-foreground: oklch(0.5555 0 0);
+	/* Hover / selected states are neutral gray, not orange */
+	--accent: oklch(0.9364 0.0009 106.4238);
+	--accent-foreground: oklch(0.2178 0 0);
+	--destructive: oklch(0.628 0.2577 29.2339);
+	--destructive-foreground: oklch(0.9851 0 0);
+	--input-bg: oklch(1 0 0);
+	--border: oklch(0.9219 0 0);
+	--input: oklch(0.9219 0 0);
+	--ring: oklch(0.6512 0.2154 36.7208);
+	--chart-1: oklch(0.6512 0.2154 36.7208);
+	--chart-2: oklch(0.6273 0.17 149.2005);
+	--chart-3: oklch(0.8403 0.1724 84.0757);
+	--chart-4: oklch(0.5812 0.2986 307.0272);
+	--chart-5: oklch(0.6152 0.2108 256.099);
+	/* Near-square corners, ~2px on chips and buttons */
+	--radius: 0.125rem;
+	--sidebar: oklch(0.9851 0 0);
+	--sidebar-foreground: oklch(0.2178 0 0);
+	--sidebar-primary: oklch(0.2046 0 0);
+	--sidebar-primary-foreground: oklch(0.9851 0 0);
+	--sidebar-accent: oklch(0.9364 0.0009 106.4238);
+	--sidebar-accent-foreground: oklch(0.2046 0 0);
+	--sidebar-border: oklch(0.9219 0 0);
+	--sidebar-ring: oklch(0.6512 0.2154 36.7208);
+	--font-sans: IBM Plex Mono, ui-monospace, monospace;
+	--font-serif: IBM Plex Mono, ui-monospace, monospace;
+	--font-mono: IBM Plex Mono, ui-monospace, monospace;
+	--shadow-color: #000000;
+	--shadow-opacity: 0.08;
+	--shadow-blur: 2px;
+	--shadow-spread: 0px;
+	--shadow-offset-x: 0;
+	--shadow-offset-y: 1px;
+	--letter-spacing: 0em;
+	--spacing: 0.25rem;
+	--shadow-2xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
+	--shadow-xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
+	--shadow-sm:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
+	--shadow:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
+	--shadow-md:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 2px 4px -1px hsl(0 0% 0% / 0.08);
+	--shadow-lg:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 4px 6px -1px hsl(0 0% 0% / 0.08);
+	--shadow-xl:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 8px 10px -1px hsl(0 0% 0% / 0.08);
+	--shadow-2xl: 0 1px 2px 0px hsl(0 0% 0% / 0.2);
+	--tracking-normal: 0em;
 }
 
 .dark {
-  --background: oklch(0.1822 0 0);
-  --foreground: oklch(0.9612 0 0);
-  --card: oklch(0.2178 0 0);
-  --card-foreground: oklch(0.9612 0 0);
-  --popover: oklch(0.1822 0 0);
-  --popover-foreground: oklch(0.9612 0 0);
-  --primary: oklch(0.6996 0.202 44.4414);
-  --primary-foreground: oklch(0 0 0);
-  --secondary: oklch(0.3211 0 0);
-  --secondary-foreground: oklch(0.9612 0 0);
-  --muted: oklch(0.2686 0 0);
-  --muted-foreground: oklch(0.7252 0 0);
-  --accent: oklch(0.7512 0.168 52.0772);
-  --accent-foreground: oklch(0 0 0);
-  --destructive: oklch(0.628 0.2577 29.2339);
-  --destructive-foreground: oklch(0.9612 0 0);
-  --border: oklch(0.3715 0 0);
-  --input: oklch(0.3715 0 0);
-  --ring: oklch(0.6996 0.202 44.4414);
-  --chart-1: oklch(0.6996 0.202 44.4414);
-  --chart-2: oklch(0.7653 0.1306 194.7689);
-  --chart-3: oklch(0.8403 0.1724 84.0757);
-  --chart-4: oklch(0.5812 0.2986 307.0272);
-  --chart-5: oklch(0.6152 0.2108 256.099);
-  --sidebar: oklch(0.2046 0 0);
-  --sidebar-foreground: oklch(0.9851 0 0);
-  --sidebar-primary: oklch(0.4878 0.2432 264.4045);
-  --sidebar-primary-foreground: oklch(0.9851 0 0);
-  --sidebar-accent: oklch(0.2686 0 0);
-  --sidebar-accent-foreground: oklch(0.9851 0 0);
-  --sidebar-border: oklch(0.2768 0 0);
-  --sidebar-ring: oklch(0.4386 0 0);
-  --radius: 0rem;
-  --font-sans: IBM Plex Mono, ui-monospace, monospace;
-  --font-serif: IBM Plex Mono, ui-monospace, monospace;
-  --font-mono: IBM Plex Mono, ui-monospace, monospace;
-  --shadow-color: #000000;
-  --shadow-opacity: 0.08;
-  --shadow-blur: 2px;
-  --shadow-spread: 0px;
-  --shadow-offset-x: 0;
-  --shadow-offset-y: 1px;
-  --letter-spacing: 0em;
-  --spacing: 0.25rem;
-  --shadow-2xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
-  --shadow-xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
-  --shadow-sm:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
-  --shadow:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
-  --shadow-md:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 2px 4px -1px hsl(0 0% 0% / 0.08);
-  --shadow-lg:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 4px 6px -1px hsl(0 0% 0% / 0.08);
-  --shadow-xl:
-    0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 8px 10px -1px hsl(0 0% 0% / 0.08);
-  --shadow-2xl: 0 1px 2px 0px hsl(0 0% 0% / 0.2);
+	--background: oklch(0.1822 0 0);
+	--foreground: oklch(0.9612 0 0);
+	--card: oklch(0.2178 0 0);
+	--card-foreground: oklch(0.9612 0 0);
+	--popover: oklch(0.1822 0 0);
+	--popover-foreground: oklch(0.9612 0 0);
+	--primary: oklch(0.6852 0.2041 38.1852);
+	--primary-foreground: oklch(0.1448 0 0);
+	--secondary: oklch(0.3211 0 0);
+	--secondary-foreground: oklch(0.9612 0 0);
+	--muted: oklch(0.2686 0 0);
+	--muted-foreground: oklch(0.7252 0 0);
+	--accent: oklch(0.3211 0 0);
+	--accent-foreground: oklch(0.9612 0 0);
+	--destructive: oklch(0.628 0.2577 29.2339);
+	--destructive-foreground: oklch(0.9612 0 0);
+	--input-bg: oklch(1 0 0);
+	--border: oklch(0.3211 0 0);
+	--input: oklch(0.3211 0 0);
+	--ring: oklch(0.6852 0.2041 38.1852);
+	--chart-1: oklch(0.6852 0.2041 38.1852);
+	--chart-2: oklch(0.6273 0.17 149.2005);
+	--chart-3: oklch(0.8403 0.1724 84.0757);
+	--chart-4: oklch(0.5812 0.2986 307.0272);
+	--chart-5: oklch(0.6152 0.2108 256.099);
+	--sidebar: oklch(0.2046 0 0);
+	--sidebar-foreground: oklch(0.9851 0 0);
+	--sidebar-primary: oklch(0.6852 0.2041 38.1852);
+	--sidebar-primary-foreground: oklch(0.9851 0 0);
+	--sidebar-accent: oklch(0.2686 0 0);
+	--sidebar-accent-foreground: oklch(0.9851 0 0);
+	--sidebar-border: oklch(0.2768 0 0);
+	--sidebar-ring: oklch(0.6852 0.2041 38.1852);
+	--radius: 0.125rem;
+	--font-sans: IBM Plex Mono, ui-monospace, monospace;
+	--font-serif: IBM Plex Mono, ui-monospace, monospace;
+	--font-mono: IBM Plex Mono, ui-monospace, monospace;
+	--shadow-color: #000000;
+	--shadow-opacity: 0.08;
+	--shadow-blur: 2px;
+	--shadow-spread: 0px;
+	--shadow-offset-x: 0;
+	--shadow-offset-y: 1px;
+	--letter-spacing: 0em;
+	--spacing: 0.25rem;
+	--shadow-2xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
+	--shadow-xs: 0 1px 2px 0px hsl(0 0% 0% / 0.04);
+	--shadow-sm:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
+	--shadow:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 1px 2px -1px hsl(0 0% 0% / 0.08);
+	--shadow-md:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 2px 4px -1px hsl(0 0% 0% / 0.08);
+	--shadow-lg:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 4px 6px -1px hsl(0 0% 0% / 0.08);
+	--shadow-xl:
+		0 1px 2px 0px hsl(0 0% 0% / 0.08), 0 8px 10px -1px hsl(0 0% 0% / 0.08);
+	--shadow-2xl: 0 1px 2px 0px hsl(0 0% 0% / 0.2);
 }
 
 @theme inline {
@@ -147,6 +154,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-input-bg: var(--input-bg);
   --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -167,7 +175,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --font-mono: IBM Plex Mono, ui-monospace, monospace;
   --font-serif: IBM Plex Mono, ui-monospace, monospace;
-  --radius: 0rem;
+  --radius: 0.125rem;
   --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
   --tracking-tight: calc(var(--tracking-normal) - 0.025em);
   --tracking-wide: calc(var(--tracking-normal) + 0.025em);
@@ -198,34 +206,32 @@
 html,
 body,
 #app {
-  min-height: 100%;
+	min-height: 100%;
 }
 
 body {
-  margin: 0;
-  color: var(--brand-text);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+	margin: 0;
+	overflow-x: hidden;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-size: 0.9em;
-  border: 1px solid var(--line);
-  background: color-mix(in oklab, var(--surface-strong) 82%, white 18%);
-  border-radius: 7px;
-  padding: 2px 7px;
+	font-size: 0.9em;
+	border: 1px solid var(--line);
+	background: color-mix(in oklab, var(--surface-strong) 82%, white 18%);
+	border-radius: 7px;
+	padding: 2px 7px;
 }
 
 @layer base {
-  * {
-    border-color: var(--border);
-    outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
-  }
-  body {
-    background-color: var(--background);
-    color: var(--foreground);
-    letter-spacing: var(--tracking-normal);
-  }
+	* {
+		border-color: var(--border);
+		outline-color: color-mix(in oklab, var(--ring) 50%, transparent);
+	}
+	body {
+		background-color: var(--background);
+		color: var(--foreground);
+		letter-spacing: var(--tracking-normal);
+	}
 }

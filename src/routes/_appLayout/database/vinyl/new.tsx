@@ -113,6 +113,7 @@ function RouteComponent() {
 
   return (
     <form
+      className="max-w-2xl"
       onSubmit={(event) => {
         event.preventDefault()
         form.handleSubmit()

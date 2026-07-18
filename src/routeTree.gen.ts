@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as SigninRouteImport } from './routes/signin'
+import { Route as ComponentTestRouteImport } from './routes/component-test'
+import { Route as ComponentLibraryRouteImport } from './routes/component-library'
 import { Route as AppLayoutRouteRouteImport } from './routes/_appLayout/route'
 import { Route as AppLayoutIndexRouteImport } from './routes/_appLayout/index'
 import { Route as ApiGenreRouteImport } from './routes/api/genre'
@@ -31,6 +33,16 @@ const SignupRoute = SignupRouteImport.update({
 const SigninRoute = SigninRouteImport.update({
   id: '/signin',
   path: '/signin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComponentTestRoute = ComponentTestRouteImport.update({
+  id: '/component-test',
+  path: '/component-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComponentLibraryRoute = ComponentLibraryRouteImport.update({
+  id: '/component-library',
+  path: '/component-library',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppLayoutRouteRoute = AppLayoutRouteRouteImport.update({
@@ -94,6 +106,8 @@ const AppLayoutDatabaseVinylVinylTitleRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof AppLayoutIndexRoute
+  '/component-library': typeof ComponentLibraryRoute
+  '/component-test': typeof ComponentTestRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
@@ -107,6 +121,8 @@ export interface FileRoutesByFullPath {
   '/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
 }
 export interface FileRoutesByTo {
+  '/component-library': typeof ComponentLibraryRoute
+  '/component-test': typeof ComponentTestRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/home': typeof AppLayoutHomeRouteRouteWithChildren
@@ -123,6 +139,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_appLayout': typeof AppLayoutRouteRouteWithChildren
+  '/component-library': typeof ComponentLibraryRoute
+  '/component-test': typeof ComponentTestRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
   '/_appLayout/home': typeof AppLayoutHomeRouteRouteWithChildren
@@ -140,6 +158,8 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/component-library'
+    | '/component-test'
     | '/signin'
     | '/signup'
     | '/home'
@@ -153,6 +173,8 @@ export interface FileRouteTypes {
     | '/profile/$username/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/component-library'
+    | '/component-test'
     | '/signin'
     | '/signup'
     | '/home'
@@ -168,6 +190,8 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_appLayout'
+    | '/component-library'
+    | '/component-test'
     | '/signin'
     | '/signup'
     | '/_appLayout/home'
@@ -184,6 +208,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppLayoutRouteRoute: typeof AppLayoutRouteRouteWithChildren
+  ComponentLibraryRoute: typeof ComponentLibraryRoute
+  ComponentTestRoute: typeof ComponentTestRoute
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
   ApiGenreRoute: typeof ApiGenreRoute
@@ -204,6 +230,20 @@ declare module '@tanstack/react-router' {
       path: '/signin'
       fullPath: '/signin'
       preLoaderRoute: typeof SigninRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/component-test': {
+      id: '/component-test'
+      path: '/component-test'
+      fullPath: '/component-test'
+      preLoaderRoute: typeof ComponentTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/component-library': {
+      id: '/component-library'
+      path: '/component-library'
+      fullPath: '/component-library'
+      preLoaderRoute: typeof ComponentLibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_appLayout': {
@@ -335,6 +375,8 @@ const AppLayoutRouteRouteWithChildren = AppLayoutRouteRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   AppLayoutRouteRoute: AppLayoutRouteRouteWithChildren,
+  ComponentLibraryRoute: ComponentLibraryRoute,
+  ComponentTestRoute: ComponentTestRoute,
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
   ApiGenreRoute: ApiGenreRoute,
