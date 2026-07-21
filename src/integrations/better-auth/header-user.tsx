@@ -1,9 +1,4 @@
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-  AvatarImage,
-} from "#/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
 import { Button, buttonVariants } from "#/components/ui/button"
 import { signOut } from "#/lib/auth-client"
 import { getSessionOptions } from "#/queries/session/query-options"

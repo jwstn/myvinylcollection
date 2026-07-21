@@ -79,7 +79,7 @@ export class UserService extends Context.Service<
           })
       )
 
-      const updateUser = Effect.fn("updateUser")(
+      const updateUser = Effect.fn("User.UpdateUser")(
         (
           id: string,
           username: string,

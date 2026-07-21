@@ -5,15 +5,7 @@ import { createFileRoute, Link } from "@tanstack/react-router"
 import { Fragment } from "react/jsx-runtime"
 import { toast } from "sonner"
 import * as z from "zod"
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card"
+import { Card, CardContent, CardFooter, CardHeader } from "#/components/ui/card"
 import { Field, FieldError, FieldGroup } from "#/components/ui/field"
 import {
   InputGroup,
@@ -36,9 +28,33 @@ import {
 import { Button, buttonVariants } from "#/components/ui/button"
 import { commentOnVinylFn } from "#/queries/vinyl/server-fn"
 import { Label } from "#/components/ui/label"
-import { ReplyIcon } from "lucide-react"
+import {
+  CalendarCheckIcon,
+  CalendarCogIcon,
+  DiscAlbumIcon,
+  EllipsisIcon,
+  TagIcon,
+  UserIcon,
+  TextIcon,
+} from "lucide-react"
 import { cn } from "#/lib/utils"
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
+import {
+  Metadata,
+  MetadataItem,
+  MetadataLabel,
+  MetadataValue,
+} from "#/components/ui/metadata"
+import {
+  InboxItem,
+  InboxItemActions,
+  InboxItemAvatar,
+  InboxItemContent,
+  InboxItemDescription,
+  InboxItemFooter,
+  InboxItemHeader,
+  InboxItemTitle,
+} from "#/components/ui/inbox-item"
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
@@ -106,19 +122,48 @@ function RouteComponent() {
   })
 
   return (
-    <div className="size-full">
+    <div className="size-full md:max-w-2xl lg:max-w-4xl">
       <Card className="border-none bg-background shadow-none">
         {vinylData.data.map((vinyl) => (
           <Fragment key={vinyl.id}>
             <CardHeader className="px-0">
-              <CardTitle>{vinyl.title}</CardTitle>
-              <CardDescription>{vinyl.artist}</CardDescription>
-              <h1>{vinyl.label}</h1>
-              <span>{new Date(vinyl.releaseDate).toLocaleDateString()}</span>
-              <span>{new Date(vinyl.recordDate).toLocaleDateString()}</span>
+              <Metadata>
+                <MetadataItem>
+                  <DiscAlbumIcon />
+                  <MetadataLabel>Title</MetadataLabel>
+                  <MetadataValue>{vinyl.title}</MetadataValue>
+                </MetadataItem>
+                <MetadataItem>
+                  <UserIcon />
+                  <MetadataLabel>Artist</MetadataLabel>
+                  <MetadataValue>{vinyl.artist}</MetadataValue>
+                </MetadataItem>
+                <MetadataItem>
+                  <TagIcon />
+                  <MetadataLabel>Label</MetadataLabel>
+                  <MetadataValue>{vinyl.label}</MetadataValue>
+                </MetadataItem>
+                <MetadataItem>
+                  <CalendarCheckIcon />
+                  <MetadataLabel>Release Date</MetadataLabel>
+                  <MetadataValue>
+                    {new Date(vinyl.releaseDate).toLocaleDateString()}
+                  </MetadataValue>
+                </MetadataItem>
+                <MetadataItem>
+                  <CalendarCogIcon />
+                  <MetadataLabel>Record Datea</MetadataLabel>
+                  <MetadataValue>
+                    {new Date(vinyl.recordDate).toLocaleDateString()}
+                  </MetadataValue>
+                </MetadataItem>
+              </Metadata>
             </CardHeader>
             <CardContent className="px-0">
-              <p>{vinyl.description}</p>
+              <MetadataItem>
+                <TextIcon />
+                <MetadataValue>{vinyl.description}</MetadataValue>
+              </MetadataItem>
             </CardContent>
             <CardFooter className="px-0">
               {vinyl.tracklist && (
@@ -194,16 +239,23 @@ function RouteComponent() {
           </form>
         </AuthRestrictWrapper>
         {commentsData.data.map(({ comment, user }) => (
-          <Card key={comment.id}>
-            <CardHeader>
-              <CardTitle>{user.name}</CardTitle>
-              <CardAction>
-                {/*TODO: ADD REPLY FUNCTION */}
-                <ReplyIcon />
-              </CardAction>
-            </CardHeader>
-            <CardContent>{comment.text}</CardContent>
-          </Card>
+          <InboxItem key={comment.id}>
+            <InboxItemAvatar>JD</InboxItemAvatar>
+            <InboxItemContent>
+              <InboxItemHeader>
+                <InboxItemTitle>{user.name}</InboxItemTitle>
+              </InboxItemHeader>
+              <InboxItemDescription>{comment.text} </InboxItemDescription>
+              <InboxItemFooter>
+                {/*<InboxItemTime date={new Date().toLocaleTimeString()} time="42">*/}
+                <InboxItemActions>
+                  <Button variant="outline" size="icon-sm">
+                    <EllipsisIcon />
+                  </Button>
+                </InboxItemActions>
+              </InboxItemFooter>
+            </InboxItemContent>
+          </InboxItem>
         ))}
       </div>
     </div>
