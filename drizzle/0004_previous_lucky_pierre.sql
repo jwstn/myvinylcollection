@@ -1,0 +1,1 @@
+ALTER TABLE "vinyl" ADD COLUMN "name" text;

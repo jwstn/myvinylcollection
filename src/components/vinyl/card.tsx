@@ -11,7 +11,7 @@ import { BookmarkIcon, LibraryIcon } from "lucide-react"
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
 
 type Props = {
-  title: string | null
+  name: string | null
   artist: string | null
   genre: {
     title: string
@@ -19,11 +19,11 @@ type Props = {
   } | null
 }
 
-function VinylCard({ title, artist, genre }: Props) {
+function VinylCard({ name, artist, genre }: Props) {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle>{name}</CardTitle>
         <CardDescription>{artist}</CardDescription>
         <CardAction>
           <AuthRestrictWrapper>

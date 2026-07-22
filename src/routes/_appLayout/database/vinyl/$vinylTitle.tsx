@@ -130,8 +130,8 @@ function RouteComponent() {
               <Metadata>
                 <MetadataItem>
                   <DiscAlbumIcon />
-                  <MetadataLabel>Title</MetadataLabel>
-                  <MetadataValue>{vinyl.title}</MetadataValue>
+                  <MetadataLabel>Name</MetadataLabel>
+                  <MetadataValue>{vinyl.name}</MetadataValue>
                 </MetadataItem>
                 <MetadataItem>
                   <UserIcon />

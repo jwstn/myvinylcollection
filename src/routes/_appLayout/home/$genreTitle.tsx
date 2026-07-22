@@ -32,7 +32,7 @@ function RouteComponent() {
             >
               <VinylCard
                 artist={vinylBasedOnGenre.vinyl.artist}
-                title={vinylBasedOnGenre.vinyl.title}
+                name={vinylBasedOnGenre.vinyl.name}
                 genre={vinylBasedOnGenre.genre}
               />
             </Link>

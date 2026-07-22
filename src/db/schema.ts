@@ -113,6 +113,7 @@ export const vinyl = pgTable(
   {
     id: text("id").primaryKey(),
     title: text("title"),
+    name: text("name"),
     artist: text("artist"),
     label: text("label"),
     tracklist: jsonb("tracklist").$type<Array<{ title: string }>>().default([]),

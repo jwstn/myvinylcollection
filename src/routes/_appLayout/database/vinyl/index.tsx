@@ -41,7 +41,7 @@ function RouteComponent() {
                     params={{ vinylTitle: vinyl.title }}
                   >
                     <VinylCard
-                      title={vinyl.title}
+                      name={vinyl.name}
                       artist={vinyl.artist}
                       genre={null}
                     />

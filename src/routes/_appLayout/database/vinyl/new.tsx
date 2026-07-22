@@ -37,7 +37,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "#/components/ui/popover"
-import { formatDate, isValidDate } from "#/lib/utils"
+import { formatDate, isValidDate, toLowerCaseId } from "#/lib/utils"
 import { getGenresOptions } from "#/queries/genre/query-options"
 import { createVinyl } from "#/queries/vinyl/server-fn"
 import type { Item } from "#/routes/_appLayout/database/vinyl/-types"
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/_appLayout/database/vinyl/new")({
 const MAX_DESCRIPTION_LENGTH = 500
 
 const formSchema = z.object({
-  title: z.string(),
+  name: z.string(),
   artist: z.string(),
   description: z.string().max(MAX_DESCRIPTION_LENGTH),
   genre: z.array(z.object({ title: z.string(), value: z.string() })).min(0),
@@ -87,7 +87,7 @@ function RouteComponent() {
 
   const form = useForm({
     defaultValues: {
-      title: "Audioslave",
+      name: "Audioslave",
       artist: "Audioslave",
       productLabel: "Epic",
       genre: [] as Item[],
@@ -100,13 +100,14 @@ function RouteComponent() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      await createVinyl({ data: value })
+      const title = toLowerCaseId(value.name)
+      await createVinyl({ data: { ...value, title } })
       toast.success("Vinyl was added!", {
         description: <pre>{JSON.stringify(value)}</pre>,
       })
       navigate({
         to: "/database/vinyl/$vinylTitle",
-        params: { vinylTitle: value.title },
+        params: { vinylTitle: title },
       })
     },
   })
@@ -121,13 +122,13 @@ function RouteComponent() {
     >
       <FieldGroup>
         <form.Field
-          name="title"
+          name="name"
           children={(field) => {
             const isInvalid =
               field.state.meta.isTouched && !field.state.meta.isValid
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor={field.name}>Title</FieldLabel>
+                <FieldLabel htmlFor={field.name}>Name</FieldLabel>
                 <Input
                   id={field.name}
                   name={field.name}
