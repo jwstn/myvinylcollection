@@ -1,5 +1,4 @@
 import { AuthService } from "#/services/auth"
-import { AuthorizationService } from "#/services/authorization"
 import { Database } from "#/services/database"
 import { GenreService } from "#/services/genre"
 import { SentryLive } from "#/services/sentry"
@@ -14,7 +13,6 @@ import * as Layer from "effect/Layer"
 
 const serviceLayer = Layer.mergeAll(
   AuthService.Live,
-  AuthorizationService.Live.pipe(Layer.provide(AuthService.Live)),
   VinylService.Live.pipe(Layer.provide(Database.Live)),
   CommentService.Live.pipe(Layer.provide(Database.Live)),
   GenreService.Live.pipe(Layer.provide(Database.Live)),

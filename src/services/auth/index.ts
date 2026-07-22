@@ -60,6 +60,10 @@ export class AuthService extends Context.Service<
     readonly getSession: (
       headers: Headers
     ) => Effect.Effect<Session, AuthError>
+    readonly isSessionUser: (
+      userId: string,
+      headers: Headers
+    ) => Effect.Effect<boolean, never>
   }
 >()("AuthService") {
   static readonly Live = Layer.effect(
@@ -148,7 +152,15 @@ export class AuthService extends Context.Service<
           })
       )
 
-      return { signIn, signOut, signUp, getSession }
+      const isSessionUser = Effect.fn("Auth.IsSessionUser")(
+        (userId: string, headers: Headers): Effect.Effect<boolean, never> =>
+          Effect.gen(function* () {
+            const session = yield* getSession(headers)
+            return userId === session.user.id
+          }).pipe(Effect.catch(() => Effect.succeed(false)))
+      )
+
+      return { signIn, signOut, signUp, getSession, isSessionUser }
     })
   )
 }
