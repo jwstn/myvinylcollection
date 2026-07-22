@@ -1,6 +1,7 @@
 import { effectRuntimeMiddleware } from "#/middleware/effect"
-import { SessionService } from "#/services/session"
+import { AuthService } from "#/services/auth"
 import { createServerFn } from "@tanstack/react-start"
+import { getRequestHeaders } from "@tanstack/react-start/server"
 import * as Effect from "effect/Effect"
 
 export const getSessionFn = createServerFn({ method: "GET" })
@@ -8,8 +9,8 @@ export const getSessionFn = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const sessionServer = yield* SessionService
-        return yield* sessionServer.getSession()
+        const authService = yield* AuthService
+        return yield* authService.getSession(getRequestHeaders())
       })
     )
   })

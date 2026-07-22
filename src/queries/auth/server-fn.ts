@@ -1,7 +1,8 @@
 import { effectRuntimeMiddleware } from "#/middleware/effect"
-import { AuthenticationService } from "#/services/authentication"
+import { AuthService } from "#/services/auth"
 
 import { createServerFn } from "@tanstack/react-start"
+import { getRequestHeaders } from "@tanstack/react-start/server"
 import * as Effect from "effect/Effect"
 import { z } from "zod"
 
@@ -16,8 +17,12 @@ export const signInUser = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await context.runEffect(
       Effect.gen(function* () {
-        const authService = yield* AuthenticationService
-        return yield* authService.signIn(data.email, data.password)
+        const authService = yield* AuthService
+        return yield* authService.signIn(
+          data.email,
+          data.password,
+          getRequestHeaders()
+        )
       })
     )
   })
@@ -34,7 +39,7 @@ export const signUpUser = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await context.runEffect(
       Effect.gen(function* () {
-        const authService = yield* AuthenticationService
+        const authService = yield* AuthService
         return yield* authService.signUp(
           data.username,
           data.email,
@@ -49,8 +54,8 @@ export const signOutUser = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await context.runEffect(
       Effect.gen(function* () {
-        const authService = yield* AuthenticationService
-        yield* authService.signOut()
+        const authService = yield* AuthService
+        yield* authService.signOut(getRequestHeaders())
       })
     )
   })

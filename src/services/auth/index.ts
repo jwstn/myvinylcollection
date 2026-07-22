@@ -2,9 +2,9 @@ import * as Context from "effect/Context"
 import { Effect, Schema } from "effect"
 import * as Layer from "effect/Layer"
 import { auth } from "#/lib/auth"
-import { getRequestHeaders } from "@tanstack/react-start/server"
 import { Message, ErrorMessage } from "#/services/types"
 import { UserId } from "#/services/branded"
+import type { Session } from "#/services/auth/types"
 
 class UnauthorizedError extends Schema.TaggedClass<UnauthorizedError>()(
   "UnauthorizedError",
@@ -32,30 +32,45 @@ class UserNotFoundError extends Schema.TaggedClass<UserNotFoundError>()(
   }
 ) {}
 
-const AuthenticationError = Schema.Union([
+class GeneralAuthError extends Schema.TaggedClass<GeneralAuthError>()(
+  "GeneralAuthError",
+  {
+    message: Message.fields.message,
+    cause: Message.fields.cause,
+  }
+) {}
+
+const AuthError = Schema.Union([
   UnauthorizedError,
   CouldNotCreateUserError,
   UserNotFoundError,
+  GeneralAuthError,
 ])
-type AuthenticationError = typeof AuthenticationError.Type
+export type AuthError = typeof AuthError.Type
 
-export class AuthenticationService extends Context.Service<
-  AuthenticationService,
+export class AuthService extends Context.Service<
+  AuthService,
   {
     readonly signUp: (
       username: string,
       email: string,
       password: string
-    ) => Effect.Effect<void, AuthenticationError>
+    ) => Effect.Effect<void, AuthError>
     readonly signIn: (
       email: string,
-      password: string
-    ) => Effect.Effect<void, AuthenticationError>
-    readonly signOut: () => Effect.Effect<void, AuthenticationError>
+      password: string,
+      headers: Headers
+    ) => Effect.Effect<void, AuthError>
+    readonly signOut: (
+      headers: Headers
+    ) => Effect.Effect<void, AuthError>
+    readonly getSession: (
+      headers: Headers
+    ) => Effect.Effect<Session, AuthError>
   }
->()("AuthenticationService") {
+>()("AuthService") {
   static readonly Live = Layer.effect(
-    AuthenticationService,
+    AuthService,
     Effect.gen(function* () {
       const signUp = Effect.fn("Auth.SignUp")(
         (username: string, email: string, password: string) =>
@@ -81,7 +96,7 @@ export class AuthenticationService extends Context.Service<
       )
 
       const signIn = Effect.fn("Auth.SignIn")(
-        (email: string, password: string) =>
+        (email: string, password: string, headers: Headers) =>
           Effect.tryPromise({
             try: () =>
               auth.api.signInEmail({
@@ -90,7 +105,7 @@ export class AuthenticationService extends Context.Service<
                   password,
                   callbackURL: "http://localhost:3000/home",
                 },
-                headers: getRequestHeaders(),
+                headers,
               }),
             catch: (cause) =>
               new UnauthorizedError({
@@ -102,12 +117,10 @@ export class AuthenticationService extends Context.Service<
           })
       )
 
-      const signOut = Effect.fn("Auth.SignOut")(() =>
+      const signOut = Effect.fn("Auth.SignOut")((headers: Headers) =>
         Effect.tryPromise({
           try: async () =>
-            await auth.api.signOut({
-              headers: getRequestHeaders(),
-            }),
+            await auth.api.signOut({ headers }),
           catch: (cause) =>
             new UnauthorizedError({
               message: ErrorMessage.make("Something went wrong on SignOut"),
@@ -116,7 +129,33 @@ export class AuthenticationService extends Context.Service<
         })
       )
 
-      return { signIn, signOut, signUp }
+      const getSession = Effect.fn("Auth.GetSession")(
+        (headers: Headers): Effect.Effect<Session, AuthError> =>
+          Effect.gen(function* () {
+            const session = yield* Effect.tryPromise({
+              try: () =>
+                auth.api.getSession({ headers }),
+              catch: (cause) =>
+                new GeneralAuthError({
+                  message: ErrorMessage.make("Failed to fetch session"),
+                  cause,
+                }),
+            })
+
+            if (session === null) {
+              return yield* Effect.fail(
+                new UnauthorizedError({
+                  message: ErrorMessage.make("Session could not be found!"),
+                  cause: new Error("Session is null"),
+                })
+              )
+            }
+
+            return session
+          })
+      )
+
+      return { signIn, signOut, signUp, getSession }
     })
   )
 }

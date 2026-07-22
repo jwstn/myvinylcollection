@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start"
+import { getRequestHeaders } from "@tanstack/react-start/server"
 import { z } from "zod"
 import { VinylService } from "#/services/vinyl"
 import { CommentService } from "#/services/comment"
 import { effectRuntimeMiddleware } from "#/middleware/effect"
 import { Effect } from "effect"
-import { SessionService } from "#/services/session"
+import { AuthService } from "#/services/auth"
 import { redirect } from "@tanstack/react-router"
 
 const CreateVinylSchema = z.object({
@@ -104,10 +105,10 @@ export const commentOnVinylFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const sessionService = yield* SessionService
+        const authService = yield* AuthService
         const commentService = yield* CommentService
 
-        const session = yield* sessionService.getSession()
+        const session = yield* authService.getSession(getRequestHeaders())
         return yield* commentService.commentOnVinyl(
           data.comment,
           data.vinylId,
@@ -132,10 +133,10 @@ export const editCommentFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const sessionService = yield* SessionService
+        const authService = yield* AuthService
         const commentService = yield* CommentService
 
-        const session = yield* sessionService.getSession()
+        const session = yield* authService.getSession(getRequestHeaders())
         return yield* commentService.editComment(
           data.commentId,
           data.text,
@@ -160,10 +161,10 @@ export const deleteCommentFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const sessionService = yield* SessionService
+        const authService = yield* AuthService
         const commentService = yield* CommentService
 
-        const session = yield* sessionService.getSession()
+        const session = yield* authService.getSession(getRequestHeaders())
         return yield* commentService.deleteComment(
           data.commentId,
           session.user.id,
