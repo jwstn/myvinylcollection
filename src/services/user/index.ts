@@ -7,14 +7,7 @@ import { Database } from "#/services/database"
 import { user } from "#/db/schema"
 import { eq } from "drizzle-orm"
 import { UserId } from "#/services/branded"
-
-class UnauthorizedError extends Schema.TaggedClass<UnauthorizedError>()(
-  "UnauthorizedError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
+import { UnauthorizedError } from "#/services/errors"
 
 class UserNotFoundError extends Schema.TaggedClass<UserNotFoundError>()(
   "UserNotFoundError",

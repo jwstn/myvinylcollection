@@ -5,14 +5,7 @@ import { auth } from "#/lib/auth"
 import { Message, ErrorMessage } from "#/services/types"
 import { UserId } from "#/services/branded"
 import type { Session } from "#/services/auth/types"
-
-class UnauthorizedError extends Schema.TaggedClass<UnauthorizedError>()(
-  "UnauthorizedError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
+import { UnauthorizedError } from "#/services/errors"
 
 class CouldNotCreateUserError extends Schema.TaggedClass<CouldNotCreateUserError>()(
   "CouldNotCreateUserError",
