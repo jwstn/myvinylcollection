@@ -28,6 +28,7 @@ import {
 import { Button, buttonVariants } from "#/components/ui/button"
 import { commentOnVinylFn } from "#/queries/vinyl/server-fn"
 import { Label } from "#/components/ui/label"
+import { queryKeys } from "#/queries/query-keys"
 import {
   CalendarCheckIcon,
   CalendarCogIcon,
@@ -115,7 +116,7 @@ function RouteComponent() {
       }
       toast.success("Comment added!")
       queryClient.invalidateQueries({
-        queryKey: ["commentsForVinyl", vinylTitle],
+        queryKey: queryKeys.comment.forVinyl(vinylTitle),
       })
       form.resetField("comment")
     },

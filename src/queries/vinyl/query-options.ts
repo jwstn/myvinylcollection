@@ -5,10 +5,11 @@ import {
   getVinylsBasedOnGenre,
   getCommentsForVinylFn,
 } from "#/queries/vinyl/server-fn"
+import { queryKeys } from "#/queries/query-keys"
 
 export function getVinylOptions(title: string) {
   return queryOptions({
-    queryKey: ["vinyl", title],
+    queryKey: queryKeys.vinyl.one(title),
     queryFn: () => getVinyl({ data: { title } }),
     staleTime: 5 * 1000,
   })
@@ -16,7 +17,7 @@ export function getVinylOptions(title: string) {
 
 export function getVinylsOptions() {
   return queryOptions({
-    queryKey: ["vinyls"],
+    queryKey: queryKeys.vinyl.list(),
     queryFn: () => getVinyls(),
     staleTime: 5 * 1000,
   })
@@ -24,7 +25,7 @@ export function getVinylsOptions() {
 
 export function getVinylBaseOnGenreOptions(genreTitle: string) {
   return queryOptions({
-    queryKey: ["vinylBasedOnGenre", genreTitle],
+    queryKey: queryKeys.vinyl.byGenre(genreTitle),
     queryFn: () => getVinylsBasedOnGenre({ data: { title: genreTitle } }),
     staleTime: 5 * 1000,
   })
@@ -32,7 +33,7 @@ export function getVinylBaseOnGenreOptions(genreTitle: string) {
 
 export function getCommentsForVinylOptions(title: string) {
   return queryOptions({
-    queryKey: ["commentsForVinyl", title],
+    queryKey: queryKeys.comment.forVinyl(title),
     queryFn: () => getCommentsForVinylFn({ data: { title } }),
     staleTime: 5 * 1000,
   })

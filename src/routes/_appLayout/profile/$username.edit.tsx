@@ -21,6 +21,7 @@ import { Field, FieldError, FieldLabel } from "#/components/ui/field"
 import { Input } from "#/components/ui/input"
 import { useRef } from "react"
 import { updateUserFn } from "#/queries/user/server-fn"
+import { queryKeys } from "#/queries/query-keys"
 
 export const Route = createFileRoute("/_appLayout/profile/$username/edit")({
   loader: ({ context, params }) => {
@@ -70,7 +71,7 @@ function RouteComponent() {
           image: value.image,
         },
       })
-      queryClient.invalidateQueries({ queryKey: ["user", value.name] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.user.one(value.name) })
       navigate({ to: ".." })
     },
   })

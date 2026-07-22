@@ -16,6 +16,7 @@ import { apiClient } from "#/lib/api-client"
 import { PlusIcon } from "lucide-react"
 import type { Item } from "#/routes/_appLayout/database/vinyl/-types"
 import { toLowerCaseId } from "#/lib/utils"
+import { queryKeys } from "#/queries/query-keys"
 
 type Props = {
   items: Item[]
@@ -78,9 +79,9 @@ export default function TagCombobox(props: Props) {
         title: toLowerCaseId(title),
         value: creatable ?? title,
       }
-      await queryClient.cancelQueries({ queryKey: ["genres"] })
-      const previousGenre = queryClient.getQueryData<Item[]>(["genres"])
-      queryClient.setQueryData<Item[]>(["genres"], (old) => [
+      await queryClient.cancelQueries({ queryKey: queryKeys.genre.list() })
+      const previousGenre = queryClient.getQueryData<Item[]>(queryKeys.genre.list())
+      queryClient.setQueryData<Item[]>(queryKeys.genre.list(), (old) => [
         ...(old ?? []),
         newGenre,
       ])
@@ -102,7 +103,7 @@ export default function TagCombobox(props: Props) {
         console.error(error)
         throw new Error(error.message)
       }
-      queryClient.invalidateQueries({ queryKey: ["genres"] })
+      queryClient.invalidateQueries({ queryKey: queryKeys.genre.list() })
       return context?.newGenre.value
     },
   })
