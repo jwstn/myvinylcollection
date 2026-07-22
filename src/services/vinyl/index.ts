@@ -13,6 +13,8 @@ import { Message, ErrorMessage } from "#/services/types"
 import { VinylTitle } from "#/services/branded"
 import type { CreateVinylInput } from "./types"
 
+type VinylWithGenres = Vinyl & { genre: string[] }
+
 class GeneralVinylError extends Schema.TaggedClass<GeneralVinylError>()(
   "GeneralVinylError",
   {
@@ -61,7 +63,7 @@ export class VinylService extends Context.Service<
   {
     readonly getVinyl: (
       title: string
-    ) => Effect.Effect<Vinyl[], VinylNotFoundError>
+    ) => Effect.Effect<VinylWithGenres[], VinylNotFoundError>
     readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralVinylError>
     readonly getVinylBasedOnGenre: (
       genreTitle: string
@@ -105,9 +107,34 @@ export class VinylService extends Context.Service<
       )
 
       const getVinyl = Effect.fn("Vinyl.getVinyl")(
-        (title: string): Effect.Effect<Vinyl[], VinylNotFoundError> =>
+        (title: string): Effect.Effect<VinylWithGenres[], VinylNotFoundError> =>
           Effect.tryPromise({
-            try: () => db.select().from(vinyl).where(eq(vinyl.title, title)),
+            try: async () => {
+              const rows = await db
+                .select()
+                .from(vinyl)
+                .innerJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
+                .innerJoin(genre, eq(genre.title, vinylGenre.genreId))
+                .where(eq(vinyl.title, title))
+
+              if (rows.length === 0) {
+                const singleVinyl = await db
+                  .select()
+                  .from(vinyl)
+                  .where(eq(vinyl.title, title))
+                  .limit(1)
+
+                if (singleVinyl.length === 0) return []
+
+                return [{ ...singleVinyl[0], genre: [] }]
+              }
+
+              const genreNames = [
+                ...new Set(rows.map((r) => r.genre.value)),
+              ]
+
+              return [{ ...rows[0].vinyl, genre: genreNames }]
+            },
             catch: (cause) =>
               new VinylNotFoundError({
                 id: VinylTitle.make(title),
