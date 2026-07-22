@@ -1,8 +1,6 @@
-import { and, eq, isNull } from "drizzle-orm"
 import { Effect, Schema } from "effect"
 import * as Context from "effect/Context"
 import * as Layer from "effect/Layer"
-import { comment, genre, user, vinyl, vinylGenre } from "#/db/schema"
 import type {
   Vinyl,
   VinylWithComment,
@@ -12,6 +10,7 @@ import { Database } from "#/services/database"
 import { ErrorMessage } from "#/services/types"
 import { VinylTitle } from "#/services/branded"
 import type { CreateVinylInput } from "./types"
+import { VinylRepository } from "./repository"
 import {
   GeneralVinylError,
   VinylNotFoundError,
@@ -65,11 +64,12 @@ export class VinylService extends Context.Service<
     VinylService,
     Effect.gen(function* () {
       const db = yield* Database
+      const repo = new VinylRepository(db)
 
       const getVinyls = Effect.fn("Vinyl.getVinyls")(
         (): Effect.Effect<Vinyl[], GeneralVinylError> =>
           Effect.tryPromise({
-            try: () => db.select().from(vinyl),
+            try: () => repo.findAll(),
             catch: (cause) =>
               new GeneralVinylError({
                 message: ErrorMessage.make("Error trying to query vinyls"),
@@ -82,19 +82,10 @@ export class VinylService extends Context.Service<
         (title: string): Effect.Effect<VinylWithGenres[], VinylNotFoundError> =>
           Effect.tryPromise({
             try: async () => {
-              const rows = await db
-                .select()
-                .from(vinyl)
-                .innerJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
-                .innerJoin(genre, eq(genre.title, vinylGenre.genreId))
-                .where(eq(vinyl.title, title))
+              const rows = await repo.findByTitle(title)
 
               if (rows.length === 0) {
-                const singleVinyl = await db
-                  .select()
-                  .from(vinyl)
-                  .where(eq(vinyl.title, title))
-                  .limit(1)
+                const singleVinyl = await repo.findSingleByTitle(title)
 
                 if (singleVinyl.length === 0) return []
 
@@ -124,13 +115,7 @@ export class VinylService extends Context.Service<
         ): Effect.Effect<VinylWithGenre[], VinylNotFoundError> =>
           Effect.tryPromise({
             try: async () => {
-              const queryData = await db
-                .select()
-                .from(vinyl)
-                .innerJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
-                .innerJoin(genre, eq(genre.title, vinylGenre.genreId))
-                .where(eq(vinylGenre.genreId, genreTitle))
-
+              const queryData = await repo.findByGenre(genreTitle)
               return queryData.map((q) => ({ vinyl: q.vinyl, genre: q.genre }))
             },
             catch: (cause) =>
@@ -149,15 +134,7 @@ export class VinylService extends Context.Service<
           vinylTitle: string
         ): Effect.Effect<VinylWithComment[], CommentsNotFoundError> =>
           Effect.tryPromise({
-            try: async () =>
-              db
-                .select()
-                .from(comment)
-                .innerJoin(vinyl, eq(comment.vinylId, vinyl.id))
-                .innerJoin(user, eq(comment.userId, user.id))
-                .where(
-                  and(eq(vinyl.title, vinylTitle), isNull(comment.deletedAt))
-                ),
+            try: () => repo.findWithComments(vinylTitle),
             catch: (cause) =>
               new CommentsNotFoundError({
                 id: VinylTitle.make(vinylTitle),
@@ -171,41 +148,31 @@ export class VinylService extends Context.Service<
 
       const createVinyl = Effect.fn("Vinyl.CreateVinyl")(
         (input: CreateVinylInput): Effect.Effect<void, CreateVinylError> =>
-          Effect.gen(function* () {
-            const releaseDateMs = input.releaseDate.getTime()
-            const recordDateMs = input.recordDate.getTime()
+          Effect.tryPromise({
+            try: () => {
+              const releaseDateMs = input.releaseDate.getTime()
+              const recordDateMs = input.recordDate.getTime()
+              const newVinylId = crypto.randomUUID()
 
-            const newVinylId = crypto.randomUUID()
-
-            yield* Effect.tryPromise({
-              try: () =>
-                db.transaction(async (tx) => {
-                  await tx.insert(vinyl).values({
-                    id: newVinylId,
-                    title: input.title,
-                    artist: input.artist,
-                    label: input.productLabel,
-                    description: input.description,
-                    releaseDate: releaseDateMs,
-                    recordDate: recordDateMs,
-                    tracklist: input.tracklist,
-                  })
-
-                  if (input.genre.length > 0) {
-                    await tx.insert(vinylGenre).values(
-                      input.genre.map((g) => ({
-                        vinylId: newVinylId,
-                        genreId: g.title,
-                      }))
-                    )
-                  }
-                }),
-              catch: (cause) =>
-                new CreateVinylError({
-                  message: ErrorMessage.make("Failed to create vinyl"),
-                  cause,
-                }),
-            })
+              return repo.create(
+                {
+                  id: newVinylId,
+                  title: input.title,
+                  artist: input.artist,
+                  label: input.productLabel,
+                  description: input.description,
+                  releaseDate: releaseDateMs,
+                  recordDate: recordDateMs,
+                  tracklist: input.tracklist,
+                },
+                input.genre.map((g) => g.title)
+              )
+            },
+            catch: (cause) =>
+              new CreateVinylError({
+                message: ErrorMessage.make("Failed to create vinyl"),
+                cause,
+              }),
           })
       )
 
