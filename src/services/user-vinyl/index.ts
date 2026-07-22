@@ -4,38 +4,15 @@ import * as Context from "effect/Context"
 import * as Layer from "effect/Layer"
 import { userVinyl } from "#/db/schema"
 import { Database } from "#/services/database"
-import { Message, ErrorMessage } from "#/services/types"
+import { ErrorMessage } from "#/services/types"
 import { UserId, VinylId } from "#/services/branded"
+import {
+  GeneralUserVinylError,
+  UserVinylNotFoundError,
+  CouldNotSetUserVinylStatusError,
+} from "#/db/errors"
 
 export type VinylStatus = "collected" | "wishlist" | "ordered"
-
-class GeneralUserVinylError extends Schema.TaggedClass<GeneralUserVinylError>()(
-  "GeneralUserVinylError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class UserVinylNotFoundError extends Schema.TaggedErrorClass<UserVinylNotFoundError>()(
-  "UserVinylNotFoundError",
-  {
-    userId: UserId,
-    vinylId: VinylId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CouldNotSetUserVinylStatusError extends Schema.TaggedErrorClass<CouldNotSetUserVinylStatusError>()(
-  "CouldNotSetUserVinylStatusError",
-  {
-    userId: UserId,
-    vinylId: VinylId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
 
 const UserVinylError = Schema.Union([
   GeneralUserVinylError,

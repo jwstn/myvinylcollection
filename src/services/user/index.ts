@@ -1,31 +1,14 @@
 import * as Context from "effect/Context"
 import { Effect, Schema } from "effect"
 import * as Layer from "effect/Layer"
-import { Message, ErrorMessage } from "#/services/types"
+import { ErrorMessage } from "#/services/types"
 import type { User } from "#/db/types"
 import { Database } from "#/services/database"
 import { user } from "#/db/schema"
 import { eq } from "drizzle-orm"
 import { UserId } from "#/services/branded"
 import { UnauthorizedError } from "#/services/errors"
-
-class UserNotFoundError extends Schema.TaggedClass<UserNotFoundError>()(
-  "UserNotFoundError",
-  {
-    id: UserId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CouldNotUpdateUser extends Schema.TaggedClass<CouldNotUpdateUser>()(
-  "CouldNotUpdateUser",
-  {
-    id: UserId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
+import { UserNotFoundError, CouldNotUpdateUser } from "#/db/errors"
 
 const UserError = Schema.Union([
   UnauthorizedError,

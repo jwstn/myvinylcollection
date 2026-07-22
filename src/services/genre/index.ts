@@ -5,34 +5,13 @@ import * as Layer from "effect/Layer"
 import { genre } from "#/db/schema"
 import { Database } from "#/services/database"
 import type { Genre } from "#/db/types"
-import { Message, ErrorMessage } from "#/services/types"
+import { ErrorMessage } from "#/services/types"
 import { GenreId } from "#/services/branded"
-
-class GeneralGenreError extends Schema.TaggedClass<GeneralGenreError>()(
-  "GeneralGenreError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class GenreNotFoundError extends Schema.TaggedErrorClass<GenreNotFoundError>()(
-  "GenreNotFoundError",
-  {
-    id: GenreId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class GenreCouldNotBeCreatedError extends Schema.TaggedErrorClass<GenreCouldNotBeCreatedError>()(
-  "GenreCouldNotBeCreatedError",
-  {
-    id: GenreId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
+import {
+  GeneralGenreError,
+  GenreNotFoundError,
+  GenreCouldNotBeCreatedError,
+} from "#/db/errors"
 
 const GenreError = Schema.Union([
   GeneralGenreError,

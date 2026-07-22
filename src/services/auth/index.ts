@@ -2,36 +2,14 @@ import * as Context from "effect/Context"
 import { Effect, Schema } from "effect"
 import * as Layer from "effect/Layer"
 import { auth } from "#/lib/auth"
-import { Message, ErrorMessage } from "#/services/types"
-import { UserId } from "#/services/branded"
+import { ErrorMessage } from "#/services/types"
 import type { Session } from "#/services/auth/types"
-import { UnauthorizedError } from "#/services/errors"
-
-class CouldNotCreateUserError extends Schema.TaggedClass<CouldNotCreateUserError>()(
-  "CouldNotCreateUserError",
-  {
-    id: UserId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class UserNotFoundError extends Schema.TaggedClass<UserNotFoundError>()(
-  "UserNotFoundError",
-  {
-    id: UserId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class GeneralAuthError extends Schema.TaggedClass<GeneralAuthError>()(
-  "GeneralAuthError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
+import {
+  UnauthorizedError,
+  GeneralAuthError,
+  CouldNotCreateUserError,
+} from "#/services/errors"
+import { UserNotFoundError } from "#/db/errors"
 
 const AuthError = Schema.Union([
   UnauthorizedError,
@@ -140,12 +118,10 @@ export class AuthService extends Context.Service<
             })
 
             if (session === null) {
-              return yield* Effect.fail(
-                new UnauthorizedError({
-                  message: ErrorMessage.make("Session could not be found!"),
-                  cause: new Error("Session is null"),
-                })
-              )
+              return yield* new UnauthorizedError({
+                message: ErrorMessage.make("Session could not be found!"),
+                cause: new Error("Session is null"),
+              })
             }
 
             return session

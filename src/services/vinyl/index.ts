@@ -9,45 +9,17 @@ import type {
   VinylWithGenre,
 } from "#/db/types"
 import { Database } from "#/services/database"
-import { Message, ErrorMessage } from "#/services/types"
+import { ErrorMessage } from "#/services/types"
 import { VinylTitle } from "#/services/branded"
 import type { CreateVinylInput } from "./types"
+import {
+  GeneralVinylError,
+  VinylNotFoundError,
+  CommentsNotFoundError,
+  CreateVinylError,
+} from "#/db/errors"
 
 type VinylWithGenres = Vinyl & { genre: string[] }
-
-class GeneralVinylError extends Schema.TaggedClass<GeneralVinylError>()(
-  "GeneralVinylError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class VinylNotFoundError extends Schema.TaggedErrorClass<VinylNotFoundError>()(
-  "VinylNotFoundError",
-  {
-    id: VinylTitle,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CommentsNotFoundError extends Schema.TaggedErrorClass<CommentsNotFoundError>()(
-  "CommentsNotFoundError",
-  {
-    id: VinylTitle,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CreateVinylError extends Schema.TaggedErrorClass<CreateVinylError>()(
-  "CreateVinylError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
 
 const VinylError = Schema.Union([
   GeneralVinylError,

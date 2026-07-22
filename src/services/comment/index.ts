@@ -4,49 +4,15 @@ import * as Context from "effect/Context"
 import * as Layer from "effect/Layer"
 import { comment } from "#/db/schema"
 import { Database } from "#/services/database"
-import { Message, ErrorMessage } from "#/services/types"
+import { ErrorMessage } from "#/services/types"
 import { CommentId } from "#/services/branded"
-
-class CommentNotFoundError extends Schema.TaggedErrorClass<CommentNotFoundError>()(
-  "CommentNotFoundError",
-  {
-    id: CommentId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CouldNotCreateCommentError extends Schema.TaggedErrorClass<CouldNotCreateCommentError>()(
-  "CouldNotCreateCommentError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CouldNotEditCommentError extends Schema.TaggedErrorClass<CouldNotEditCommentError>()(
-  "CouldNotEditCommentError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class CouldNotDeleteCommentError extends Schema.TaggedErrorClass<CouldNotDeleteCommentError>()(
-  "CouldNotDeleteCommentError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class UnauthorizedCommentActionError extends Schema.TaggedErrorClass<UnauthorizedCommentActionError>()(
-  "UnauthorizedCommentActionError",
-  {
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
+import {
+  CommentNotFoundError,
+  CouldNotCreateCommentError,
+  CouldNotEditCommentError,
+  CouldNotDeleteCommentError,
+  UnauthorizedCommentActionError,
+} from "#/db/errors"
 
 const CommentError = Schema.Union([
   CommentNotFoundError,
