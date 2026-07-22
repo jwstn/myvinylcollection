@@ -8,8 +8,17 @@ import { UserVinylService } from "#/services/user-vinyl"
 import { VinylService } from "#/services/vinyl"
 import { CommentService } from "#/services/comment"
 import { createMiddleware } from "@tanstack/react-start"
-import { Effect } from "effect"
+import { Context, Effect } from "effect"
 import * as Layer from "effect/Layer"
+
+export type ServiceLayer =
+  | AuthService
+  | VinylService
+  | CommentService
+  | GenreService
+  | UserService
+  | UserVinylService
+  | Database
 
 const serviceLayer = Layer.mergeAll(
   AuthService.Live,
@@ -28,8 +37,8 @@ export const effectRuntimeMiddleware = createMiddleware({
     Effect.scoped(
       Effect.gen(function* () {
         const ctx = yield* Layer.build(serviceLayer)
-        const runEffect = <A, E>(effect: Effect.Effect<A, E, any>) =>
-          Effect.runPromiseWith(ctx)(effect)
+        const runEffect = <A, E>(effect: Effect.Effect<A, E, ServiceLayer>) =>
+          Effect.runPromiseWith(ctx as Context.Context<ServiceLayer>)(effect)
 
         return yield* Effect.promise(() => next({ context: { runEffect } }))
       })
