@@ -7,7 +7,7 @@ import type {
   Vinyl,
   VinylWithComment,
   VinylWithGenre,
-} from "#/queries/vinyl/types"
+} from "#/db/types"
 import { Database } from "#/services/database"
 import { Message, ErrorMessage } from "#/services/types"
 import { VinylTitle } from "#/services/branded"

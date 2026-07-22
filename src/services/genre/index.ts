@@ -4,7 +4,7 @@ import * as Context from "effect/Context"
 import * as Layer from "effect/Layer"
 import { genre } from "#/db/schema"
 import { Database } from "#/services/database"
-import type { Genre } from "#/queries/genre/types"
+import type { Genre } from "#/db/types"
 import { Message, ErrorMessage } from "#/services/types"
 import { GenreId } from "#/services/branded"
 
