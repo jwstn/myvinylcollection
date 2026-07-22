@@ -37,7 +37,7 @@ import {
   UserIcon,
   TextIcon,
 } from "lucide-react"
-import { cn } from "#/lib/utils"
+import { cn, formatDate } from "#/lib/utils"
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
 import {
   Metadata,
@@ -94,7 +94,7 @@ function RouteComponent() {
     onSubmit: async ({ value }) => {
       const response = await commentOnVinylFn({
         data: {
-          vinylId: vinylData.data[0].id,
+          vinylId: vinylData.data[0].vinyl.id,
           comment: value.comment,
         },
       })
@@ -138,11 +138,22 @@ function RouteComponent() {
                   <MetadataLabel>Artist</MetadataLabel>
                   <MetadataValue>{vinyl.artist}</MetadataValue>
                 </MetadataItem>
-                {/*<MetadataItem>
-                  <UserIcon />
-                  <MetadataLabel>Genre</MetadataLabel>
-                  <MetadataValue>{vinyl.genre}</MetadataValue>
-                </MetadataItem>*/}
+                {vinyl.genre.length > 0 && (
+                  <MetadataItem>
+                    <UserIcon />
+                    <MetadataLabel>Genre</MetadataLabel>
+                    <MetadataValue className="gap-0">
+                      {vinyl.genre.map((genre) => {
+                        return (
+                          <Fragment key={genre}>
+                            <span>{genre}</span>
+                            <span className="last:hidden pr-2">,</span>
+                          </Fragment>
+                        )
+                      })}
+                    </MetadataValue>
+                  </MetadataItem>
+                )}
                 <MetadataItem>
                   <TagIcon />
                   <MetadataLabel>Label</MetadataLabel>
@@ -152,14 +163,14 @@ function RouteComponent() {
                   <CalendarCheckIcon />
                   <MetadataLabel>Release Date</MetadataLabel>
                   <MetadataValue>
-                    {new Date(vinyl.releaseDate).toLocaleDateString()}
+                    {formatDate(new Date(vinyl.releaseDate))}
                   </MetadataValue>
                 </MetadataItem>
                 <MetadataItem>
                   <CalendarCogIcon />
                   <MetadataLabel>Record Datea</MetadataLabel>
                   <MetadataValue>
-                    {new Date(vinyl.recordDate).toLocaleDateString()}
+                    {formatDate(new Date(vinyl.recordDate))}
                   </MetadataValue>
                 </MetadataItem>
               </Metadata>
