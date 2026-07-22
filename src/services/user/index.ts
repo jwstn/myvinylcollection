@@ -6,9 +6,7 @@ import type { User } from "#/queries/user/types"
 import { Database } from "#/services/database"
 import { user } from "#/db/schema"
 import { eq } from "drizzle-orm"
-
-const UserId = Schema.String.pipe(Schema.brand("UserId"))
-type UserId = typeof UserId.Type
+import { UserId } from "#/services/branded"
 
 class UnauthorizedError extends Schema.TaggedClass<UnauthorizedError>()(
   "UnauthorizedError",

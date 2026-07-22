@@ -4,9 +4,7 @@ import * as Layer from "effect/Layer"
 import { auth } from "#/lib/auth"
 import { getRequestHeaders } from "@tanstack/react-start/server"
 import { Message, ErrorMessage } from "#/services/types"
-
-const UserId = Schema.String.pipe(Schema.brand("UserId"))
-type UserId = typeof UserId.Type
+import { UserId } from "#/services/branded"
 
 class UnauthorizedError extends Schema.TaggedClass<UnauthorizedError>()(
   "UnauthorizedError",

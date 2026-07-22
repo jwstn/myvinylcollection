@@ -7,7 +7,7 @@ import { VinylCard } from "#/components/vinyl/card"
 import { getVinylsOptions } from "#/queries/vinyl/query-options"
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
 
-export const Route = createFileRoute("/_appLayout/database/")({
+export const Route = createFileRoute("/_appLayout/database/vinyl/")({
   loader: ({ context }) =>
     Sentry.startSpan(
       { name: "loader /_appLayout/database/", op: "function" },
@@ -43,7 +43,7 @@ function RouteComponent() {
                     <VinylCard
                       title={vinyl.title}
                       artist={vinyl.artist}
-                      genre={[]}
+                      genre={null}
                     />
                   </Link>
                 )

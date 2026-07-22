@@ -138,6 +138,11 @@ function RouteComponent() {
                   <MetadataLabel>Artist</MetadataLabel>
                   <MetadataValue>{vinyl.artist}</MetadataValue>
                 </MetadataItem>
+                {/*<MetadataItem>
+                  <UserIcon />
+                  <MetadataLabel>Genre</MetadataLabel>
+                  <MetadataValue>{vinyl.genre}</MetadataValue>
+                </MetadataItem>*/}
                 <MetadataItem>
                   <TagIcon />
                   <MetadataLabel>Label</MetadataLabel>

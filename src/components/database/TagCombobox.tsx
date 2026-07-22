@@ -14,7 +14,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { apiClient } from "#/lib/api-client"
 import { PlusIcon } from "lucide-react"
-import type { Item } from "#/routes/_appLayout/database/-types"
+import type { Item } from "#/routes/_appLayout/database/vinyl/-types"
 import { toLowerCaseId } from "#/lib/utils"
 
 type Props = {

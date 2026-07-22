@@ -1,10 +1,9 @@
 import { createServerFn } from "@tanstack/react-start"
 import { z } from "zod"
-import { db } from "#/db"
-import { vinyl, vinylGenre } from "#/db/schema"
 import { VinylService } from "#/services/vinyl"
+import { CommentService } from "#/services/comment"
 import { effectRuntimeMiddleware } from "#/middleware/effect"
-import * as Effect from "effect/Effect"
+import { Effect } from "effect"
 import { SessionService } from "#/services/session"
 import { redirect } from "@tanstack/react-router"
 
@@ -21,33 +20,18 @@ const CreateVinylSchema = z.object({
 
 export const createVinyl = createServerFn({ method: "POST" })
   .validator(CreateVinylSchema)
-  .handler(async ({ data }) => {
-    const releaseDateMs = new Date(data.releaseDate).getTime()
-    const recordDateMs = new Date(data.recordDate).getTime()
-
-    const newVinylId = crypto.randomUUID()
-
-    await db.transaction(async (tx) => {
-      await tx.insert(vinyl).values({
-        id: newVinylId,
-        title: data.title,
-        artist: data.artist,
-        label: data.productLabel,
-        description: data.description,
-        releaseDate: releaseDateMs,
-        recordDate: recordDateMs,
-        tracklist: data.tracklist,
+  .middleware([effectRuntimeMiddleware])
+  .handler(async ({ data, context }) => {
+    await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService
+        return yield* vinylService.createVinyl({
+          ...data,
+          releaseDate: new Date(data.releaseDate),
+          recordDate: new Date(data.recordDate),
+        })
       })
-
-      if (data.genre.length > 0) {
-        await tx.insert(vinylGenre).values(
-          data.genre.map((g) => ({
-            vinylId: newVinylId,
-            genreId: g.title,
-          }))
-        )
-      }
-    })
+    )
   })
 
 export const getVinyls = createServerFn({ method: "GET" })
@@ -120,20 +104,75 @@ export const commentOnVinylFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const vinylService = yield* VinylService
         const sessionService = yield* SessionService
+        const commentService = yield* CommentService
 
         const session = yield* sessionService.getSession()
-
-        if (session === null) {
-          return
-        }
-
-        return yield* vinylService.commentOnVinyl(
+        return yield* commentService.commentOnVinyl(
           data.comment,
           data.vinylId,
           session.user.id
         )
-      }).pipe(Effect.orDie)
+      }).pipe(
+        Effect.catchTag("UnauthorizedError", () =>
+          Effect.die(redirect({ to: "/signin" }))
+        )
+      )
+    )
+  })
+
+const EditCommentSchema = z.object({
+  commentId: z.string(),
+  text: z.string(),
+})
+
+export const editCommentFn = createServerFn({ method: "POST" })
+  .validator(EditCommentSchema)
+  .middleware([effectRuntimeMiddleware])
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const sessionService = yield* SessionService
+        const commentService = yield* CommentService
+
+        const session = yield* sessionService.getSession()
+        return yield* commentService.editComment(
+          data.commentId,
+          data.text,
+          session.user.id,
+          session.user.role === "admin"
+        )
+      }).pipe(
+        Effect.catchTag("UnauthorizedError", () =>
+          Effect.die(redirect({ to: "/signin" }))
+        )
+      )
+    )
+  })
+
+const DeleteCommentSchema = z.object({
+  commentId: z.string(),
+})
+
+export const deleteCommentFn = createServerFn({ method: "POST" })
+  .validator(DeleteCommentSchema)
+  .middleware([effectRuntimeMiddleware])
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const sessionService = yield* SessionService
+        const commentService = yield* CommentService
+
+        const session = yield* sessionService.getSession()
+        return yield* commentService.deleteComment(
+          data.commentId,
+          session.user.id,
+          session.user.role === "admin"
+        )
+      }).pipe(
+        Effect.catchTag("UnauthorizedError", () =>
+          Effect.die(redirect({ to: "/signin" }))
+        )
+      )
     )
   })

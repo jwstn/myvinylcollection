@@ -6,12 +6,10 @@ import { genre } from "#/db/schema"
 import { Database } from "#/services/database"
 import type { Genre } from "#/queries/genre/types"
 import { Message, ErrorMessage } from "#/services/types"
+import { GenreId } from "#/services/branded"
 
-const GenreId = Schema.String.pipe(Schema.brand("GenreId"))
-type GenreId = typeof GenreId.Type
-
-class GenerelGenreError extends Schema.TaggedClass<GenerelGenreError>()(
-  "GenerelGenreError",
+class GeneralGenreError extends Schema.TaggedClass<GeneralGenreError>()(
+  "GeneralGenreError",
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
@@ -37,7 +35,7 @@ class GenreCouldNotBeCreatedError extends Schema.TaggedErrorClass<GenreCouldNotB
 ) {}
 
 const GenreError = Schema.Union([
-  GenerelGenreError,
+  GeneralGenreError,
   GenreNotFoundError,
   GenreCouldNotBeCreatedError,
 ])
@@ -50,8 +48,8 @@ export class GenreService extends Context.Service<
     readonly getGenre: (
       title: string
     ) => Effect.Effect<Genre[], GenreNotFoundError>
-    readonly getTop5Genre: () => Effect.Effect<Genre[], GenerelGenreError>
-    readonly getGenres: () => Effect.Effect<Genre[], GenerelGenreError>
+    readonly getTop5Genre: () => Effect.Effect<Genre[], GeneralGenreError>
+    readonly getGenres: () => Effect.Effect<Genre[], GeneralGenreError>
     readonly createGenre: (
       title: string,
       value: string
@@ -78,11 +76,11 @@ export class GenreService extends Context.Service<
       )
 
       const getTop5Genre = Effect.fn("getTop5Genre")(
-        (): Effect.Effect<Genre[], GenerelGenreError> =>
+        (): Effect.Effect<Genre[], GeneralGenreError> =>
           Effect.tryPromise({
             try: () => db.select().from(genre).limit(5),
             catch: (cause) =>
-              new GenerelGenreError({
+              new GeneralGenreError({
                 message: ErrorMessage.make("Could not query top 5 genre"),
                 cause,
               }),
@@ -90,11 +88,11 @@ export class GenreService extends Context.Service<
       )
 
       const getGenres = Effect.fn("Vinyl.getVinyls")(
-        (): Effect.Effect<Genre[], GenerelGenreError> =>
+        (): Effect.Effect<Genre[], GeneralGenreError> =>
           Effect.tryPromise({
             try: () => db.select().from(genre),
             catch: (cause) =>
-              new GenerelGenreError({
+              new GeneralGenreError({
                 message: ErrorMessage.make("Could not query Genre"),
                 cause,
               }),

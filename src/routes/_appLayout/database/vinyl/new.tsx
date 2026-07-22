@@ -40,7 +40,7 @@ import {
 import { formatDate, isValidDate } from "#/lib/utils"
 import { getGenresOptions } from "#/queries/genre/query-options"
 import { createVinyl } from "#/queries/vinyl/server-fn"
-import type { Item } from "#/routes/_appLayout/database/-types"
+import type { Item } from "#/routes/_appLayout/database/vinyl/-types"
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/new")({
   loader: async ({ context }) =>
@@ -246,7 +246,7 @@ function RouteComponent() {
                       open={releaseDateDialogState}
                       onOpenChange={setReleaseDateDialogState}
                     >
-                      <PopoverTrigger asChild>
+                      <PopoverTrigger>
                         <InputGroupButton
                           id="release-date-picker"
                           variant={"ghost"}
@@ -320,7 +320,7 @@ function RouteComponent() {
                       open={recordDateDialogState}
                       onOpenChange={setRecordDateDialogState}
                     >
-                      <PopoverTrigger asChild>
+                      <PopoverTrigger>
                         <InputGroupButton
                           id="release-date-picker"
                           variant={"ghost"}

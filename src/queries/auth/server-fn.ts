@@ -10,7 +10,7 @@ const SignInUserSchema = z.object({
   password: z.string(),
 })
 
-export const signInUser = createServerFn({ method: "GET" })
+export const signInUser = createServerFn({ method: "POST" })
   .middleware([effectRuntimeMiddleware])
   .validator(SignInUserSchema)
   .handler(async ({ data, context }) => {
@@ -28,7 +28,7 @@ const SignUpUserSchema = z.object({
   password: z.string(),
 })
 
-export const signUpUser = createServerFn({ method: "GET" })
+export const signUpUser = createServerFn({ method: "POST" })
   .middleware([effectRuntimeMiddleware])
   .validator(SignUpUserSchema)
   .handler(async ({ data, context }) => {
@@ -44,7 +44,7 @@ export const signUpUser = createServerFn({ method: "GET" })
     )
   })
 
-export const signOutUser = createServerFn({ method: "GET" })
+export const signOutUser = createServerFn({ method: "POST" })
   .middleware([effectRuntimeMiddleware])
   .handler(async ({ context }) => {
     await context.runEffect(

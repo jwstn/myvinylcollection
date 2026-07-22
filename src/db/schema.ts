@@ -9,6 +9,7 @@ import {
   boolean,
   timestamp,
   uuid,
+  unique,
 } from "drizzle-orm/pg-core"
 
 export const user = pgTable("user", {
@@ -17,6 +18,9 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
+  role: text("role", { enum: ["user", "admin"] })
+    .default("user")
+    .notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()
@@ -87,6 +91,7 @@ export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   comments: many(comment),
+  userVinyl: many(userVinyl),
 }))
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -103,16 +108,22 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }))
 
-export const vinyl = pgTable("vinyl", {
-  id: text("id").primaryKey(),
-  title: text("title"),
-  artist: text("artist"),
-  label: text("label"),
-  tracklist: jsonb("tracklist").$type<Array<{ title: string }>>().default([]),
-  description: text("description"),
-  releaseDate: bigint("release_date", { mode: "number" }).notNull(),
-  recordDate: bigint("record_date", { mode: "number" }).notNull(),
-})
+export const vinyl = pgTable(
+  "vinyl",
+  {
+    id: text("id").primaryKey(),
+    title: text("title"),
+    artist: text("artist"),
+    label: text("label"),
+    tracklist: jsonb("tracklist").$type<Array<{ title: string }>>().default([]),
+    description: text("description"),
+    releaseDate: bigint("release_date", { mode: "number" }).notNull(),
+    recordDate: bigint("record_date", { mode: "number" }).notNull(),
+  },
+  (table) => ({
+    artistTitleUnique: unique().on(table.artist, table.title),
+  })
+)
 
 export const genre = pgTable("genre", {
   title: text("title").primaryKey(),
@@ -137,6 +148,7 @@ export const vinylGenre = pgTable(
 export const vinylRelations = relations(vinyl, ({ many }) => ({
   vinylGenre: many(vinylGenre),
   comments: many(comment),
+  userVinyl: many(userVinyl),
 }))
 
 export const genreRelations = relations(genre, ({ many }) => ({
@@ -163,6 +175,12 @@ export const comment = pgTable("comment", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+  deletedAt: timestamp("deleted_at"),
 })
 
 export const commentRelations = relations(comment, ({ one }) => ({
@@ -173,5 +191,35 @@ export const commentRelations = relations(comment, ({ one }) => ({
   user: one(user, {
     fields: [comment.userId],
     references: [user.id],
+  }),
+}))
+
+export const userVinyl = pgTable(
+  "user_vinyl",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    vinylId: text("vinyl_id")
+      .notNull()
+      .references(() => vinyl.id, { onDelete: "cascade" }),
+    status: text("status", {
+      enum: ["collected", "wishlist", "ordered"],
+    }).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.userId, table.vinylId] }),
+  })
+)
+
+export const userVinylRelations = relations(userVinyl, ({ one }) => ({
+  user: one(user, {
+    fields: [userVinyl.userId],
+    references: [user.id],
+  }),
+  vinyl: one(vinyl, {
+    fields: [userVinyl.vinylId],
+    references: [vinyl.id],
   }),
 }))

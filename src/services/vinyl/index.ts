@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import { Effect, Schema } from "effect"
 import * as Context from "effect/Context"
 import * as Layer from "effect/Layer"
@@ -10,12 +10,11 @@ import type {
 } from "#/queries/vinyl/types"
 import { Database } from "#/services/database"
 import { Message, ErrorMessage } from "#/services/types"
+import { VinylTitle } from "#/services/branded"
+import type { CreateVinylInput } from "./types"
 
-const VinylId = Schema.String.pipe(Schema.brand("VinylId"))
-type VinylId = typeof VinylId.Type
-
-class GenerelVinylError extends Schema.TaggedClass<GenerelVinylError>()(
-  "GenerelVinylError",
+class GeneralVinylError extends Schema.TaggedClass<GeneralVinylError>()(
+  "GeneralVinylError",
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
@@ -25,7 +24,7 @@ class GenerelVinylError extends Schema.TaggedClass<GenerelVinylError>()(
 class VinylNotFoundError extends Schema.TaggedErrorClass<VinylNotFoundError>()(
   "VinylNotFoundError",
   {
-    id: VinylId,
+    id: VinylTitle,
     message: Message.fields.message,
     cause: Message.fields.cause,
   }
@@ -34,36 +33,25 @@ class VinylNotFoundError extends Schema.TaggedErrorClass<VinylNotFoundError>()(
 class CommentsNotFoundError extends Schema.TaggedErrorClass<CommentsNotFoundError>()(
   "CommentsNotFoundError",
   {
-    id: VinylId,
+    id: VinylTitle,
     message: Message.fields.message,
     cause: Message.fields.cause,
   }
 ) {}
 
-class CouldNotCommentOnVinylError extends Schema.TaggedErrorClass<CouldNotCommentOnVinylError>()(
-  "CouldNotCommentOnVinylError",
+class CreateVinylError extends Schema.TaggedErrorClass<CreateVinylError>()(
+  "CreateVinylError",
   {
-    id: VinylId,
-    message: Message.fields.message,
-    cause: Message.fields.cause,
-  }
-) {}
-
-class VinylCouldNotBeCreatedError extends Schema.TaggedErrorClass<VinylCouldNotBeCreatedError>()(
-  "VinylCouldNotBeCreatedError",
-  {
-    id: VinylId,
     message: Message.fields.message,
     cause: Message.fields.cause,
   }
 ) {}
 
 const VinylError = Schema.Union([
-  GenerelVinylError,
+  GeneralVinylError,
   VinylNotFoundError,
-  VinylCouldNotBeCreatedError,
   CommentsNotFoundError,
-  CouldNotCommentOnVinylError,
+  CreateVinylError,
 ])
 
 export type VinylError = typeof VinylError.Type
@@ -74,18 +62,29 @@ export class VinylService extends Context.Service<
     readonly getVinyl: (
       title: string
     ) => Effect.Effect<Vinyl[], VinylNotFoundError>
-    readonly getVinyls: () => Effect.Effect<Vinyl[], GenerelVinylError>
+    readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralVinylError>
     readonly getVinylBasedOnGenre: (
       genreTitle: string
     ) => Effect.Effect<VinylWithGenre[], VinylNotFoundError>
-    readonly getVinylWithComment: (
-      vinylId: string
-    ) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>
-    readonly commentOnVinyl: (
-      text: string,
-      vinylId: string,
-      userId: string
-    ) => Effect.Effect<void, CouldNotCommentOnVinylError>
+    readonly getVinylWithComment: (vinylTitle: string) => Effect.Effect<
+      Array<{
+        comment: {
+          id: string
+          text: string
+          vinylId: string
+          userId: string
+          createdAt: Date
+          updatedAt: Date
+          deletedAt: Date | null
+        }
+        user: { id: string; name: string; email: string; image: string | null }
+        vinyl: { id: string; title: string | null }
+      }>,
+      CommentsNotFoundError
+    >
+    readonly createVinyl: (
+      input: CreateVinylInput
+    ) => Effect.Effect<void, CreateVinylError>
   }
 >()("myvinylcollection/services/vinyl/VinylService") {
   static readonly Live = Layer.effect(
@@ -94,12 +93,12 @@ export class VinylService extends Context.Service<
       const db = yield* Database
 
       const getVinyls = Effect.fn("Vinyl.getVinyls")(
-        (): Effect.Effect<Vinyl[], GenerelVinylError> =>
+        (): Effect.Effect<Vinyl[], GeneralVinylError> =>
           Effect.tryPromise({
             try: () => db.select().from(vinyl),
             catch: (cause) =>
-              new GenerelVinylError({
-                message: ErrorMessage.make("Error tring to query vinyls"),
+              new GeneralVinylError({
+                message: ErrorMessage.make("Error trying to query vinyls"),
                 cause,
               }),
           })
@@ -111,10 +110,10 @@ export class VinylService extends Context.Service<
             try: () => db.select().from(vinyl).where(eq(vinyl.title, title)),
             catch: (cause) =>
               new VinylNotFoundError({
-                id: VinylId.make(title),
+                id: VinylTitle.make(title),
                 cause,
                 message: ErrorMessage.make(
-                  "Error trying to find Vinyl: " + title
+                  `Error trying to find Vinyl: ${title}`
                 ),
               }),
           })
@@ -137,9 +136,9 @@ export class VinylService extends Context.Service<
             },
             catch: (cause) =>
               new VinylNotFoundError({
-                id: VinylId.make(genreTitle),
+                id: VinylTitle.make(genreTitle),
                 message: ErrorMessage.make(
-                  "Couldn'd find vinyl based on genre"
+                  "Could not find vinyl based on genre"
                 ),
                 cause,
               }),
@@ -157,10 +156,12 @@ export class VinylService extends Context.Service<
                 .from(comment)
                 .innerJoin(vinyl, eq(comment.vinylId, vinyl.id))
                 .innerJoin(user, eq(comment.userId, user.id))
-                .where(eq(vinyl.title, vinylTitle)),
+                .where(
+                  and(eq(vinyl.title, vinylTitle), isNull(comment.deletedAt))
+                ),
             catch: (cause) =>
               new CommentsNotFoundError({
-                id: VinylId.make(vinylTitle),
+                id: VinylTitle.make(vinylTitle),
                 message: ErrorMessage.make(
                   "Could not query comments for vinyl"
                 ),
@@ -169,25 +170,43 @@ export class VinylService extends Context.Service<
           })
       )
 
-      const commentOnVinyl = Effect.fn("Vinyl.CommentOnVinyl")(
-        (
-          text: string,
-          vinylId: string,
-          userId: string
-        ): Effect.Effect<void, CouldNotCommentOnVinylError> =>
-          Effect.tryPromise({
-            try: () =>
-              db.insert(comment).values({
-                text,
-                vinylId,
-                userId,
-              }),
-            catch: (cause) =>
-              new CouldNotCommentOnVinylError({
-                id: VinylId.make(vinylId),
-                message: ErrorMessage.make("Could not comment on vinyl"),
-                cause,
-              }),
+      const createVinyl = Effect.fn("Vinyl.CreateVinyl")(
+        (input: CreateVinylInput): Effect.Effect<void, CreateVinylError> =>
+          Effect.gen(function* () {
+            const releaseDateMs = input.releaseDate.getTime()
+            const recordDateMs = input.recordDate.getTime()
+
+            const newVinylId = crypto.randomUUID()
+
+            yield* Effect.tryPromise({
+              try: () =>
+                db.transaction(async (tx) => {
+                  await tx.insert(vinyl).values({
+                    id: newVinylId,
+                    title: input.title,
+                    artist: input.artist,
+                    label: input.productLabel,
+                    description: input.description,
+                    releaseDate: releaseDateMs,
+                    recordDate: recordDateMs,
+                    tracklist: input.tracklist,
+                  })
+
+                  if (input.genre.length > 0) {
+                    await tx.insert(vinylGenre).values(
+                      input.genre.map((g) => ({
+                        vinylId: newVinylId,
+                        genreId: g.title,
+                      }))
+                    )
+                  }
+                }),
+              catch: (cause) =>
+                new CreateVinylError({
+                  message: ErrorMessage.make("Failed to create vinyl"),
+                  cause,
+                }),
+            })
           })
       )
 
@@ -195,8 +214,8 @@ export class VinylService extends Context.Service<
         getVinyls,
         getVinyl,
         getVinylBasedOnGenre,
-        commentOnVinyl,
         getVinylWithComment,
+        createVinyl,
       }
     })
   )

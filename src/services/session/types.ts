@@ -17,5 +17,6 @@ export type Session = {
     emailVerified: boolean
     name: string
     image?: string | null | undefined
+    role?: "user" | "admin"
   }
 }
