@@ -109,16 +109,8 @@ export const commentOnVinylFn = createServerFn({ method: "POST" })
         const commentService = yield* CommentService;
 
         const session = yield* authService.getSession(getRequestHeaders());
-        return yield* commentService.commentOnVinyl(
-          data.comment,
-          data.vinylId,
-          session.user.id,
-        );
-      }).pipe(
-        Effect.catchTag("UnauthorizedError", () =>
-          Effect.die(redirect({ to: "/signin" })),
-        ),
-      ),
+        return yield* commentService.commentOnVinyl(data.comment, data.vinylId, session.user.id);
+      }).pipe(Effect.catchTag("UnauthorizedError", () => Effect.die(redirect({ to: "/signin" })))),
     );
   });
 
@@ -143,11 +135,7 @@ export const editCommentFn = createServerFn({ method: "POST" })
           session.user.id,
           session.user.role === "admin",
         );
-      }).pipe(
-        Effect.catchTag("UnauthorizedError", () =>
-          Effect.die(redirect({ to: "/signin" })),
-        ),
-      ),
+      }).pipe(Effect.catchTag("UnauthorizedError", () => Effect.die(redirect({ to: "/signin" })))),
     );
   });
 
@@ -165,15 +153,7 @@ export const deleteCommentFn = createServerFn({ method: "POST" })
         const commentService = yield* CommentService;
 
         const session = yield* authService.getSession(getRequestHeaders());
-        return yield* commentService.deleteComment(
-          data.commentId,
-          session.user.id,
-          session.user.role === "admin",
-        );
-      }).pipe(
-        Effect.catchTag("UnauthorizedError", () =>
-          Effect.die(redirect({ to: "/signin" })),
-        ),
-      ),
+        return yield* commentService.deleteComment(data.commentId, session.user.id, session.user.role === "admin");
+      }).pipe(Effect.catchTag("UnauthorizedError", () => Effect.die(redirect({ to: "/signin" })))),
     );
   });

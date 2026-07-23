@@ -1,9 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  Progress,
-  ProgressLabel,
-  ProgressValue,
-} from "../components/ui/progress";
+import { Progress, ProgressLabel, ProgressValue } from "../components/ui/progress";
 
 const meta = {
   title: "UI/Progress",

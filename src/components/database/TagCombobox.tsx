@@ -44,16 +44,10 @@ export default function TagCombobox(props: Props) {
     }
 
     const normalized = currentTrimmed.toLocaleLowerCase();
-    const existing = props.items.find(
-      (item) => item.value.trim().toLocaleLowerCase() === normalized,
-    );
+    const existing = props.items.find((item) => item.value.trim().toLocaleLowerCase() === normalized);
 
     if (existing) {
-      setSelected((prev) =>
-        prev.some((item) => item.title === existing.title)
-          ? prev
-          : [...prev, existing],
-      );
+      setSelected((prev) => (prev.some((item) => item.title === existing.title) ? prev : [...prev, existing]));
     }
     setState("");
     addGenreMutation.mutate({
@@ -80,13 +74,8 @@ export default function TagCombobox(props: Props) {
         value: creatable ?? title,
       };
       await queryClient.cancelQueries({ queryKey: queryKeys.genre.list() });
-      const previousGenre = queryClient.getQueryData<Item[]>(
-        queryKeys.genre.list(),
-      );
-      queryClient.setQueryData<Item[]>(queryKeys.genre.list(), (old) => [
-        ...(old ?? []),
-        newGenre,
-      ]);
+      const previousGenre = queryClient.getQueryData<Item[]>(queryKeys.genre.list());
+      queryClient.setQueryData<Item[]>(queryKeys.genre.list(), (old) => [...(old ?? []), newGenre]);
       return { previousGenre, newGenre };
     },
     onError: (error, newGenre, context) => {
@@ -112,9 +101,7 @@ export default function TagCombobox(props: Props) {
 
   const trimmed = state.trim();
   const lowered = trimmed.toLocaleLowerCase();
-  const exactExists = props.items.some(
-    (item) => item.value.trim().toLocaleLowerCase() === lowered,
-  );
+  const exactExists = props.items.some((item) => item.value.trim().toLocaleLowerCase() === lowered);
   // Show the creatable item alongside matches if there's no exact match
   const itemsForView =
     trimmed !== "" && !exactExists
@@ -134,9 +121,7 @@ export default function TagCombobox(props: Props) {
       multiple
       onValueChange={(next) => {
         const creatableSelection = next.find(
-          (item) =>
-            item.creatable &&
-            !selected.some((current) => current.title === item.title),
+          (item) => item.creatable && !selected.some((current) => current.title === item.title),
         );
 
         if (creatableSelection?.creatable) {
@@ -159,9 +144,7 @@ export default function TagCombobox(props: Props) {
           {(values) => (
             <Fragment>
               {values.map((item: Item) => (
-                <ComboboxChip key={item.title}>
-                  {item.creatable ?? item.value}
-                </ComboboxChip>
+                <ComboboxChip key={item.title}>{item.creatable ?? item.value}</ComboboxChip>
               ))}
               <ComboboxChipsInput
                 value={state}

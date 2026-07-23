@@ -10,19 +10,13 @@ import { Database } from "#/services/database";
 import { UnauthorizedError } from "#/services/errors";
 import { ErrorMessage } from "#/services/types";
 
-const UserError = Schema.Union([
-  UnauthorizedError,
-  UserNotFoundError,
-  CouldNotUpdateUser,
-]);
+const UserError = Schema.Union([UnauthorizedError, UserNotFoundError, CouldNotUpdateUser]);
 export type UserError = typeof UserError.Type;
 
 export class UserService extends Context.Service<
   UserService,
   {
-    readonly getUser: (
-      username: string,
-    ) => Effect.Effect<User[], UserNotFoundError>;
+    readonly getUser: (username: string) => Effect.Effect<User[], UserNotFoundError>;
     readonly updateUser: (
       id: string,
       username: string,
@@ -43,27 +37,16 @@ export class UserService extends Context.Service<
             catch: (cause) =>
               new UserNotFoundError({
                 id: UserId.make(username),
-                message: ErrorMessage.make(
-                  `Could not find user by name: ${username}`,
-                ),
+                message: ErrorMessage.make(`Could not find user by name: ${username}`),
                 cause,
               }),
           }),
       );
 
       const updateUser = Effect.fn("User.UpdateUser")(
-        (
-          id: string,
-          username: string,
-          email: string,
-          image: string,
-        ): Effect.Effect<void, CouldNotUpdateUser> =>
+        (id: string, username: string, email: string, image: string): Effect.Effect<void, CouldNotUpdateUser> =>
           Effect.tryPromise({
-            try: () =>
-              db
-                .update(user)
-                .set({ image, name: username, email })
-                .where(eq(user.id, id)),
+            try: () => db.update(user).set({ image, name: username, email }).where(eq(user.id, id)),
             catch: (cause) =>
               new CouldNotUpdateUser({
                 id: UserId.make(username),

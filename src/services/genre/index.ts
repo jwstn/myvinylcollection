@@ -2,37 +2,24 @@ import { eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
-import {
-  GeneralGenreError,
-  GenreCouldNotBeCreatedError,
-  GenreNotFoundError,
-} from "#/db/errors";
+import { GeneralGenreError, GenreCouldNotBeCreatedError, GenreNotFoundError } from "#/db/errors";
 import { genre } from "#/db/schema";
 import type { Genre } from "#/db/types";
 import { GenreId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { ErrorMessage } from "#/services/types";
 
-const GenreError = Schema.Union([
-  GeneralGenreError,
-  GenreNotFoundError,
-  GenreCouldNotBeCreatedError,
-]);
+const GenreError = Schema.Union([GeneralGenreError, GenreNotFoundError, GenreCouldNotBeCreatedError]);
 
 export type GenreError = typeof GenreError.Type;
 
 export class GenreService extends Context.Service<
   GenreService,
   {
-    readonly getGenre: (
-      title: string,
-    ) => Effect.Effect<Genre[], GenreNotFoundError>;
+    readonly getGenre: (title: string) => Effect.Effect<Genre[], GenreNotFoundError>;
     readonly getTop5Genre: () => Effect.Effect<Genre[], GeneralGenreError>;
     readonly getGenres: () => Effect.Effect<Genre[], GeneralGenreError>;
-    readonly createGenre: (
-      title: string,
-      value: string,
-    ) => Effect.Effect<Genre[], GenreCouldNotBeCreatedError>;
+    readonly createGenre: (title: string, value: string) => Effect.Effect<Genre[], GenreCouldNotBeCreatedError>;
   }
 >()("myvinylcollection/services/genre/GenreService") {
   static readonly Live = Layer.effect(
@@ -43,8 +30,7 @@ export class GenreService extends Context.Service<
       const getGenre = Effect.fn("Genre.getGenre")(
         (genreTitle: string): Effect.Effect<Genre[], GenreNotFoundError> =>
           Effect.tryPromise({
-            try: () =>
-              db.select().from(genre).where(eq(genre.title, genreTitle)),
+            try: () => db.select().from(genre).where(eq(genre.title, genreTitle)),
             catch: (cause) =>
               new GenreNotFoundError({
                 id: GenreId.make(genreTitle),
@@ -79,10 +65,7 @@ export class GenreService extends Context.Service<
       );
 
       const createGenre = Effect.fn("Genre.createGenre")(
-        (
-          title: string,
-          value: string,
-        ): Effect.Effect<Genre[], GenreCouldNotBeCreatedError> =>
+        (title: string, value: string): Effect.Effect<Genre[], GenreCouldNotBeCreatedError> =>
           Effect.tryPromise({
             try: () =>
               db

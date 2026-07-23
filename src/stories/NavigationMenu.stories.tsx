@@ -145,21 +145,15 @@ export const RichContent: Story = {
             <div className="grid gap-4 p-4 w-96">
               <NavigationMenuLink href="#" className="grid gap-1">
                 <div className="font-medium">Button</div>
-                <p className="text-sm text-muted-foreground">
-                  Interactive button component with multiple variants.
-                </p>
+                <p className="text-sm text-muted-foreground">Interactive button component with multiple variants.</p>
               </NavigationMenuLink>
               <NavigationMenuLink href="#" className="grid gap-1">
                 <div className="font-medium">Card</div>
-                <p className="text-sm text-muted-foreground">
-                  Container component for grouping related content.
-                </p>
+                <p className="text-sm text-muted-foreground">Container component for grouping related content.</p>
               </NavigationMenuLink>
               <NavigationMenuLink href="#" className="grid gap-1">
                 <div className="font-medium">Input</div>
-                <p className="text-sm text-muted-foreground">
-                  Text input component with validation support.
-                </p>
+                <p className="text-sm text-muted-foreground">Text input component with validation support.</p>
               </NavigationMenuLink>
             </div>
           </NavigationMenuContent>

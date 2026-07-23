@@ -1,11 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { CalendarIcon, Disc3Icon, TagIcon, UserIcon } from "lucide-react";
-import {
-  Metadata,
-  MetadataItem,
-  MetadataLabel,
-  MetadataValue,
-} from "../components/ui/metadata";
+import { Metadata, MetadataItem, MetadataLabel, MetadataValue } from "../components/ui/metadata";
 
 const meta = {
   title: "UI/Metadata",

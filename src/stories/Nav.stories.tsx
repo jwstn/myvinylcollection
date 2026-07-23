@@ -1,13 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { Button } from "../components/ui/button";
 
-function NavLinkButton({
-  to,
-  children,
-}: {
-  to: string;
-  children: React.ReactNode;
-}) {
+function NavLinkButton({ to, children }: { to: string; children: React.ReactNode }) {
   return (
     <Button className="text-xl first:pl-0" variant="link" asChild>
       <a href={to}>{children}</a>
@@ -18,9 +12,7 @@ function NavLinkButton({
 function MockHeaderUser() {
   return (
     <div className="flex items-center gap-2">
-      <div className="size-8 rounded-full bg-muted flex items-center justify-center text-sm font-medium">
-        JD
-      </div>
+      <div className="size-8 rounded-full bg-muted flex items-center justify-center text-sm font-medium">JD</div>
       <span className="text-sm">John Doe</span>
     </div>
   );

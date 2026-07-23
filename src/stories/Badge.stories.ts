@@ -9,15 +9,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: [
-        "default",
-        "secondary",
-        "destructive",
-        "outline",
-        "ghost",
-        "link",
-        "tag",
-      ],
+      options: ["default", "secondary", "destructive", "outline", "ghost", "link", "tag"],
     },
   },
 } satisfies Meta<typeof Badge>;

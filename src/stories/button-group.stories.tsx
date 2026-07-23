@@ -1,10 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { Button } from "../components/ui/button";
-import {
-  ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
-} from "../components/ui/button-group";
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "../components/ui/button-group";
 
 const meta = {
   title: "UI/ButtonGroup",

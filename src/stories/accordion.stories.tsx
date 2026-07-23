@@ -1,10 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "../components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "../components/ui/accordion";
 
 const meta = {
   title: "UI/Accordion",
@@ -21,23 +16,17 @@ export const Default: Story = {
     <Accordion defaultValue={["item-1"]} className="w-[400px]">
       <AccordionItem value="item-1">
         <AccordionTrigger>Is it accessible?</AccordionTrigger>
-        <AccordionContent>
-          Yes. It adheres to the WAI-ARIA design pattern for accordions.
-        </AccordionContent>
+        <AccordionContent>Yes. It adheres to the WAI-ARIA design pattern for accordions.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-2">
         <AccordionTrigger>Is it styled?</AccordionTrigger>
         <AccordionContent>
-          Yes. It comes with default styles that match the other
-          components&apos; aesthetic.
+          Yes. It comes with default styles that match the other components&apos; aesthetic.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-3">
         <AccordionTrigger>Is it animated?</AccordionTrigger>
-        <AccordionContent>
-          Yes. It&apos;s animated by default, but you can disable it if you
-          prefer.
-        </AccordionContent>
+        <AccordionContent>Yes. It&apos;s animated by default, but you can disable it if you prefer.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
@@ -48,21 +37,15 @@ export const AllCollapsed: Story = {
     <Accordion className="w-[400px]">
       <AccordionItem value="item-1">
         <AccordionTrigger>First Section</AccordionTrigger>
-        <AccordionContent>
-          Content for the first section goes here.
-        </AccordionContent>
+        <AccordionContent>Content for the first section goes here.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-2">
         <AccordionTrigger>Second Section</AccordionTrigger>
-        <AccordionContent>
-          Content for the second section goes here.
-        </AccordionContent>
+        <AccordionContent>Content for the second section goes here.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-3">
         <AccordionTrigger>Third Section</AccordionTrigger>
-        <AccordionContent>
-          Content for the third section goes here.
-        </AccordionContent>
+        <AccordionContent>Content for the third section goes here.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),
@@ -70,16 +53,10 @@ export const AllCollapsed: Story = {
 
 export const MultipleOpen: Story = {
   render: () => (
-    <Accordion
-      multiple
-      defaultValue={["item-1", "item-3"]}
-      className="w-[400px]"
-    >
+    <Accordion multiple defaultValue={["item-1", "item-3"]} className="w-[400px]">
       <AccordionItem value="item-1">
         <AccordionTrigger>First Section</AccordionTrigger>
-        <AccordionContent>
-          This section is open by default along with the third section.
-        </AccordionContent>
+        <AccordionContent>This section is open by default along with the third section.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-2">
         <AccordionTrigger>Second Section</AccordionTrigger>
@@ -87,9 +64,7 @@ export const MultipleOpen: Story = {
       </AccordionItem>
       <AccordionItem value="item-3">
         <AccordionTrigger>Third Section</AccordionTrigger>
-        <AccordionContent>
-          This section is also open by default.
-        </AccordionContent>
+        <AccordionContent>This section is also open by default.</AccordionContent>
       </AccordionItem>
     </Accordion>
   ),

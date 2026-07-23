@@ -1,10 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "../components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../components/ui/tabs";
 
 const meta = {
   title: "UI/Tabs",
@@ -25,9 +20,7 @@ export const Default: Story = {
         <TabsTrigger value="settings">Settings</TabsTrigger>
       </TabsList>
       <TabsContent value="account">
-        <p className="p-4 text-muted-foreground">
-          Make changes to your account here.
-        </p>
+        <p className="p-4 text-muted-foreground">Make changes to your account here.</p>
       </TabsContent>
       <TabsContent value="password">
         <p className="p-4 text-muted-foreground">Change your password here.</p>
@@ -51,9 +44,7 @@ export const LineVariant: Story = {
         <p className="p-4 text-muted-foreground">Overview content goes here.</p>
       </TabsContent>
       <TabsContent value="tab2">
-        <p className="p-4 text-muted-foreground">
-          Analytics content goes here.
-        </p>
+        <p className="p-4 text-muted-foreground">Analytics content goes here.</p>
       </TabsContent>
       <TabsContent value="tab3">
         <p className="p-4 text-muted-foreground">Reports content goes here.</p>
@@ -64,11 +55,7 @@ export const LineVariant: Story = {
 
 export const Vertical: Story = {
   render: () => (
-    <Tabs
-      defaultValue="general"
-      orientation="vertical"
-      className="flex w-[500px] gap-4"
-    >
+    <Tabs defaultValue="general" orientation="vertical" className="flex w-[500px] gap-4">
       <TabsList orientation="vertical">
         <TabsTrigger value="general">General</TabsTrigger>
         <TabsTrigger value="billing">Billing</TabsTrigger>
@@ -82,9 +69,7 @@ export const Vertical: Story = {
           <p className="p-4 text-muted-foreground">Billing settings content.</p>
         </TabsContent>
         <TabsContent value="integrations">
-          <p className="p-4 text-muted-foreground">
-            Integrations settings content.
-          </p>
+          <p className="p-4 text-muted-foreground">Integrations settings content.</p>
         </TabsContent>
       </div>
     </Tabs>
@@ -93,11 +78,7 @@ export const Vertical: Story = {
 
 export const VerticalLineVariant: Story = {
   render: () => (
-    <Tabs
-      defaultValue="profile"
-      orientation="vertical"
-      className="flex w-[500px] gap-4"
-    >
+    <Tabs defaultValue="profile" orientation="vertical" className="flex w-[500px] gap-4">
       <TabsList variant="line" orientation="vertical">
         <TabsTrigger value="profile">Profile</TabsTrigger>
         <TabsTrigger value="notifications">Notifications</TabsTrigger>

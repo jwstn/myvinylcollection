@@ -34,12 +34,7 @@ export const updateUserFn = createServerFn({ method: "POST" })
     return await context.runEffect(
       Effect.gen(function* () {
         const userService = yield* UserService;
-        return yield* userService.updateUser(
-          data.id,
-          data.username,
-          data.email,
-          data.image,
-        );
+        return yield* userService.updateUser(data.id, data.username, data.email, data.image);
       }),
     );
   });

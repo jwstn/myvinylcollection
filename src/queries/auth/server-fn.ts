@@ -17,11 +17,7 @@ export const signInUser = createServerFn({ method: "POST" })
     await context.runEffect(
       Effect.gen(function* () {
         const authService = yield* AuthService;
-        return yield* authService.signIn(
-          data.email,
-          data.password,
-          getRequestHeaders(),
-        );
+        return yield* authService.signIn(data.email, data.password, getRequestHeaders());
       }),
     );
   });
@@ -39,11 +35,7 @@ export const signUpUser = createServerFn({ method: "POST" })
     await context.runEffect(
       Effect.gen(function* () {
         const authService = yield* AuthService;
-        return yield* authService.signUp(
-          data.username,
-          data.email,
-          data.password,
-        );
+        return yield* authService.signUp(data.username, data.email, data.password);
       }),
     );
   });

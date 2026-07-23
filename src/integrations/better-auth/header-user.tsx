@@ -10,9 +10,7 @@ export default function BetterAuthHeader() {
   const { data: session, isPending } = useSuspenseQuery(getSessionOptions());
 
   if (isPending) {
-    return (
-      <div className="size-12 border-2 rounded-full bg-background animate-pulse" />
-    );
+    return <div className="size-12 border-2 rounded-full bg-background animate-pulse" />;
   }
 
   if (session === null) {
@@ -29,17 +27,12 @@ export default function BetterAuthHeader() {
         <Link to="/profile/$username" params={{ username: session.user.name }}>
           {session.user.image ? (
             <Avatar variant="bracket" size="sm">
-              <AvatarImage
-                src={session.user.image}
-                alt="user-profile-picture"
-              />
+              <AvatarImage src={session.user.image} alt="user-profile-picture" />
               <AvatarFallback>JW</AvatarFallback>
             </Avatar>
           ) : (
             <Avatar variant="bracket" size="sm">
-              <AvatarFallback>
-                {session.user.name?.charAt(0).toUpperCase() || "U"}
-              </AvatarFallback>
+              <AvatarFallback>{session.user.name?.charAt(0).toUpperCase() || "U"}</AvatarFallback>
             </Avatar>
           )}
         </Link>

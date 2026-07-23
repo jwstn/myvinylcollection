@@ -4,14 +4,7 @@ import { GalleryVerticalEnd } from "lucide-react";
 import { toast } from "sonner";
 import * as z from "zod";
 import { Button } from "#/components/ui/button";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSeparator,
-} from "#/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "#/components/ui/field";
 import { Input } from "#/components/ui/input";
 import { cn } from "#/lib/utils";
 import { signUpUser } from "#/queries/auth/server-fn";
@@ -25,9 +18,7 @@ const formSchema = z.object({
     error: "Max. length of 20 characters for usernames",
   }),
   email: z.email(),
-  password: z
-    .string()
-    .min(8, { error: "Password needs to be 8 characters or longer" }),
+  password: z.string().min(8, { error: "Password needs to be 8 characters or longer" }),
 });
 
 function RouteComponent() {
@@ -63,26 +54,20 @@ function RouteComponent() {
           >
             <FieldGroup>
               <div className="flex flex-col items-center gap-2 text-center">
-                <Link
-                  to="/home"
-                  className="flex flex-col items-center gap-2 font-medium"
-                >
+                <Link to="/home" className="flex flex-col items-center gap-2 font-medium">
                   <div className="flex size-8 items-center justify-center rounded-md">
                     <GalleryVerticalEnd className="size-6" />
                   </div>
                   <span className="sr-only">MyVinylCollection</span>
                 </Link>
-                <h1 className="text-xl font-bold">
-                  Welcome to MyVinylCollection
-                </h1>
+                <h1 className="text-xl font-bold">Welcome to MyVinylCollection</h1>
                 <FieldDescription>
                   Already have an account? <Link to="/signin">Sign in</Link>
                 </FieldDescription>
               </div>
               <form.Field name="username">
                 {(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field aria-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Username</FieldLabel>
@@ -90,26 +75,21 @@ function RouteComponent() {
                         id={field.name}
                         name={field.name}
                         value={field.state.value}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
+                        onChange={(event) => field.handleChange(event.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
                         type="text"
                         placeholder="jwstn"
                         required
                       />
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
+                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}
               </form.Field>
               <form.Field name="email">
                 {(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field aria-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -117,26 +97,21 @@ function RouteComponent() {
                         id={field.name}
                         name={field.name}
                         value={field.state.value}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
+                        onChange={(event) => field.handleChange(event.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
                         type="email"
                         placeholder="jwstn@mail.de"
                         required
                       />
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
+                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}
               </form.Field>
               <form.Field name="password">
                 {(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field aria-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Password</FieldLabel>
@@ -144,18 +119,14 @@ function RouteComponent() {
                         id={field.name}
                         name={field.name}
                         value={field.state.value}
-                        onChange={(event) =>
-                          field.handleChange(event.target.value)
-                        }
+                        onChange={(event) => field.handleChange(event.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
                         type="password"
                         placeholder="******************"
                         required
                       />
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
+                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}
@@ -166,18 +137,9 @@ function RouteComponent() {
               <FieldSeparator>Or</FieldSeparator>
               <Field className="grid gap-4 sm:grid-cols-2">
                 <Button variant="outline" type="button">
-                  <svg
-                    viewBox="0 -28.5 256 256"
-                    preserveAspectRatio="xMidYMid"
-                    fill="#000000"
-                    aria-hidden="true"
-                  >
+                  <svg viewBox="0 -28.5 256 256" preserveAspectRatio="xMidYMid" fill="#000000" aria-hidden="true">
                     <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                    <g
-                      id="SVGRepo_tracerCarrier"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                    ></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
                     <g id="SVGRepo_iconCarrier">
                       <g>
                         <path
@@ -191,11 +153,7 @@ function RouteComponent() {
                   Continue with Discord
                 </Button>
                 <Button variant="outline" type="button">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
+                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
                     <path
                       d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
                       fill="currentColor"
@@ -207,10 +165,8 @@ function RouteComponent() {
             </FieldGroup>
           </form>
           <FieldDescription className="px-6 text-center">
-            By clicking continue, you agree to our{" "}
-            {/* biome-ignore lint/a11y/useValidAnchor: placeholder links */}
-            <a href="#">Terms of Service</a> and{" "}
-            {/* biome-ignore lint/a11y/useValidAnchor: placeholder links */}
+            By clicking continue, you agree to our {/* biome-ignore lint/a11y/useValidAnchor: placeholder links */}
+            <a href="#">Terms of Service</a> and {/* biome-ignore lint/a11y/useValidAnchor: placeholder links */}
             <a href="#">Privacy Policy</a>.
           </FieldDescription>
         </div>

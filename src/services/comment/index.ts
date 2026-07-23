@@ -37,22 +37,12 @@ export class CommentService extends Context.Service<
       text: string,
       userId: string,
       isAdmin: boolean,
-    ) => Effect.Effect<
-      void,
-      | CommentNotFoundError
-      | CouldNotEditCommentError
-      | UnauthorizedCommentActionError
-    >;
+    ) => Effect.Effect<void, CommentNotFoundError | CouldNotEditCommentError | UnauthorizedCommentActionError>;
     readonly deleteComment: (
       commentId: string,
       userId: string,
       isAdmin: boolean,
-    ) => Effect.Effect<
-      void,
-      | CommentNotFoundError
-      | CouldNotDeleteCommentError
-      | UnauthorizedCommentActionError
-    >;
+    ) => Effect.Effect<void, CommentNotFoundError | CouldNotDeleteCommentError | UnauthorizedCommentActionError>;
   }
 >()("myvinylcollection/services/comment/CommentService") {
   static readonly Live = Layer.effect(
@@ -65,19 +55,14 @@ export class CommentService extends Context.Service<
         userId: string,
         isAdmin: boolean,
         action: "edit" | "delete",
-      ): Effect.Effect<
-        { userId: string },
-        CommentNotFoundError | UnauthorizedCommentActionError
-      > =>
+      ): Effect.Effect<{ userId: string }, CommentNotFoundError | UnauthorizedCommentActionError> =>
         Effect.gen(function* () {
           const existingComment = yield* Effect.tryPromise({
             try: async () => {
               const result = await db
                 .select({ userId: comment.userId })
                 .from(comment)
-                .where(
-                  and(eq(comment.id, commentId), isNull(comment.deletedAt)),
-                )
+                .where(and(eq(comment.id, commentId), isNull(comment.deletedAt)))
                 .limit(1);
               return result[0];
             },
@@ -99,9 +84,7 @@ export class CommentService extends Context.Service<
 
           if (existingComment.userId !== userId && !isAdmin) {
             return yield* new UnauthorizedCommentActionError({
-              message: ErrorMessage.make(
-                `Not authorized to ${action} this comment`,
-              ),
+              message: ErrorMessage.make(`Not authorized to ${action} this comment`),
               cause: new Error("User is not comment author or admin"),
             });
           }
@@ -110,11 +93,7 @@ export class CommentService extends Context.Service<
         });
 
       const commentOnVinyl = Effect.fn("Comment.Create")(
-        (
-          text: string,
-          vinylId: string,
-          userId: string,
-        ): Effect.Effect<void, CouldNotCreateCommentError> =>
+        (text: string, vinylId: string, userId: string): Effect.Effect<void, CouldNotCreateCommentError> =>
           Effect.tryPromise({
             try: () =>
               db.insert(comment).values({
@@ -136,26 +115,12 @@ export class CommentService extends Context.Service<
           text: string,
           userId: string,
           isAdmin: boolean,
-        ): Effect.Effect<
-          void,
-          | CommentNotFoundError
-          | CouldNotEditCommentError
-          | UnauthorizedCommentActionError
-        > =>
+        ): Effect.Effect<void, CommentNotFoundError | CouldNotEditCommentError | UnauthorizedCommentActionError> =>
           Effect.gen(function* () {
-            yield* requireCommentAuthorization(
-              commentId,
-              userId,
-              isAdmin,
-              "edit",
-            );
+            yield* requireCommentAuthorization(commentId, userId, isAdmin, "edit");
 
             yield* Effect.tryPromise({
-              try: () =>
-                db
-                  .update(comment)
-                  .set({ text, updatedAt: new Date() })
-                  .where(eq(comment.id, commentId)),
+              try: () => db.update(comment).set({ text, updatedAt: new Date() }).where(eq(comment.id, commentId)),
               catch: (cause) =>
                 new CouldNotEditCommentError({
                   message: ErrorMessage.make("Could not edit comment"),
@@ -170,26 +135,12 @@ export class CommentService extends Context.Service<
           commentId: string,
           userId: string,
           isAdmin: boolean,
-        ): Effect.Effect<
-          void,
-          | CommentNotFoundError
-          | CouldNotDeleteCommentError
-          | UnauthorizedCommentActionError
-        > =>
+        ): Effect.Effect<void, CommentNotFoundError | CouldNotDeleteCommentError | UnauthorizedCommentActionError> =>
           Effect.gen(function* () {
-            yield* requireCommentAuthorization(
-              commentId,
-              userId,
-              isAdmin,
-              "delete",
-            );
+            yield* requireCommentAuthorization(commentId, userId, isAdmin, "delete");
 
             yield* Effect.tryPromise({
-              try: () =>
-                db
-                  .update(comment)
-                  .set({ deletedAt: new Date() })
-                  .where(eq(comment.id, commentId)),
+              try: () => db.update(comment).set({ deletedAt: new Date() }).where(eq(comment.id, commentId)),
               catch: (cause) =>
                 new CouldNotDeleteCommentError({
                   message: ErrorMessage.make("Could not delete comment"),

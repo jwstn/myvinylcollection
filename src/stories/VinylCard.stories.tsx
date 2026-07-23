@@ -1,14 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { BookmarkIcon, LibraryIcon } from "lucide-react";
 import { Button } from "../components/ui/button";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
+import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "../components/ui/card";
 
 type VinylCardProps = {
   title: string | null;
@@ -91,26 +84,14 @@ export const LongTitle: Story = {
 export const MultipleCards: Story = {
   render: () => (
     <div className="flex flex-wrap gap-4 justify-center">
-      <VinylCard
-        title="Abbey Road"
-        artist="The Beatles"
-        genre={{ title: "rock", value: "Rock" }}
-      />
-      <VinylCard
-        title="Kind of Blue"
-        artist="Miles Davis"
-        genre={{ title: "jazz", value: "Jazz" }}
-      />
+      <VinylCard title="Abbey Road" artist="The Beatles" genre={{ title: "rock", value: "Rock" }} />
+      <VinylCard title="Kind of Blue" artist="Miles Davis" genre={{ title: "jazz", value: "Jazz" }} />
       <VinylCard
         title="The Dark Side of the Moon"
         artist="Pink Floyd"
         genre={{ title: "progressive-rock", value: "Progressive Rock" }}
       />
-      <VinylCard
-        title="Back in Black"
-        artist="AC/DC"
-        genre={{ title: "hard-rock", value: "Hard Rock" }}
-      />
+      <VinylCard title="Back in Black" artist="AC/DC" genre={{ title: "hard-rock", value: "Hard Rock" }} />
     </div>
   ),
 };

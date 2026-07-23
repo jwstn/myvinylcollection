@@ -30,9 +30,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuGroup>
           <DropdownMenuItem>Profile</DropdownMenuItem>
@@ -47,9 +45,7 @@ export const Default: Story = {
 export const WithLabels: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -64,9 +60,7 @@ export const WithLabels: Story = {
 export const WithShortcuts: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>
           Profile
@@ -88,15 +82,11 @@ export const WithShortcuts: Story = {
 export const DestructiveItem: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>Profile</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive">
-          Delete account
-        </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">Delete account</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),
@@ -105,19 +95,11 @@ export const DestructiveItem: Story = {
 export const WithCheckboxItems: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuCheckboxItem checked={true}>
-          Show Toolbar
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem checked={false}>
-          Show Statusbar
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem checked={false}>
-          Show Sidebar
-        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={true}>Show Toolbar</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={false}>Show Statusbar</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={false}>Show Sidebar</DropdownMenuCheckboxItem>
       </DropdownMenuContent>
     </DropdownMenu>
   ),
@@ -126,14 +108,10 @@ export const WithCheckboxItems: Story = {
 export const WithRadioItems: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuRadioGroup value="pedro">
-          <DropdownMenuRadioItem value="pedro">
-            Pedro Duarte
-          </DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="pedro">Pedro Duarte</DropdownMenuRadioItem>
           <DropdownMenuRadioItem value="colm">Colm Tuite</DropdownMenuRadioItem>
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
@@ -144,9 +122,7 @@ export const WithRadioItems: Story = {
 export const WithSubmenu: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>Profile</DropdownMenuItem>
         <DropdownMenuSub>
@@ -168,9 +144,7 @@ export const WithSubmenu: Story = {
 export const DisabledItem: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem>Profile</DropdownMenuItem>
         <DropdownMenuItem disabled>Settings (disabled)</DropdownMenuItem>
@@ -183,9 +157,7 @@ export const DisabledItem: Story = {
 export const FullFeatured: Story = {
   render: () => (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        Open Menu
-      </DropdownMenuTrigger>
+      <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         <DropdownMenuLabel>My Account</DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -201,12 +173,8 @@ export const FullFeatured: Story = {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-        <DropdownMenuCheckboxItem checked={true}>
-          Show Toolbar
-        </DropdownMenuCheckboxItem>
-        <DropdownMenuCheckboxItem checked={false}>
-          Show Sidebar
-        </DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={true}>Show Toolbar</DropdownMenuCheckboxItem>
+        <DropdownMenuCheckboxItem checked={false}>Show Sidebar</DropdownMenuCheckboxItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel>Theme</DropdownMenuLabel>
         <DropdownMenuRadioGroup value="system">

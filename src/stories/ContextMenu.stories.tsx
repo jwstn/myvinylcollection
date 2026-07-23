@@ -104,15 +104,9 @@ export const WithCheckboxItems: Story = {
         Right click here
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuCheckboxItem checked={true}>
-          Show Toolbar
-        </ContextMenuCheckboxItem>
-        <ContextMenuCheckboxItem checked={false}>
-          Show Statusbar
-        </ContextMenuCheckboxItem>
-        <ContextMenuCheckboxItem checked={false}>
-          Show Sidebar
-        </ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem checked={true}>Show Toolbar</ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem checked={false}>Show Statusbar</ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem checked={false}>Show Sidebar</ContextMenuCheckboxItem>
       </ContextMenuContent>
     </ContextMenu>
   ),
@@ -126,9 +120,7 @@ export const WithRadioItems: Story = {
       </ContextMenuTrigger>
       <ContextMenuContent>
         <ContextMenuRadioGroup value="pedro">
-          <ContextMenuRadioItem value="pedro">
-            Pedro Duarte
-          </ContextMenuRadioItem>
+          <ContextMenuRadioItem value="pedro">Pedro Duarte</ContextMenuRadioItem>
           <ContextMenuRadioItem value="colm">Colm Tuite</ContextMenuRadioItem>
         </ContextMenuRadioGroup>
       </ContextMenuContent>
@@ -196,12 +188,8 @@ export const FullFeatured: Story = {
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuLabel>Appearance</ContextMenuLabel>
-        <ContextMenuCheckboxItem checked={true}>
-          Show Toolbar
-        </ContextMenuCheckboxItem>
-        <ContextMenuCheckboxItem checked={false}>
-          Show Sidebar
-        </ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem checked={true}>Show Toolbar</ContextMenuCheckboxItem>
+        <ContextMenuCheckboxItem checked={false}>Show Sidebar</ContextMenuCheckboxItem>
         <ContextMenuSeparator />
         <ContextMenuLabel>Theme</ContextMenuLabel>
         <ContextMenuRadioGroup value="system">

@@ -1,14 +1,7 @@
 import { Button } from "@base-ui/react";
 import { BookmarkIcon, LibraryIcon } from "lucide-react";
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card";
+import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "#/components/ui/card";
 
 type Props = {
   name: string | null;

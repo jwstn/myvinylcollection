@@ -3,20 +3,10 @@ import { Avatar, AvatarFallback } from "#/components/ui/avatar";
 import { cn } from "#/lib/utils.ts";
 
 function InboxItem({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="inbox-item"
-      className={cn("flex gap-4 bg-card p-4", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="inbox-item" className={cn("flex gap-4 bg-card p-4", className)} {...props} />;
 }
 
-function InboxItemAvatar({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<typeof Avatar> & { variant?: never }) {
+function InboxItemAvatar({ className, children, ...props }: React.ComponentProps<typeof Avatar> & { variant?: never }) {
   return (
     <Avatar variant="bracket" size="lg" className={className} {...props}>
       <AvatarFallback className="text-sm">{children}</AvatarFallback>
@@ -24,71 +14,33 @@ function InboxItemAvatar({
   );
 }
 
-function InboxItemContent({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function InboxItemContent({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div
-      data-slot="inbox-item-content"
-      className={cn("flex min-w-0 flex-1 flex-col gap-3", className)}
-      {...props}
-    />
+    <div data-slot="inbox-item-content" className={cn("flex min-w-0 flex-1 flex-col gap-3", className)} {...props} />
   );
 }
 
 function InboxItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="inbox-item-header"
-      className={cn("flex flex-col gap-0.5", className)}
-      {...props}
-    />
-  );
+  return <div data-slot="inbox-item-header" className={cn("flex flex-col gap-0.5", className)} {...props} />;
 }
 
 function InboxItemTitle({ className, ...props }: React.ComponentProps<"p">) {
-  return (
-    <p
-      data-slot="inbox-item-title"
-      className={cn("text-sm font-semibold", className)}
-      {...props}
-    />
-  );
+  return <p data-slot="inbox-item-title" className={cn("text-sm font-semibold", className)} {...props} />;
 }
 
-function InboxItemLink({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<"p">) {
+function InboxItemLink({ className, children, ...props }: React.ComponentProps<"p">) {
   return (
-    <p
-      data-slot="inbox-item-link"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    >
+    <p data-slot="inbox-item-link" className={cn("text-sm text-muted-foreground", className)} {...props}>
       <span aria-hidden className="mr-1">
         L
       </span>
-      <span className="*:cursor-pointer *:font-medium *:text-primary *:underline *:underline-offset-4">
-        {children}
-      </span>
+      <span className="*:cursor-pointer *:font-medium *:text-primary *:underline *:underline-offset-4">{children}</span>
     </p>
   );
 }
 
-function InboxItemDescription({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
-  return (
-    <p
-      data-slot="inbox-item-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  );
+function InboxItemDescription({ className, ...props }: React.ComponentProps<"p">) {
+  return <p data-slot="inbox-item-description" className={cn("text-sm text-muted-foreground", className)} {...props} />;
 }
 
 function InboxItemFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -101,17 +53,8 @@ function InboxItemFooter({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function InboxItemActions({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="inbox-item-actions"
-      className={cn("flex items-center gap-2", className)}
-      {...props}
-    />
-  );
+function InboxItemActions({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="inbox-item-actions" className={cn("flex items-center gap-2", className)} {...props} />;
 }
 
 function InboxItemTime({
@@ -123,10 +66,7 @@ function InboxItemTime({
   return (
     <p
       data-slot="inbox-item-time"
-      className={cn(
-        "text-xs whitespace-nowrap text-muted-foreground uppercase",
-        className,
-      )}
+      className={cn("text-xs whitespace-nowrap text-muted-foreground uppercase", className)}
       {...props}
     >
       {date} <span className="text-primary">●</span> {time}

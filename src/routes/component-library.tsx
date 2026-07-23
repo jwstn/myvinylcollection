@@ -1,28 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import {
-  Calendar,
-  CheckCircle2,
-  CircleUser,
-  Disc3,
-  SmilePlus,
-  Tag,
-} from "lucide-react";
+import { Calendar, CheckCircle2, CircleUser, Disc3, SmilePlus, Tag } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Badge } from "#/components/ui/badge";
-import {
-  Breadcrumbs,
-  BreadcrumbsItem,
-  BreadcrumbsSeparator,
-} from "#/components/ui/breadcrumbs";
+import { Breadcrumbs, BreadcrumbsItem, BreadcrumbsSeparator } from "#/components/ui/breadcrumbs";
 import { Button } from "#/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "#/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "#/components/ui/card";
 import {
   InboxItem,
   InboxItemActions,
@@ -35,12 +17,7 @@ import {
   InboxItemTime,
   InboxItemTitle,
 } from "#/components/ui/inbox-item";
-import {
-  Metadata,
-  MetadataItem,
-  MetadataLabel,
-  MetadataValue,
-} from "#/components/ui/metadata";
+import { Metadata, MetadataItem, MetadataLabel, MetadataValue } from "#/components/ui/metadata";
 import { Separator } from "#/components/ui/separator";
 
 export const Route = createFileRoute("/component-library")({
@@ -60,9 +37,7 @@ function LibrarySection({
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-sm font-bold tracking-wider uppercase">{title}</h2>
-        {description && (
-          <p className="text-xs text-muted-foreground">{description}</p>
-        )}
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
       <Separator />
       {children}
@@ -71,20 +46,14 @@ function LibrarySection({
 }
 
 function VariantLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="text-[11px] tracking-wider text-muted-foreground uppercase">
-      {children}
-    </span>
-  );
+  return <span className="text-[11px] tracking-wider text-muted-foreground uppercase">{children}</span>;
 }
 
 function RouteComponent() {
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-12 px-4 py-10 font-mono">
       <header className="flex flex-col gap-1">
-        <h1 className="text-lg font-bold tracking-wide uppercase">
-          Component Library
-        </h1>
+        <h1 className="text-lg font-bold tracking-wide uppercase">Component Library</h1>
         <p className="text-sm text-muted-foreground">
           Promoted components from /components/ui + base component changes.
         </p>
@@ -243,8 +212,8 @@ function RouteComponent() {
                 <BreadcrumbsItem>Phase 1</BreadcrumbsItem>
               </Breadcrumbs>
               <InboxItemDescription>
-                Q4 focus is shifting toward stabilizing the core platform while
-                gradually introducing collaborative tooling across teams.
+                Q4 focus is shifting toward stabilizing the core platform while gradually introducing collaborative
+                tooling across teams.
               </InboxItemDescription>
               <InboxItemFooter>
                 <InboxItemActions>
@@ -275,8 +244,7 @@ function RouteComponent() {
                 <BreadcrumbsItem>Modal</BreadcrumbsItem>
               </Breadcrumbs>
               <InboxItemDescription>
-                The 1997 remaster fixes the speed issue on side one. Anyone
-                compared it to the Classic Records pressing?
+                The 1997 remaster fixes the speed issue on side one. Anyone compared it to the Classic Records pressing?
               </InboxItemDescription>
               <InboxItemFooter>
                 <InboxItemActions>
@@ -298,9 +266,7 @@ function RouteComponent() {
               <InboxItemHeader>
                 <InboxItemTitle>Minimal: title + body only</InboxItemTitle>
               </InboxItemHeader>
-              <InboxItemDescription>
-                Slots are optional - compose only what the context needs.
-              </InboxItemDescription>
+              <InboxItemDescription>Slots are optional - compose only what the context needs.</InboxItemDescription>
             </InboxItemContent>
           </InboxItem>
         </div>
@@ -337,10 +303,7 @@ function RouteComponent() {
         </div>
       </LibrarySection>
 
-      <LibrarySection
-        title="Badge"
-        description="rounded-none base + new tag variant."
-      >
+      <LibrarySection title="Badge" description="rounded-none base + new tag variant.">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex flex-col items-start gap-2">
             <VariantLabel>default</VariantLabel>
@@ -365,10 +328,7 @@ function RouteComponent() {
         </div>
       </LibrarySection>
 
-      <LibrarySection
-        title="Card"
-        description="rounded-none, borderless, shadow-none - flat panel on warm background."
-      >
+      <LibrarySection title="Card" description="rounded-none, borderless, shadow-none - flat panel on warm background.">
         <div className="grid gap-6 sm:grid-cols-2">
           <Card>
             <CardHeader>
@@ -376,9 +336,7 @@ function RouteComponent() {
               <CardDescription>Miles Davis</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Flat card: rounded-none, no border, no shadow.
-              </p>
+              <p className="text-sm text-muted-foreground">Flat card: rounded-none, no border, no shadow.</p>
             </CardContent>
             <CardFooter className="justify-between text-xs text-muted-foreground uppercase">
               <Breadcrumbs>
@@ -395,9 +353,7 @@ function RouteComponent() {
               <CardDescription>For comparison</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">
-                Previous base: rounded-xl border shadow-sm.
-              </p>
+              <p className="text-sm text-muted-foreground">Previous base: rounded-xl border shadow-sm.</p>
             </CardContent>
           </Card>
         </div>

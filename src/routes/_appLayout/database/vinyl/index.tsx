@@ -11,9 +11,8 @@ import { getVinylsOptions } from "#/queries/vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/")({
   loader: ({ context }) =>
-    Sentry.startSpan(
-      { name: "loader /_appLayout/database/", op: "function" },
-      () => context.queryClient.ensureQueryData(getVinylsOptions()),
+    Sentry.startSpan({ name: "loader /_appLayout/database/", op: "function" }, () =>
+      context.queryClient.ensureQueryData(getVinylsOptions()),
     ),
   component: RouteComponent,
 });
@@ -25,12 +24,7 @@ function RouteComponent() {
     <div className="container mx-auto">
       <div className="xl:min-w-2xl p-2">
         <div className="flex items-center justify-between py-4 gap-10">
-          <Input
-            className={cn(
-              buttonVariants({ size: "xl", variant: null }),
-              "flex-1",
-            )}
-          />
+          <Input className={cn(buttonVariants({ size: "xl", variant: null }), "flex-1")} />
           <AuthRestrictWrapper>
             <Link to="/database/vinyl/new">
               <Button size="xl" className="text-xl">
@@ -50,11 +44,7 @@ function RouteComponent() {
                     className="min-w-xs"
                     params={{ vinylTitle: vinyl.title }}
                   >
-                    <VinylCard
-                      name={vinyl.name}
-                      artist={vinyl.artist}
-                      genre={null}
-                    />
+                    <VinylCard name={vinyl.name} artist={vinyl.artist} genre={null} />
                   </Link>
                 ),
             )}

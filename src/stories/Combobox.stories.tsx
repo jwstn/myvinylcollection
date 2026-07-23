@@ -40,10 +40,7 @@ export const SingleSelect: Story = {
     const [value, setValue] = React.useState<string | null>(null);
 
     return (
-      <Combobox
-        value={value}
-        onValueChange={(newValue) => setValue(newValue as string | null)}
-      >
+      <Combobox value={value} onValueChange={(newValue) => setValue(newValue as string | null)}>
         <ComboboxInput placeholder="Select a fruit">
           <ComboboxValue />
         </ComboboxInput>
@@ -67,11 +64,7 @@ export const MultiSelectWithChips: Story = {
     const [value, setValue] = React.useState<string[]>([]);
 
     return (
-      <Combobox
-        multiple
-        value={value}
-        onValueChange={(newValue) => setValue(newValue as string[])}
-      >
+      <Combobox multiple value={value} onValueChange={(newValue) => setValue(newValue as string[])}>
         <ComboboxChips>
           {value.map((v) => (
             <ComboboxChip key={v} value={v}>
@@ -100,10 +93,7 @@ export const WithGroups: Story = {
     const [value, setValue] = React.useState<string | null>(null);
 
     return (
-      <Combobox
-        value={value}
-        onValueChange={(newValue) => setValue(newValue as string | null)}
-      >
+      <Combobox value={value} onValueChange={(newValue) => setValue(newValue as string | null)}>
         <ComboboxInput placeholder="Select a fruit">
           <ComboboxValue />
         </ComboboxInput>

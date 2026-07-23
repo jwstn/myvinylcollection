@@ -28,9 +28,7 @@ export const Basic: Story = {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Dialog Title</DialogTitle>
-          <DialogDescription>
-            This is a basic dialog with a title and description.
-          </DialogDescription>
+          <DialogDescription>This is a basic dialog with a title and description.</DialogDescription>
         </DialogHeader>
       </DialogContent>
     </Dialog>
@@ -44,9 +42,7 @@ export const WithFooter: Story = {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Dialog Title</DialogTitle>
-          <DialogDescription>
-            This dialog has a footer with action buttons.
-          </DialogDescription>
+          <DialogDescription>This dialog has a footer with action buttons.</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline">Cancel</Button>
@@ -65,8 +61,7 @@ export const WithoutCloseButton: Story = {
         <DialogHeader>
           <DialogTitle>No Close Button</DialogTitle>
           <DialogDescription>
-            This dialog does not have a close button in the top-right corner.
-            Use the footer actions to close.
+            This dialog does not have a close button in the top-right corner. Use the footer actions to close.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -85,9 +80,7 @@ export const WithFooterCloseButton: Story = {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Dialog with Footer Close</DialogTitle>
-          <DialogDescription>
-            This dialog has a close button rendered inside the footer.
-          </DialogDescription>
+          <DialogDescription>This dialog has a close button rendered inside the footer.</DialogDescription>
         </DialogHeader>
         <DialogFooter showCloseButton />
       </DialogContent>

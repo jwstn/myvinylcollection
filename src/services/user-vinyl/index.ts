@@ -2,11 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
-import {
-  CouldNotSetUserVinylStatusError,
-  GeneralUserVinylError,
-  UserVinylNotFoundError,
-} from "#/db/errors";
+import { CouldNotSetUserVinylStatusError, GeneralUserVinylError, UserVinylNotFoundError } from "#/db/errors";
 import { userVinyl } from "#/db/schema";
 import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
@@ -14,11 +10,7 @@ import { ErrorMessage } from "#/services/types";
 
 export type VinylStatus = "collected" | "wishlist" | "ordered";
 
-const UserVinylError = Schema.Union([
-  GeneralUserVinylError,
-  UserVinylNotFoundError,
-  CouldNotSetUserVinylStatusError,
-]);
+const UserVinylError = Schema.Union([GeneralUserVinylError, UserVinylNotFoundError, CouldNotSetUserVinylStatusError]);
 
 export type UserVinylError = typeof UserVinylError.Type;
 
@@ -30,18 +22,9 @@ export class UserVinylService extends Context.Service<
       vinylId: string,
       status: VinylStatus,
     ) => Effect.Effect<void, CouldNotSetUserVinylStatusError>;
-    readonly getStatus: (
-      userId: string,
-      vinylId: string,
-    ) => Effect.Effect<VinylStatus | null, UserVinylNotFoundError>;
-    readonly getVinylsByStatus: (
-      userId: string,
-      status: VinylStatus,
-    ) => Effect.Effect<string[], GeneralUserVinylError>;
-    readonly removeStatus: (
-      userId: string,
-      vinylId: string,
-    ) => Effect.Effect<void, UserVinylNotFoundError>;
+    readonly getStatus: (userId: string, vinylId: string) => Effect.Effect<VinylStatus | null, UserVinylNotFoundError>;
+    readonly getVinylsByStatus: (userId: string, status: VinylStatus) => Effect.Effect<string[], GeneralUserVinylError>;
+    readonly removeStatus: (userId: string, vinylId: string) => Effect.Effect<void, UserVinylNotFoundError>;
   }
 >()("myvinylcollection/services/user-vinyl/UserVinylService") {
   static readonly Live = Layer.effect(
@@ -50,11 +33,7 @@ export class UserVinylService extends Context.Service<
       const db = yield* Database;
 
       const setStatus = Effect.fn("UserVinyl.SetStatus")(
-        (
-          userId: string,
-          vinylId: string,
-          status: VinylStatus,
-        ): Effect.Effect<void, CouldNotSetUserVinylStatusError> =>
+        (userId: string, vinylId: string, status: VinylStatus): Effect.Effect<void, CouldNotSetUserVinylStatusError> =>
           Effect.tryPromise({
             try: () =>
               db
@@ -75,28 +54,16 @@ export class UserVinylService extends Context.Service<
       );
 
       const getStatus = Effect.fn("UserVinyl.GetStatus")(
-        (
-          userId: string,
-          vinylId: string,
-        ): Effect.Effect<VinylStatus | null, UserVinylNotFoundError> =>
+        (userId: string, vinylId: string): Effect.Effect<VinylStatus | null, UserVinylNotFoundError> =>
           Effect.tryPromise({
             try: async () => {
               const result = await db
                 .select({ status: userVinyl.status })
                 .from(userVinyl)
-                .where(
-                  and(
-                    eq(userVinyl.userId, userId),
-                    eq(userVinyl.vinylId, vinylId),
-                  ),
-                )
+                .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
                 .limit(1);
               const status = result[0]?.status;
-              if (
-                status === "collected" ||
-                status === "wishlist" ||
-                status === "ordered"
-              ) {
+              if (status === "collected" || status === "wishlist" || status === "ordered") {
                 return status;
               }
               return null;
@@ -112,50 +79,32 @@ export class UserVinylService extends Context.Service<
       );
 
       const getVinylsByStatus = Effect.fn("UserVinyl.GetByStatus")(
-        (
-          userId: string,
-          status: VinylStatus,
-        ): Effect.Effect<string[], GeneralUserVinylError> =>
+        (userId: string, status: VinylStatus): Effect.Effect<string[], GeneralUserVinylError> =>
           Effect.tryPromise({
             try: async () => {
               const results = await db
                 .select({ vinylId: userVinyl.vinylId })
                 .from(userVinyl)
-                .where(
-                  and(
-                    eq(userVinyl.userId, userId),
-                    eq(userVinyl.status, status),
-                  ),
-                );
+                .where(and(eq(userVinyl.userId, userId), eq(userVinyl.status, status)));
               return results.map((r) => r.vinylId);
             },
             catch: (cause) =>
               new GeneralUserVinylError({
-                message: ErrorMessage.make(
-                  `Could not get user ${status} vinyls`,
-                ),
+                message: ErrorMessage.make(`Could not get user ${status} vinyls`),
                 cause,
               }),
           }),
       );
 
       const removeStatus = Effect.fn("UserVinyl.RemoveStatus")(
-        (
-          userId: string,
-          vinylId: string,
-        ): Effect.Effect<void, UserVinylNotFoundError> =>
+        (userId: string, vinylId: string): Effect.Effect<void, UserVinylNotFoundError> =>
           Effect.gen(function* () {
             const existing = yield* Effect.tryPromise({
               try: async () => {
                 const result = await db
                   .select({ userId: userVinyl.userId })
                   .from(userVinyl)
-                  .where(
-                    and(
-                      eq(userVinyl.userId, userId),
-                      eq(userVinyl.vinylId, vinylId),
-                    ),
-                  )
+                  .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
                   .limit(1);
                 return result[0];
               },
@@ -163,9 +112,7 @@ export class UserVinylService extends Context.Service<
                 new UserVinylNotFoundError({
                   userId: UserId.make(userId),
                   vinylId: VinylId.make(vinylId),
-                  message: ErrorMessage.make(
-                    "Could not check user vinyl status",
-                  ),
+                  message: ErrorMessage.make("Could not check user vinyl status"),
                   cause,
                 }),
             });
@@ -180,22 +127,12 @@ export class UserVinylService extends Context.Service<
             }
 
             yield* Effect.tryPromise({
-              try: () =>
-                db
-                  .delete(userVinyl)
-                  .where(
-                    and(
-                      eq(userVinyl.userId, userId),
-                      eq(userVinyl.vinylId, vinylId),
-                    ),
-                  ),
+              try: () => db.delete(userVinyl).where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId))),
               catch: (cause) =>
                 new UserVinylNotFoundError({
                   userId: UserId.make(userId),
                   vinylId: VinylId.make(vinylId),
-                  message: ErrorMessage.make(
-                    "Could not remove user vinyl status",
-                  ),
+                  message: ErrorMessage.make("Could not remove user vinyl status"),
                   cause,
                 }),
             });

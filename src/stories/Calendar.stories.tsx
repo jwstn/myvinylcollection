@@ -56,11 +56,7 @@ export const OutsideDaysHidden: Story = {
 };
 
 export const DisabledDates: Story = {
-  render: () => (
-    <Calendar
-      disabled={[{ dayOfWeek: [0, 6] }, subDays(new Date(), 1), new Date()]}
-    />
-  ),
+  render: () => <Calendar disabled={[{ dayOfWeek: [0, 6] }, subDays(new Date(), 1), new Date()]} />,
 };
 
 export const MultipleMonths: Story = {

@@ -45,16 +45,7 @@ interface InboxItemProps {
   actions?: React.ReactNode;
 }
 
-function InboxItem({
-  initials,
-  title,
-  link,
-  breadcrumbs,
-  body,
-  date,
-  time,
-  actions,
-}: InboxItemProps) {
+function InboxItem({ initials, title, link, breadcrumbs, body, date, time, actions }: InboxItemProps) {
   return (
     <div className="flex gap-4 bg-card p-4">
       <div className="relative flex size-10 shrink-0 items-center justify-center border border-primary/40 text-sm font-semibold text-primary">
@@ -67,10 +58,7 @@ function InboxItem({
           <p className="text-sm font-semibold">{title}</p>
           <p className="text-sm text-muted-foreground">
             <span className="mr-1">L</span>
-            <button
-              type="button"
-              className="cursor-pointer font-medium text-primary underline underline-offset-4"
-            >
+            <button type="button" className="cursor-pointer font-medium text-primary underline underline-offset-4">
               {link}
             </button>
           </p>
@@ -122,9 +110,7 @@ function MetaRow({
   return (
     <div className="flex items-center gap-3 text-sm">
       <Icon className="size-4 text-muted-foreground" />
-      <span className="w-24 shrink-0 tracking-wide text-muted-foreground uppercase">
-        {label}:
-      </span>
+      <span className="w-24 shrink-0 tracking-wide text-muted-foreground uppercase">{label}:</span>
       {children}
     </div>
   );
@@ -134,13 +120,7 @@ function MetaRow({
 /* Segmented progress bar                                              */
 /* ------------------------------------------------------------------ */
 
-function SegmentedProgress({
-  value,
-  segments = 18,
-}: {
-  value: number;
-  segments?: number;
-}) {
+function SegmentedProgress({ value, segments = 18 }: { value: number; segments?: number }) {
   const filled = Math.round((value / 100) * segments);
   return (
     <div
@@ -154,10 +134,7 @@ function SegmentedProgress({
         <span
           // biome-ignore lint/suspicious/noArrayIndexKey: static decorative segments never reorder
           key={index}
-          className={cn(
-            "h-5 w-1.5",
-            index < filled ? "bg-primary" : "bg-muted-foreground/25",
-          )}
+          className={cn("h-5 w-1.5", index < filled ? "bg-primary" : "bg-muted-foreground/25")}
         />
       ))}
     </div>
@@ -168,24 +145,11 @@ function SegmentedProgress({
 /* Task row                                                            */
 /* ------------------------------------------------------------------ */
 
-function TaskRow({
-  id,
-  label,
-  done,
-}: {
-  id: string;
-  label: string;
-  done?: boolean;
-}) {
+function TaskRow({ id, label, done }: { id: string; label: string; done?: boolean }) {
   return (
-    <label
-      htmlFor={id}
-      className="flex cursor-pointer items-center gap-3 py-2 text-sm"
-    >
+    <label htmlFor={id} className="flex cursor-pointer items-center gap-3 py-2 text-sm">
       <Checkbox id={id} defaultChecked={done} />
-      <span className={cn(done && "text-muted-foreground line-through")}>
-        {label}
-      </span>
+      <span className={cn(done && "text-muted-foreground line-through")}>{label}</span>
     </label>
   );
 }
@@ -198,9 +162,7 @@ function RouteComponent() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 py-10 font-mono">
       <header className="flex items-center justify-between">
-        <h1 className="text-lg font-bold tracking-wide uppercase">
-          Component Test
-        </h1>
+        <h1 className="text-lg font-bold tracking-wide uppercase">Component Test</h1>
         <Button variant="outline" size="sm" className="uppercase">
           Share
         </Button>
@@ -214,10 +176,7 @@ function RouteComponent() {
           {/* Search field with shortcut hint */}
           <div className="relative">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="SEARCH"
-              className="bg-card pl-9 pr-16 uppercase placeholder:tracking-wider"
-            />
+            <Input placeholder="SEARCH" className="bg-card pl-9 pr-16 uppercase placeholder:tracking-wider" />
             <div className="absolute top-1/2 right-2 flex -translate-y-1/2 gap-1">
               <Kbd>⌘</Kbd>
               <Kbd>K</Kbd>
@@ -229,9 +188,7 @@ function RouteComponent() {
             <div className="flex items-center gap-2 text-sm font-semibold tracking-wider uppercase">
               <Inbox className="size-4" />
               Inbox
-              <Badge className="rounded-none bg-primary/15 text-primary">
-                6
-              </Badge>
+              <Badge className="rounded-none bg-primary/15 text-primary">6</Badge>
             </div>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="xs" className="uppercase">
@@ -300,9 +257,7 @@ function RouteComponent() {
             </Button>
           </div>
 
-          <h2 className="text-xl font-bold tracking-wide uppercase">
-            Q4 Product Roadmap: Phase 1
-          </h2>
+          <h2 className="text-xl font-bold tracking-wide uppercase">Q4 Product Roadmap: Phase 1</h2>
 
           {/* Metadata */}
           <div className="flex flex-col gap-3">
@@ -312,9 +267,7 @@ function RouteComponent() {
             <MetaRow icon={CircleUser} label="Owner">
               <span className="flex items-center gap-2">
                 <Avatar className="size-5 rounded-none">
-                  <AvatarFallback className="rounded-none bg-foreground text-[10px] text-background">
-                    S
-                  </AvatarFallback>
+                  <AvatarFallback className="rounded-none bg-foreground text-[10px] text-background">S</AvatarFallback>
                 </Avatar>
                 <span className="uppercase">Stephen S.</span>
               </span>
@@ -324,9 +277,7 @@ function RouteComponent() {
             </MetaRow>
             <MetaRow icon={Tag} label="Tags">
               <span className="flex items-center gap-3">
-                <Badge className="rounded-none bg-primary/15 font-semibold text-primary uppercase">
-                  #Planning
-                </Badge>
+                <Badge className="rounded-none bg-primary/15 font-semibold text-primary uppercase">#Planning</Badge>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 text-xs tracking-wide text-muted-foreground uppercase hover:text-foreground"
@@ -338,19 +289,13 @@ function RouteComponent() {
           </div>
 
           <p className="text-sm leading-relaxed text-foreground/80">
-            This phase focuses on strengthening system stability while gradually
-            introducing collaborative capabilities across teams. Coordination
-            across engineering and marketing is required to align delivery
-            timelines.
+            This phase focuses on strengthening system stability while gradually introducing collaborative capabilities
+            across teams. Coordination across engineering and marketing is required to align delivery timelines.
           </p>
 
           {/* Activity log block */}
           <div className="relative bg-secondary p-4 text-sm">
-            <Button
-              variant="ghost"
-              size="xs"
-              className="absolute top-2 right-2 uppercase"
-            >
+            <Button variant="ghost" size="xs" className="absolute top-2 right-2 uppercase">
               <Copy /> Copy
             </Button>
             <p>[Created roadmap]</p>
@@ -367,9 +312,7 @@ function RouteComponent() {
 
           {/* Progress card */}
           <div className="flex flex-col gap-3">
-            <h3 className="text-sm font-semibold tracking-wider uppercase">
-              Progress
-            </h3>
+            <h3 className="text-sm font-semibold tracking-wider uppercase">Progress</h3>
             <Card className="max-w-xs gap-3 rounded-none py-5 shadow-xs">
               <CardHeader className="px-5">
                 <CardTitle className="text-3xl font-bold">63%</CardTitle>
@@ -388,12 +331,8 @@ function RouteComponent() {
           {/* Tasks */}
           <div className="flex flex-col gap-2 bg-secondary/60 p-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold tracking-wider uppercase">
-                Tasks
-              </h3>
-              <span className="text-xs tracking-wide text-muted-foreground uppercase">
-                2/3 Completed
-              </span>
+              <h3 className="text-sm font-semibold tracking-wider uppercase">Tasks</h3>
+              <span className="text-xs tracking-wide text-muted-foreground uppercase">2/3 Completed</span>
             </div>
             <Separator />
             <div className="flex flex-col">

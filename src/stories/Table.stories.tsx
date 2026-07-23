@@ -141,9 +141,7 @@ export const ManyRows: Story = {
             <TableCell>Album {i + 1}</TableCell>
             <TableCell>Artist {i + 1}</TableCell>
             <TableCell>{i % 2 === 0 ? "LP" : '7" Single'}</TableCell>
-            <TableCell className="text-right">
-              ${(Math.random() * 40 + 10).toFixed(2)}
-            </TableCell>
+            <TableCell className="text-right">${(Math.random() * 40 + 10).toFixed(2)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

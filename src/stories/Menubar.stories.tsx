@@ -137,16 +137,10 @@ export const WithCheckboxItems: Story = {
       <MenubarMenu>
         <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent>
-          <MenubarCheckboxItem checked={true}>
-            Always Show Toolbar
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem checked={false}>
-            Always Show Full URLs
-          </MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={true}>Always Show Toolbar</MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={false}>Always Show Full URLs</MenubarCheckboxItem>
           <MenubarSeparator />
-          <MenubarCheckboxItem checked={false}>
-            Show Sidebar
-          </MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={false}>Show Sidebar</MenubarCheckboxItem>
         </MenubarContent>
       </MenubarMenu>
     </Menubar>
@@ -252,12 +246,8 @@ export const FullFeatured: Story = {
       <MenubarMenu>
         <MenubarTrigger>View</MenubarTrigger>
         <MenubarContent>
-          <MenubarCheckboxItem checked={true}>
-            Always Show Toolbar
-          </MenubarCheckboxItem>
-          <MenubarCheckboxItem checked={false}>
-            Show Sidebar
-          </MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={true}>Always Show Toolbar</MenubarCheckboxItem>
+          <MenubarCheckboxItem checked={false}>Show Sidebar</MenubarCheckboxItem>
         </MenubarContent>
       </MenubarMenu>
       <MenubarMenu>

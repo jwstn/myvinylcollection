@@ -14,24 +14,11 @@ function Breadcrumbs({ className, ...props }: React.ComponentProps<"nav">) {
   );
 }
 
-function BreadcrumbsItem({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      data-slot="breadcrumbs-item"
-      className={cn("inline-flex items-center", className)}
-      {...props}
-    />
-  );
+function BreadcrumbsItem({ className, ...props }: React.ComponentProps<"span">) {
+  return <span data-slot="breadcrumbs-item" className={cn("inline-flex items-center", className)} {...props} />;
 }
 
-function BreadcrumbsSeparator({
-  className,
-  children,
-  ...props
-}: React.ComponentProps<"span">) {
+function BreadcrumbsSeparator({ className, children, ...props }: React.ComponentProps<"span">) {
   return (
     <span
       data-slot="breadcrumbs-separator"

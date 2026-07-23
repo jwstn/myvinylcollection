@@ -28,9 +28,7 @@ export const Default: Story = {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Drawer Title</DrawerTitle>
-          <DrawerDescription>
-            This is a drawer that slides down from the top of the screen.
-          </DrawerDescription>
+          <DrawerDescription>This is a drawer that slides down from the top of the screen.</DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
           <p className="text-sm text-muted-foreground">
@@ -52,14 +50,10 @@ export const SwipeUp: Story = {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Swipe Up</DrawerTitle>
-          <DrawerDescription>
-            This drawer opens by swiping up from the bottom.
-          </DrawerDescription>
+          <DrawerDescription>This drawer opens by swiping up from the bottom.</DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">
-            Content for the swipe up drawer.
-          </p>
+          <p className="text-sm text-muted-foreground">Content for the swipe up drawer.</p>
         </div>
         <DrawerFooter>
           <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
@@ -76,14 +70,10 @@ export const SwipeLeft: Story = {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Swipe Left</DrawerTitle>
-          <DrawerDescription>
-            This drawer opens by swiping left from the right edge.
-          </DrawerDescription>
+          <DrawerDescription>This drawer opens by swiping left from the right edge.</DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">
-            Content for the swipe left drawer.
-          </p>
+          <p className="text-sm text-muted-foreground">Content for the swipe left drawer.</p>
         </div>
         <DrawerFooter>
           <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
@@ -100,14 +90,10 @@ export const SwipeRight: Story = {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Swipe Right</DrawerTitle>
-          <DrawerDescription>
-            This drawer opens by swiping right from the left edge.
-          </DrawerDescription>
+          <DrawerDescription>This drawer opens by swiping right from the left edge.</DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">
-            Content for the swipe right drawer.
-          </p>
+          <p className="text-sm text-muted-foreground">Content for the swipe right drawer.</p>
         </div>
         <DrawerFooter>
           <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
@@ -124,14 +110,10 @@ export const WithSwipeHandle: Story = {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>With Swipe Handle</DrawerTitle>
-          <DrawerDescription>
-            This drawer has a visible swipe handle for easier interaction.
-          </DrawerDescription>
+          <DrawerDescription>This drawer has a visible swipe handle for easier interaction.</DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">
-            Content for the drawer with a swipe handle.
-          </p>
+          <p className="text-sm text-muted-foreground">Content for the drawer with a swipe handle.</p>
         </div>
         <DrawerFooter>
           <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>
@@ -148,14 +130,10 @@ export const NonModal: Story = {
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Non-Modal Drawer</DrawerTitle>
-          <DrawerDescription>
-            This drawer does not have a backdrop overlay.
-          </DrawerDescription>
+          <DrawerDescription>This drawer does not have a backdrop overlay.</DrawerDescription>
         </DrawerHeader>
         <div className="p-4">
-          <p className="text-sm text-muted-foreground">
-            You can still interact with content behind this drawer.
-          </p>
+          <p className="text-sm text-muted-foreground">You can still interact with content behind this drawer.</p>
         </div>
         <DrawerFooter>
           <DrawerClose render={<Button variant="outline" />}>Close</DrawerClose>

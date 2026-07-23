@@ -1,9 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-} from "../components/ui/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "../components/ui/native-select";
 
 const meta = {
   title: "UI/NativeSelect",

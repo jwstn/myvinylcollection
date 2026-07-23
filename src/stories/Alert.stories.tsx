@@ -1,10 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  Alert,
-  AlertAction,
-  AlertDescription,
-  AlertTitle,
-} from "../components/ui/alert";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "../components/ui/alert";
 
 const meta = {
   title: "UI/Alert",
@@ -21,9 +16,7 @@ export const Default: Story = {
     <div className="w-80">
       <Alert>
         <AlertTitle>Heads up!</AlertTitle>
-        <AlertDescription>
-          You can add components to your app using the CLI.
-        </AlertDescription>
+        <AlertDescription>You can add components to your app using the CLI.</AlertDescription>
       </Alert>
     </div>
   ),
@@ -34,9 +27,7 @@ export const Destructive: Story = {
     <div className="w-80">
       <Alert variant="destructive">
         <AlertTitle>Error</AlertTitle>
-        <AlertDescription>
-          Your session has expired. Please log in again.
-        </AlertDescription>
+        <AlertDescription>Your session has expired. Please log in again.</AlertDescription>
       </Alert>
     </div>
   ),
@@ -47,13 +38,9 @@ export const WithAction: Story = {
     <div className="w-80">
       <Alert>
         <AlertTitle>Update available</AlertTitle>
-        <AlertDescription>
-          A new version of the app is ready to install.
-        </AlertDescription>
+        <AlertDescription>A new version of the app is ready to install.</AlertDescription>
         <AlertAction>
-          <button className="text-sm font-medium underline underline-offset-4 hover:text-foreground">
-            Install
-          </button>
+          <button className="text-sm font-medium underline underline-offset-4 hover:text-foreground">Install</button>
         </AlertAction>
       </Alert>
     </div>
@@ -79,9 +66,7 @@ export const WithIcon: Story = {
           <path d="M12 8h.01" />
         </svg>
         <AlertTitle>Info</AlertTitle>
-        <AlertDescription>
-          This is an alert with an icon. It uses grid layout to align the icon.
-        </AlertDescription>
+        <AlertDescription>This is an alert with an icon. It uses grid layout to align the icon.</AlertDescription>
       </Alert>
     </div>
   ),
@@ -92,13 +77,9 @@ export const DestructiveWithAction: Story = {
     <div className="w-80">
       <Alert variant="destructive">
         <AlertTitle>Deletion failed</AlertTitle>
-        <AlertDescription>
-          The record could not be deleted. It may be referenced by other data.
-        </AlertDescription>
+        <AlertDescription>The record could not be deleted. It may be referenced by other data.</AlertDescription>
         <AlertAction>
-          <button className="text-sm font-medium underline underline-offset-4 hover:text-foreground">
-            Retry
-          </button>
+          <button className="text-sm font-medium underline underline-offset-4 hover:text-foreground">Retry</button>
         </AlertAction>
       </Alert>
     </div>

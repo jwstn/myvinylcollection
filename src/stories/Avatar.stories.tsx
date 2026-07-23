@@ -31,10 +31,7 @@ type Story = StoryObj<typeof meta>;
 export const WithImage: Story = {
   render: () => (
     <Avatar>
-      <AvatarImage
-        src="https://picsum.photos/seed/vinyl1/200"
-        alt="Album cover"
-      />
+      <AvatarImage src="https://picsum.photos/seed/vinyl1/200" alt="Album cover" />
       <AvatarFallback>AB</AvatarFallback>
     </Avatar>
   ),
@@ -51,10 +48,7 @@ export const WithFallback: Story = {
 export const Small: Story = {
   render: () => (
     <Avatar size="sm">
-      <AvatarImage
-        src="https://picsum.photos/seed/vinyl2/200"
-        alt="Album cover"
-      />
+      <AvatarImage src="https://picsum.photos/seed/vinyl2/200" alt="Album cover" />
       <AvatarFallback>SM</AvatarFallback>
     </Avatar>
   ),
@@ -63,10 +57,7 @@ export const Small: Story = {
 export const Large: Story = {
   render: () => (
     <Avatar size="lg">
-      <AvatarImage
-        src="https://picsum.photos/seed/vinyl3/200"
-        alt="Album cover"
-      />
+      <AvatarImage src="https://picsum.photos/seed/vinyl3/200" alt="Album cover" />
       <AvatarFallback>LG</AvatarFallback>
     </Avatar>
   ),

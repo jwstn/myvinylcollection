@@ -43,12 +43,7 @@ export const BarChart: Story = {
   render: () => (
     <ChartContainer config={barConfig} className="h-[200px] w-[400px]">
       <RechartsBarChart accessibilityLayer data={barData}>
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-        />
+        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
       </RechartsBarChart>
@@ -60,12 +55,7 @@ export const BarChartWithTooltip: Story = {
   render: () => (
     <ChartContainer config={barConfig} className="h-[200px] w-[400px]">
       <RechartsBarChart accessibilityLayer data={barData}>
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-        />
+        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
         <ChartTooltip content={<ChartTooltipContent />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
@@ -78,12 +68,7 @@ export const BarChartWithLegend: Story = {
   render: () => (
     <ChartContainer config={barConfig} className="h-[220px] w-[400px]">
       <RechartsBarChart accessibilityLayer data={barData}>
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-        />
+        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
         <ChartTooltip content={<ChartTooltipContent />} />
         <ChartLegend content={<ChartLegendContent />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
@@ -97,12 +82,7 @@ export const TooltipDotIndicator: Story = {
   render: () => (
     <ChartContainer config={barConfig} className="h-[200px] w-[400px]">
       <RechartsBarChart accessibilityLayer data={barData}>
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-        />
+        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
         <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
@@ -115,12 +95,7 @@ export const TooltipLineIndicator: Story = {
   render: () => (
     <ChartContainer config={barConfig} className="h-[200px] w-[400px]">
       <RechartsBarChart accessibilityLayer data={barData}>
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-        />
+        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
         <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
@@ -133,12 +108,7 @@ export const TooltipDashedIndicator: Story = {
   render: () => (
     <ChartContainer config={barConfig} className="h-[200px] w-[400px]">
       <RechartsBarChart accessibilityLayer data={barData}>
-        <XAxis
-          dataKey="month"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-        />
+        <XAxis dataKey="month" tickLine={false} tickMargin={10} axisLine={false} />
         <ChartTooltip content={<ChartTooltipContent indicator="dashed" />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />

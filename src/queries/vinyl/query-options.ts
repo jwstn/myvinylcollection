@@ -1,11 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "#/queries/query-keys";
-import {
-  getCommentsForVinylFn,
-  getVinyl,
-  getVinyls,
-  getVinylsBasedOnGenre,
-} from "#/queries/vinyl/server-fn";
+import { getCommentsForVinylFn, getVinyl, getVinyls, getVinylsBasedOnGenre } from "#/queries/vinyl/server-fn";
 
 export function getVinylOptions(title: string) {
   return queryOptions({

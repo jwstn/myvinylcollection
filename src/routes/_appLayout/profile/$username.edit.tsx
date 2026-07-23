@@ -24,14 +24,9 @@ import { updateUserFn } from "#/queries/user/server-fn";
 
 export const Route = createFileRoute("/_appLayout/profile/$username/edit")({
   loader: ({ context, params }) => {
-    Sentry.startSpan(
-      { name: "loader /_appLayout/profile/$username/edit", op: "function" },
-      () => {
-        return context.queryClient.ensureQueryData(
-          getUserQueryOptions(params.username),
-        );
-      },
-    );
+    Sentry.startSpan({ name: "loader /_appLayout/profile/$username/edit", op: "function" }, () => {
+      return context.queryClient.ensureQueryData(getUserQueryOptions(params.username));
+    });
   },
   component: RouteComponent,
 });
@@ -104,8 +99,7 @@ function RouteComponent() {
           <CardContent className="space-y-6">
             <form.Field name="name">
               {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field>
                     <FieldLabel htmlFor={field.name}>Username</FieldLabel>
@@ -114,24 +108,19 @@ function RouteComponent() {
                       name={field.name}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
+                      onChange={(event) => field.handleChange(event.target.value)}
                       aria-invalid={isInvalid}
                       placeholder="username"
                       autoComplete="name"
                     />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
               }}
             </form.Field>
             <form.Field name="email">
               {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field>
                     <FieldLabel htmlFor={field.name}>E-Mail</FieldLabel>
@@ -140,17 +129,13 @@ function RouteComponent() {
                       name={field.name}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) =>
-                        field.handleChange(event.target.value)
-                      }
+                      onChange={(event) => field.handleChange(event.target.value)}
                       aria-invalid={isInvalid}
                       placeholder="email"
                       type="email"
                       autoComplete="email"
                     />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
               }}
@@ -158,13 +143,10 @@ function RouteComponent() {
 
             <form.Field name="image">
               {(field) => {
-                const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid;
+                const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field>
-                    <FieldLabel htmlFor={field.name}>
-                      Profile Picture
-                    </FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Profile Picture</FieldLabel>
                     <Input
                       ref={fileInputRef}
                       id={field.name}
@@ -185,9 +167,7 @@ function RouteComponent() {
                       type="file"
                       accept="image/*"
                     />
-                    {isInvalid && (
-                      <FieldError errors={field.state.meta.errors} />
-                    )}
+                    {isInvalid && <FieldError errors={field.state.meta.errors} />}
                   </Field>
                 );
               }}

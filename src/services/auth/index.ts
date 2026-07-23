@@ -4,90 +4,62 @@ import * as Layer from "effect/Layer";
 import { UserNotFoundError } from "#/db/errors";
 import { auth } from "#/lib/auth";
 import type { Session } from "#/services/auth/types";
-import {
-  CouldNotCreateUserError,
-  GeneralAuthError,
-  UnauthorizedError,
-} from "#/services/errors";
+import { CouldNotCreateUserError, GeneralAuthError, UnauthorizedError } from "#/services/errors";
 import { ErrorMessage } from "#/services/types";
 
-const AuthError = Schema.Union([
-  UnauthorizedError,
-  CouldNotCreateUserError,
-  UserNotFoundError,
-  GeneralAuthError,
-]);
+const AuthError = Schema.Union([UnauthorizedError, CouldNotCreateUserError, UserNotFoundError, GeneralAuthError]);
 export type AuthError = typeof AuthError.Type;
 
 export class AuthService extends Context.Service<
   AuthService,
   {
-    readonly signUp: (
-      username: string,
-      email: string,
-      password: string,
-    ) => Effect.Effect<void, AuthError>;
-    readonly signIn: (
-      email: string,
-      password: string,
-      headers: Headers,
-    ) => Effect.Effect<void, AuthError>;
+    readonly signUp: (username: string, email: string, password: string) => Effect.Effect<void, AuthError>;
+    readonly signIn: (email: string, password: string, headers: Headers) => Effect.Effect<void, AuthError>;
     readonly signOut: (headers: Headers) => Effect.Effect<void, AuthError>;
-    readonly getSession: (
-      headers: Headers,
-    ) => Effect.Effect<Session, AuthError>;
-    readonly isSessionUser: (
-      userId: string,
-      headers: Headers,
-    ) => Effect.Effect<boolean, never>;
+    readonly getSession: (headers: Headers) => Effect.Effect<Session, AuthError>;
+    readonly isSessionUser: (userId: string, headers: Headers) => Effect.Effect<boolean, never>;
   }
 >()("myvinylcollection/services/auth/AuthService") {
   static readonly Live = Layer.effect(
     AuthService,
     Effect.gen(function* () {
-      const signUp = Effect.fn("Auth.SignUp")(
-        (username: string, email: string, password: string) =>
-          Effect.tryPromise({
-            try: () =>
-              auth.api.signUpEmail({
-                body: {
-                  name: username,
-                  email,
-                  password,
-                  image: "",
-                  callbackURL: "http://localhost:3000/home",
-                },
-              }),
-            catch: (cause) =>
-              new UnauthorizedError({
-                message: ErrorMessage.make(
-                  `Could not signUp user with email: ${email}`,
-                ),
-                cause,
-              }),
-          }),
+      const signUp = Effect.fn("Auth.SignUp")((username: string, email: string, password: string) =>
+        Effect.tryPromise({
+          try: () =>
+            auth.api.signUpEmail({
+              body: {
+                name: username,
+                email,
+                password,
+                image: "",
+                callbackURL: "http://localhost:3000/home",
+              },
+            }),
+          catch: (cause) =>
+            new UnauthorizedError({
+              message: ErrorMessage.make(`Could not signUp user with email: ${email}`),
+              cause,
+            }),
+        }),
       );
 
-      const signIn = Effect.fn("Auth.SignIn")(
-        (email: string, password: string, headers: Headers) =>
-          Effect.tryPromise({
-            try: () =>
-              auth.api.signInEmail({
-                body: {
-                  email,
-                  password,
-                  callbackURL: "http://localhost:3000/home",
-                },
-                headers,
-              }),
-            catch: (cause) =>
-              new UnauthorizedError({
-                message: ErrorMessage.make(
-                  `Could not signIn user with email: ${email}`,
-                ),
-                cause,
-              }),
-          }),
+      const signIn = Effect.fn("Auth.SignIn")((email: string, password: string, headers: Headers) =>
+        Effect.tryPromise({
+          try: () =>
+            auth.api.signInEmail({
+              body: {
+                email,
+                password,
+                callbackURL: "http://localhost:3000/home",
+              },
+              headers,
+            }),
+          catch: (cause) =>
+            new UnauthorizedError({
+              message: ErrorMessage.make(`Could not signIn user with email: ${email}`),
+              cause,
+            }),
+        }),
       );
 
       const signOut = Effect.fn("Auth.SignOut")((headers: Headers) =>

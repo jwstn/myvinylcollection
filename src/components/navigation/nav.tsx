@@ -15,14 +15,12 @@ const database: { title: string; href: string; description: string }[] = [
   {
     title: "Vinyl",
     href: "/database/vinyl",
-    description:
-      "Take a look at all of the differnt vinyl we have, search them, filter them, collect them.",
+    description: "Take a look at all of the differnt vinyl we have, search them, filter them, collect them.",
   },
   {
     title: "User",
     href: "/database/user",
-    description:
-      "Search for user, look at their collections, or even befriend them!",
+    description: "Search for user, look at their collections, or even befriend them!",
   },
 ];
 
@@ -52,11 +50,7 @@ export default function Nav() {
             <NavigationMenuContent>
               <ul className="grid w-[400px] gap-2 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
                 {database.map((component) => (
-                  <ListItem
-                    key={component.title}
-                    title={component.title}
-                    href={component.href}
-                  >
+                  <ListItem key={component.title} title={component.title} href={component.href}>
                     {component.description}
                   </ListItem>
                 ))}
@@ -111,10 +105,7 @@ export default function Nav() {
                 </NavigationMenuContent>
               </NavigationMenuItem>*/}
           <NavigationMenuItem>
-            <NavigationMenuLink
-              className={navigationMenuTriggerStyle()}
-              render={<Link to="/about">About Us</Link>}
-            />
+            <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link to="/about">About Us</Link>} />
           </NavigationMenuItem>
         </NavigationMenuList>
       </NavigationMenu>
@@ -125,24 +116,15 @@ export default function Nav() {
   );
 }
 
-function ListItem({
-  title,
-  children,
-  href,
-  ...props
-}: React.ComponentPropsWithoutRef<"li"> & { href: string }) {
+function ListItem({ title, children, href, ...props }: React.ComponentPropsWithoutRef<"li"> & { href: string }) {
   return (
     <li {...props}>
       <NavigationMenuLink
         render={
           <Link to={href}>
             <div className="flex flex-col gap-1 ">
-              <div className="leading-none font-medium lg:text-3xl">
-                {title}
-              </div>
-              <div className="line-clamp-2 text-muted-foreground lg:text-base">
-                {children}
-              </div>
+              <div className="leading-none font-medium lg:text-3xl">{title}</div>
+              <div className="line-clamp-2 text-muted-foreground lg:text-base">{children}</div>
             </div>
           </Link>
         }

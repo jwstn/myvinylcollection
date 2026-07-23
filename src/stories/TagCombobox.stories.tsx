@@ -33,22 +33,14 @@ const SAMPLE_ITEMS: Item[] = [
   { title: "punk", value: "Punk" },
 ];
 
-function TagComboboxDemo({
-  items = SAMPLE_ITEMS,
-  initialSelected = [],
-}: {
-  items?: Item[];
-  initialSelected?: Item[];
-}) {
+function TagComboboxDemo({ items = SAMPLE_ITEMS, initialSelected = [] }: { items?: Item[]; initialSelected?: Item[] }) {
   const comboboxAnchor = useComboboxAnchor();
   const [selected, setSelected] = useState<Item[]>(initialSelected);
   const [state, setState] = useState("");
 
   const trimmed = state.trim();
   const lowered = trimmed.toLocaleLowerCase();
-  const exactExists = items.some(
-    (item) => item.value.trim().toLocaleLowerCase() === lowered,
-  );
+  const exactExists = items.some((item) => item.value.trim().toLocaleLowerCase() === lowered);
   const itemsForView =
     trimmed !== "" && !exactExists
       ? [
@@ -79,9 +71,7 @@ function TagComboboxDemo({
           {(values) => (
             <>
               {values.map((item: Item) => (
-                <ComboboxChip key={item.title}>
-                  {item.creatable ?? item.value}
-                </ComboboxChip>
+                <ComboboxChip key={item.title}>{item.creatable ?? item.value}</ComboboxChip>
               ))}
               <ComboboxChipsInput
                 value={state}

@@ -1,11 +1,7 @@
 import * as Sentry from "@sentry/tanstackstart-react";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
-import {
-  createRootRouteWithContext,
-  HeadContent,
-  Scripts,
-} from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Toaster } from "#/components/ui/sonner";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
@@ -44,9 +40,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     <Sentry.ErrorBoundary
       fallback={({ error }) => (
         <div className="p-8 text-center">
-          <h1 className="text-2xl font-bold text-red-600">
-            Something went wrong
-          </h1>
+          <h1 className="text-2xl font-bold text-red-600">Something went wrong</h1>
           <pre className="mt-4 text-sm text-muted-foreground">
             {error instanceof Error ? error.message : String(error)}
           </pre>

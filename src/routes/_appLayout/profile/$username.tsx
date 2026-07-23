@@ -13,14 +13,9 @@ import { getUserQueryOptions } from "#/queries/user/query-options";
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
   loader: ({ context, params }) => {
-    Sentry.startSpan(
-      { name: "loader /_appLayout/profile/$username", op: "function" },
-      () => {
-        return context.queryClient.ensureQueryData(
-          getUserQueryOptions(params.username),
-        );
-      },
-    );
+    Sentry.startSpan({ name: "loader /_appLayout/profile/$username", op: "function" }, () => {
+      return context.queryClient.ensureQueryData(getUserQueryOptions(params.username));
+    });
   },
   component: RouteComponent,
 });
@@ -34,9 +29,7 @@ function RouteComponent() {
   return (
     <div className="size-full flex flex-col space-y-4 mt-4">
       <div className="inline-flex items-center justify-between">
-        <span className="text-2xl text-foreground font-medium">
-          {user.name}
-        </span>
+        <span className="text-2xl text-foreground font-medium">{user.name}</span>
         <Link
           to="/profile/$username/edit"
           params={{ username: user.name }}
@@ -54,11 +47,7 @@ function RouteComponent() {
         <div className="w-full h-1/2 bg-primary"></div>
         <div className="group/pb absolute rounded-full size-40 left-1/2 border-4 top-1/2 -translate-y-1/2 -translate-x-1/2">
           {user.image && (
-            <img
-              src={user.image}
-              alt={`${user.name}'s avatar`}
-              className="size-full rounded-full bg-cover"
-            />
+            <img src={user.image} alt={`${user.name}'s avatar`} className="size-full rounded-full bg-cover" />
           )}
           <Link
             to="/profile/$username/edit"

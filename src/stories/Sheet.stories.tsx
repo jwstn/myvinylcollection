@@ -27,14 +27,10 @@ function SheetDemo({ side }: { side: "top" | "right" | "bottom" | "left" }) {
       <SheetContent side={side}>
         <SheetHeader>
           <SheetTitle>Sheet Title</SheetTitle>
-          <SheetDescription>
-            This sheet slides in from the {side} side.
-          </SheetDescription>
+          <SheetDescription>This sheet slides in from the {side} side.</SheetDescription>
         </SheetHeader>
         <div className="flex-1 px-4">
-          <p className="text-sm text-muted-foreground">
-            Sheet content goes here. You can place any content inside.
-          </p>
+          <p className="text-sm text-muted-foreground">Sheet content goes here. You can place any content inside.</p>
         </div>
         <SheetFooter>
           <Button variant="outline">Cancel</Button>
@@ -68,14 +64,10 @@ export const WithoutCloseButton: Story = {
       <SheetContent side="right" showCloseButton={false}>
         <SheetHeader>
           <SheetTitle>No Close Button</SheetTitle>
-          <SheetDescription>
-            This sheet does not display a close button.
-          </SheetDescription>
+          <SheetDescription>This sheet does not display a close button.</SheetDescription>
         </SheetHeader>
         <div className="flex-1 px-4">
-          <p className="text-sm text-muted-foreground">
-            Use the footer actions or click the overlay to close.
-          </p>
+          <p className="text-sm text-muted-foreground">Use the footer actions or click the overlay to close.</p>
         </div>
         <SheetFooter>
           <Button variant="outline">Cancel</Button>

@@ -36,9 +36,7 @@ export const Default: Story = {
         <p>This is the card content area. It can contain any elements.</p>
       </CardContent>
       <CardFooter>
-        <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
-          Save
-        </button>
+        <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Save</button>
       </CardFooter>
     </Card>
   ),
@@ -55,9 +53,7 @@ export const Small: Story = {
         <p>This card uses the small size for tighter spacing.</p>
       </CardContent>
       <CardFooter>
-        <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">
-          Action
-        </button>
+        <button className="rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground">Action</button>
       </CardFooter>
     </Card>
   ),
@@ -70,19 +66,13 @@ export const WithAction: Story = {
         <CardTitle>Notifications</CardTitle>
         <CardDescription>You have 3 unread messages.</CardDescription>
         <CardAction>
-          <button className="text-sm text-muted-foreground hover:text-foreground">
-            Mark all read
-          </button>
+          <button className="text-sm text-muted-foreground hover:text-foreground">Mark all read</button>
         </CardAction>
       </CardHeader>
       <CardContent>
         <div className="flex flex-col gap-2">
-          <div className="rounded-md border p-3 text-sm">
-            New comment on your post.
-          </div>
-          <div className="rounded-md border p-3 text-sm">
-            Someone liked your album.
-          </div>
+          <div className="rounded-md border p-3 text-sm">New comment on your post.</div>
+          <div className="rounded-md border p-3 text-sm">Someone liked your album.</div>
         </div>
       </CardContent>
     </Card>

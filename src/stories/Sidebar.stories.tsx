@@ -1,13 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  HomeIcon,
-  LibraryIcon,
-  MusicIcon,
-  PlusIcon,
-  SearchIcon,
-  SettingsIcon,
-  UserIcon,
-} from "lucide-react";
+import { HomeIcon, LibraryIcon, MusicIcon, PlusIcon, SearchIcon, SettingsIcon, UserIcon } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -56,9 +48,7 @@ export const Default: Story = {
                   <MusicIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">
-                    My Vinyl Collection
-                  </span>
+                  <span className="truncate font-semibold">My Vinyl Collection</span>
                   <span className="truncate text-xs">Music Library</span>
                 </div>
               </SidebarMenuButton>
@@ -161,9 +151,7 @@ export const Default: Story = {
           <span className="font-medium">Main Content</span>
         </header>
         <div className="flex-1 p-4">
-          <p className="text-muted-foreground">
-            Toggle the sidebar using the trigger button or press Ctrl+B.
-          </p>
+          <p className="text-muted-foreground">Toggle the sidebar using the trigger button or press Ctrl+B.</p>
         </div>
       </SidebarInset>
     </SidebarProvider>
@@ -207,9 +195,7 @@ export const Collapsed: Story = {
           <span className="font-medium">Collapsed Sidebar</span>
         </header>
         <div className="flex-1 p-4">
-          <p className="text-muted-foreground">
-            The sidebar starts collapsed and can be expanded with the trigger.
-          </p>
+          <p className="text-muted-foreground">The sidebar starts collapsed and can be expanded with the trigger.</p>
         </div>
       </SidebarInset>
     </SidebarProvider>
@@ -248,8 +234,7 @@ export const Floating: Story = {
         </header>
         <div className="flex-1 p-4">
           <p className="text-muted-foreground">
-            This sidebar uses the floating variant with rounded corners and
-            shadow.
+            This sidebar uses the floating variant with rounded corners and shadow.
           </p>
         </div>
       </SidebarInset>
@@ -288,9 +273,7 @@ export const Inset: Story = {
           <span className="font-medium">Inset Variant</span>
         </header>
         <div className="flex-1 p-4">
-          <p className="text-muted-foreground">
-            This sidebar uses the inset variant for a refined look.
-          </p>
+          <p className="text-muted-foreground">This sidebar uses the inset variant for a refined look.</p>
         </div>
       </SidebarInset>
     </SidebarProvider>
@@ -406,9 +389,7 @@ export const WithRail: Story = {
           <span className="font-medium">With Rail</span>
         </header>
         <div className="flex-1 p-4">
-          <p className="text-muted-foreground">
-            Hover over the edge of the sidebar to toggle it with the rail.
-          </p>
+          <p className="text-muted-foreground">Hover over the edge of the sidebar to toggle it with the rail.</p>
         </div>
       </SidebarInset>
     </SidebarProvider>

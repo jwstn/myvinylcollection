@@ -7,10 +7,7 @@ import { getGenresOptions } from "#/queries/genre/query-options";
 
 export const Route = createFileRoute("/_appLayout/home")({
   loader: ({ location }) =>
-    Sentry.startSpan(
-      { name: "loader /_appLayout/home", op: "function" },
-      () => ({ locationHref: location.href }),
-    ),
+    Sentry.startSpan({ name: "loader /_appLayout/home", op: "function" }, () => ({ locationHref: location.href })),
   component: RouteComponent,
 });
 
@@ -28,9 +25,7 @@ function RouteComponent() {
             to="/home/$genreTitle"
             params={{ genreTitle: genre.title }}
             activeOptions={{
-              includeHash: loaderData.locationHref.includes(
-                toLowerCaseId(genre.title),
-              ),
+              includeHash: loaderData.locationHref.includes(toLowerCaseId(genre.title)),
             }}
           >
             {({ isActive }) => {

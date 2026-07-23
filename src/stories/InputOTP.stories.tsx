@@ -1,10 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSeparator,
-  InputOTPSlot,
-} from "../components/ui/input-otp";
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from "../components/ui/input-otp";
 
 const meta = {
   title: "UI/InputOTP",

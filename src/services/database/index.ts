@@ -11,9 +11,8 @@ if (!DATABASE_URL) {
 const client = postgres(DATABASE_URL, { prepare: false });
 export const db = drizzle(client, { schema });
 
-export class Database extends Context.Service<
-  Database,
-  PostgresJsDatabase<typeof schema>
->()("myvinylcollection/services/database/Database") {
+export class Database extends Context.Service<Database, PostgresJsDatabase<typeof schema>>()(
+  "myvinylcollection/services/database/Database",
+) {
   static readonly Live = Layer.succeed(Database, db);
 }

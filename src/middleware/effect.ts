@@ -11,13 +11,7 @@ import { UserVinylService } from "#/services/user-vinyl";
 import { VinylService } from "#/services/vinyl";
 import { VinylRepository } from "#/services/vinyl/repository";
 
-export type ServiceLayer =
-  | AuthService
-  | VinylService
-  | CommentService
-  | GenreService
-  | UserService
-  | UserVinylService;
+export type ServiceLayer = AuthService | VinylService | CommentService | GenreService | UserService | UserVinylService;
 
 const serviceLayer: Layer.Layer<ServiceLayer> = Layer.mergeAll(
   AuthService.Live,
@@ -32,13 +26,8 @@ const serviceLayer: Layer.Layer<ServiceLayer> = Layer.mergeAll(
 export const effectRuntimeMiddleware = createMiddleware({
   type: "function",
 }).server(async ({ next }) => {
-  const ctx = Effect.runSync(
-    Effect.scoped(Layer.build(serviceLayer)),
-  ) as Context.Context<ServiceLayer>;
-  const runEffect = <A, E>(effect: Effect.Effect<A, E, ServiceLayer>) =>
-    Effect.runPromiseWith(ctx)(effect);
+  const ctx = Effect.runSync(Effect.scoped(Layer.build(serviceLayer))) as Context.Context<ServiceLayer>;
+  const runEffect = <A, E>(effect: Effect.Effect<A, E, ServiceLayer>) => Effect.runPromiseWith(ctx)(effect);
 
-  return Effect.runPromise(
-    Effect.promise(() => next({ context: { runEffect } })),
-  );
+  return Effect.runPromise(Effect.promise(() => next({ context: { runEffect } })));
 });

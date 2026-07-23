@@ -1,11 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "../components/ui/carousel";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../components/ui/carousel";
 
 const meta = {
   title: "UI/Carousel",

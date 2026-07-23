@@ -52,9 +52,8 @@ export const BothScrollbars: Story = {
       <div className="p-4" style={{ width: "600px" }}>
         <h4 className="mb-4 text-sm font-medium leading-none">Wide Content</h4>
         <p className="text-muted-foreground text-sm leading-relaxed">
-          This content is wider than the container, triggering horizontal
-          scroll. Below you will find many lines of text that create vertical
-          overflow as well.
+          This content is wider than the container, triggering horizontal scroll. Below you will find many lines of text
+          that create vertical overflow as well.
         </p>
         {tags.map((tag) => (
           <div key={tag} className="text-sm py-2">

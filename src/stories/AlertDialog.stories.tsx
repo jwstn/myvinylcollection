@@ -27,22 +27,18 @@ type Story = StoryObj<typeof meta>;
 export const Basic: Story = {
   render: () => (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button />}>
-        Delete Account
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button />}>Delete Account</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your
-            account and remove your data from our servers.
+            This action cannot be undone. This will permanently delete your account and remove your data from our
+            servers.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction variant="destructive">
-            Delete Account
-          </AlertDialogAction>
+          <AlertDialogAction variant="destructive">Delete Account</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
@@ -56,9 +52,7 @@ export const Small: Story = {
       <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>Confirm action</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to proceed?
-          </AlertDialogDescription>
+          <AlertDialogDescription>Are you sure you want to proceed?</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -72,9 +66,7 @@ export const Small: Story = {
 export const WithMedia: Story = {
   render: () => (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" />}>
-        With Media Icon
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" />}>With Media Icon</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogMedia>
           <AlertTriangle className="text-destructive" />
@@ -82,8 +74,7 @@ export const WithMedia: Story = {
         <AlertDialogHeader>
           <AlertDialogTitle>Warning</AlertDialogTitle>
           <AlertDialogDescription>
-            This action requires your attention. Please review the details
-            before continuing.
+            This action requires your attention. Please review the details before continuing.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -98,15 +89,12 @@ export const WithMedia: Story = {
 export const Destructive: Story = {
   render: () => (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" />}>
-        Remove Item
-      </AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button variant="destructive" />}>Remove Item</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Remove this item?</AlertDialogTitle>
           <AlertDialogDescription>
-            This will remove the item from your collection. You can add it back
-            later if needed.
+            This will remove the item from your collection. You can add it back later if needed.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

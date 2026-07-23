@@ -148,9 +148,7 @@ export const WithHeaderAndFooter: Story = {
           </ItemActions>
         </ItemHeader>
         <ItemContent>
-          <ItemDescription>
-            This item has a header and footer section.
-          </ItemDescription>
+          <ItemDescription>This item has a header and footer section.</ItemDescription>
         </ItemContent>
         <ItemFooter>
           <ItemActions>
@@ -310,9 +308,7 @@ export const ContentOnly: Story = {
       <Item>
         <ItemContent>
           <ItemTitle>No media on this item</ItemTitle>
-          <ItemDescription>
-            Content only without any media or actions
-          </ItemDescription>
+          <ItemDescription>Content only without any media or actions</ItemDescription>
         </ItemContent>
       </Item>
     </div>

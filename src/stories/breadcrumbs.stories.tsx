@@ -1,9 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  Breadcrumbs,
-  BreadcrumbsItem,
-  BreadcrumbsSeparator,
-} from "../components/ui/breadcrumbs";
+import { Breadcrumbs, BreadcrumbsItem, BreadcrumbsSeparator } from "../components/ui/breadcrumbs";
 
 const meta = {
   title: "UI/Breadcrumbs",

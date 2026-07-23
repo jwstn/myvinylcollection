@@ -16,12 +16,7 @@ import { toast } from "sonner";
 import * as z from "zod";
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
 import { Button, buttonVariants } from "#/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "#/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader } from "#/components/ui/card";
 import { Field, FieldError, FieldGroup } from "#/components/ui/field";
 import {
   InboxItem,
@@ -33,48 +28,22 @@ import {
   InboxItemHeader,
   InboxItemTitle,
 } from "#/components/ui/inbox-item";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-  InputGroupTextarea,
-} from "#/components/ui/input-group";
+import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from "#/components/ui/input-group";
 import { Label } from "#/components/ui/label";
-import {
-  Metadata,
-  MetadataItem,
-  MetadataLabel,
-  MetadataValue,
-} from "#/components/ui/metadata";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "#/components/ui/table";
+import { Metadata, MetadataItem, MetadataLabel, MetadataValue } from "#/components/ui/metadata";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#/components/ui/table";
 import { cn, formatDate } from "#/lib/utils";
 import { queryKeys } from "#/queries/query-keys";
-import {
-  getCommentsForVinylOptions,
-  getVinylOptions,
-} from "#/queries/vinyl/query-options";
+import { getCommentsForVinylOptions, getVinylOptions } from "#/queries/vinyl/query-options";
 import { commentOnVinylFn } from "#/queries/vinyl/server-fn";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
-    Sentry.startSpan(
-      { name: "loader /_appLayout/database/vinyl/$vinylTitle", op: "function" },
-      () =>
-        Promise.all([
-          context.queryClient.ensureQueryData(
-            getVinylOptions(params.vinylTitle),
-          ),
-          context.queryClient.ensureQueryData(
-            getCommentsForVinylOptions(params.vinylTitle),
-          ),
-        ]),
+    Sentry.startSpan({ name: "loader /_appLayout/database/vinyl/$vinylTitle", op: "function" }, () =>
+      Promise.all([
+        context.queryClient.ensureQueryData(getVinylOptions(params.vinylTitle)),
+        context.queryClient.ensureQueryData(getCommentsForVinylOptions(params.vinylTitle)),
+      ]),
     ),
   component: RouteComponent,
 });
@@ -108,10 +77,7 @@ function RouteComponent() {
       if (response === undefined) {
         toast.error("You need to be logged in to comment!", {
           description: (
-            <Link
-              to="/signin"
-              className={cn(buttonVariants({ variant: "link" }), "ml-0 pl-0")}
-            >
+            <Link to="/signin" className={cn(buttonVariants({ variant: "link" }), "ml-0 pl-0")}>
               To Login
             </Link>
           ),
@@ -168,16 +134,12 @@ function RouteComponent() {
                 <MetadataItem>
                   <CalendarCheckIcon />
                   <MetadataLabel>Release Date</MetadataLabel>
-                  <MetadataValue>
-                    {formatDate(new Date(vinyl.releaseDate))}
-                  </MetadataValue>
+                  <MetadataValue>{formatDate(new Date(vinyl.releaseDate))}</MetadataValue>
                 </MetadataItem>
                 <MetadataItem>
                   <CalendarCogIcon />
                   <MetadataLabel>Record Datea</MetadataLabel>
-                  <MetadataValue>
-                    {formatDate(new Date(vinyl.recordDate))}
-                  </MetadataValue>
+                  <MetadataValue>{formatDate(new Date(vinyl.recordDate))}</MetadataValue>
                 </MetadataItem>
               </Metadata>
             </CardHeader>
@@ -221,8 +183,7 @@ function RouteComponent() {
             <FieldGroup>
               <form.Field name="comment">
                 {(field) => {
-                  const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid;
+                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field data-invalid={isInvalid}>
                       <InputGroup>
@@ -231,9 +192,7 @@ function RouteComponent() {
                           name={field.name}
                           value={field.state.value}
                           onBlur={field.handleBlur}
-                          onChange={(event) =>
-                            field.handleChange(event.target.value)
-                          }
+                          onChange={(event) => field.handleChange(event.target.value)}
                           placeholder="Leave a Comment. Something you want to know or want to tell other members!"
                           rows={6}
                           className="min-h-24 resize-none"
@@ -242,17 +201,14 @@ function RouteComponent() {
 
                         <InputGroupAddon align="block-end">
                           <InputGroupText className="tabular-nums">
-                            {field.state.value.length}/{MAX_COMMENT_LENGTH}{" "}
-                            characters
+                            {field.state.value.length}/{MAX_COMMENT_LENGTH} characters
                           </InputGroupText>
                           <Button className="ml-auto" type="submit">
                             Comment
                           </Button>
                         </InputGroupAddon>
                       </InputGroup>
-                      {isInvalid && (
-                        <FieldError errors={field.state.meta.errors} />
-                      )}
+                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}

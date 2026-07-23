@@ -22,9 +22,7 @@ export const Default: Story = {
   render: () => (
     <ContentBoxGroup className="w-[400px]">
       <ContentBoxGroupContent>
-        <p className="text-sm text-muted-foreground">
-          Default content box group
-        </p>
+        <p className="text-sm text-muted-foreground">Default content box group</p>
       </ContentBoxGroupContent>
     </ContentBoxGroup>
   ),
@@ -80,9 +78,7 @@ export const BlockStartAddon: Story = {
         </ContentBoxGroupText>
       </ContentBoxGroupAddon>
       <ContentBoxGroupContent>
-        <p className="text-sm text-muted-foreground">
-          Content area below the addon
-        </p>
+        <p className="text-sm text-muted-foreground">Content area below the addon</p>
       </ContentBoxGroupContent>
     </ContentBoxGroup>
   ),
@@ -92,9 +88,7 @@ export const BlockEndAddon: Story = {
   render: () => (
     <ContentBoxGroup className="w-[400px]">
       <ContentBoxGroupContent>
-        <p className="text-sm text-muted-foreground">
-          Content area above the addon
-        </p>
+        <p className="text-sm text-muted-foreground">Content area above the addon</p>
       </ContentBoxGroupContent>
       <ContentBoxGroupAddon align="block-end">
         <ContentBoxGroupText>Block end addon</ContentBoxGroupText>
@@ -130,10 +124,7 @@ export const ButtonSizes: Story = {
 
       <ContentBoxGroup>
         <ContentBoxGroupAddon align="inline-start">
-          <ContentBoxGroupButton
-            size="icon-xs"
-            render={<button type="button" />}
-          >
+          <ContentBoxGroupButton size="icon-xs" render={<button type="button" />}>
             <PlusIcon />
           </ContentBoxGroupButton>
         </ContentBoxGroupAddon>
@@ -144,10 +135,7 @@ export const ButtonSizes: Story = {
 
       <ContentBoxGroup>
         <ContentBoxGroupAddon align="inline-start">
-          <ContentBoxGroupButton
-            size="icon-sm"
-            render={<button type="button" />}
-          >
+          <ContentBoxGroupButton size="icon-sm" render={<button type="button" />}>
             <PlusIcon />
           </ContentBoxGroupButton>
         </ContentBoxGroupAddon>

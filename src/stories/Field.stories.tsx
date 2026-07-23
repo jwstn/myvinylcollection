@@ -74,12 +74,7 @@ export const WithError: Story = {
     <div className="w-72">
       <Field orientation="vertical" data-invalid>
         <FieldLabel htmlFor="email-error">Email</FieldLabel>
-        <Input
-          id="email-error"
-          type="email"
-          placeholder="Enter your email"
-          aria-invalid
-        />
+        <Input id="email-error" type="email" placeholder="Enter your email" aria-invalid />
         <FieldError>Please enter a valid email address.</FieldError>
       </Field>
     </div>
@@ -91,12 +86,7 @@ export const WithMultipleErrors: Story = {
     <div className="w-72">
       <Field orientation="vertical" data-invalid>
         <FieldLabel htmlFor="password">Password</FieldLabel>
-        <Input
-          id="password"
-          type="password"
-          placeholder="Enter password"
-          aria-invalid
-        />
+        <Input id="password" type="password" placeholder="Enter password" aria-invalid />
         <FieldError
           errors={[
             { message: "Password must be at least 8 characters." },
@@ -113,12 +103,7 @@ export const Disabled: Story = {
     <div className="w-72">
       <Field orientation="vertical" data-disabled>
         <FieldLabel htmlFor="disabled-input">Email</FieldLabel>
-        <Input
-          id="disabled-input"
-          type="email"
-          placeholder="Enter your email"
-          disabled
-        />
+        <Input id="disabled-input" type="email" placeholder="Enter your email" disabled />
         <FieldDescription>You cannot change this field.</FieldDescription>
       </Field>
     </div>
@@ -201,12 +186,7 @@ export const HorizontalWithError: Story = {
       <Field orientation="horizontal" data-invalid>
         <FieldLabel htmlFor="horiz-email">Email</FieldLabel>
         <FieldContent>
-          <Input
-            id="horiz-email"
-            type="email"
-            placeholder="Enter email"
-            aria-invalid
-          />
+          <Input id="horiz-email" type="email" placeholder="Enter email" aria-invalid />
           <FieldError>Please enter a valid email.</FieldError>
         </FieldContent>
       </Field>

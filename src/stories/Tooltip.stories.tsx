@@ -1,11 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { Button } from "../components/ui/button";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "../components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/ui/tooltip";
 
 const meta = {
   title: "UI/Tooltip",
@@ -21,9 +16,7 @@ function TooltipDemo({ side }: { side: "top" | "bottom" | "left" | "right" }) {
   return (
     <TooltipProvider>
       <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" />}>
-          Hover {side}
-        </TooltipTrigger>
+        <TooltipTrigger render={<Button variant="outline" />}>Hover {side}</TooltipTrigger>
         <TooltipContent side={side}>Tooltip on the {side}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -50,9 +43,7 @@ export const WithCustomDelay: Story = {
   render: () => (
     <TooltipProvider delay={500}>
       <Tooltip>
-        <TooltipTrigger render={<Button variant="outline" />}>
-          Hover with delay
-        </TooltipTrigger>
+        <TooltipTrigger render={<Button variant="outline" />}>Hover with delay</TooltipTrigger>
         <TooltipContent>This tooltip has a 500ms delay</TooltipContent>
       </Tooltip>
     </TooltipProvider>

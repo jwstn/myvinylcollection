@@ -16,13 +16,9 @@ function fakeRepository(
 ): Layer.Layer<VinylRepository> {
   return Layer.succeed(VinylRepository, {
     findAll: overrides.findAll ?? (() => Effect.die("findAll not stubbed")),
-    findByTitle:
-      overrides.findByTitle ?? (() => Effect.die("findByTitle not stubbed")),
-    findByGenre:
-      overrides.findByGenre ?? (() => Effect.die("findByGenre not stubbed")),
-    findWithComments:
-      overrides.findWithComments ??
-      (() => Effect.die("findWithComments not stubbed")),
+    findByTitle: overrides.findByTitle ?? (() => Effect.die("findByTitle not stubbed")),
+    findByGenre: overrides.findByGenre ?? (() => Effect.die("findByGenre not stubbed")),
+    findWithComments: overrides.findWithComments ?? (() => Effect.die("findWithComments not stubbed")),
     create: overrides.create ?? (() => Effect.die("create not stubbed")),
   });
 }
@@ -73,9 +69,7 @@ function commentFixture(overrides: Partial<VinylComment> = {}): VinylComment {
   };
 }
 
-function serviceWith(
-  repo: Layer.Layer<VinylRepository>,
-): Layer.Layer<VinylService> {
+function serviceWith(repo: Layer.Layer<VinylRepository>): Layer.Layer<VinylService> {
   return VinylService.layer.pipe(Layer.provide(repo));
 }
 
@@ -155,10 +149,7 @@ describe("VinylService", () => {
     testEffect(
       serviceWith(
         fakeRepository({
-          findByTitle: () =>
-            Effect.succeed([
-              { vinyl: vinylFixture({ title: "Abbey Road" }), genre: null },
-            ]),
+          findByTitle: () => Effect.succeed([{ vinyl: vinylFixture({ title: "Abbey Road" }), genre: null }]),
         }),
       ),
     )(
@@ -310,9 +301,7 @@ describe("VinylService", () => {
       Effect.gen(function* () {
         const svc = yield* VinylService;
         const error = yield* Effect.flip(svc.getVinyls());
-        expect(error._tag).toBe(
-          "@myvinylcollection/service/vinyl/VinylService/GeneralError",
-        );
+        expect(error._tag).toBe("@myvinylcollection/service/vinyl/VinylService/GeneralError");
       }),
     );
 
@@ -344,9 +333,7 @@ describe("VinylService", () => {
             tracklist: [],
           }),
         );
-        expect(error._tag).toBe(
-          "@myvinylcollection/service/vinyl/VinylService/CreateError",
-        );
+        expect(error._tag).toBe("@myvinylcollection/service/vinyl/VinylService/CreateError");
       }),
     );
   });

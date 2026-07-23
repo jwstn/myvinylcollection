@@ -26,13 +26,9 @@ function PopoverDemo({ side }: { side: "top" | "bottom" | "left" | "right" }) {
       <PopoverContent side={side}>
         <PopoverHeader>
           <PopoverTitle>Popover Title</PopoverTitle>
-          <PopoverDescription>
-            This popover appears on the {side} side.
-          </PopoverDescription>
+          <PopoverDescription>This popover appears on the {side} side.</PopoverDescription>
         </PopoverHeader>
-        <p className="text-sm">
-          Popover content goes here. You can place any content inside.
-        </p>
+        <p className="text-sm">Popover content goes here. You can place any content inside.</p>
       </PopoverContent>
     </Popover>
   );

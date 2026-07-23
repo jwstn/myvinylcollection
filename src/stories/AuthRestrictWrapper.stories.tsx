@@ -1,19 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { Button } from "../components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "../components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 
-function AuthRestrictWrapper({
-  children,
-  hasSession = true,
-}: {
-  children: React.ReactNode;
-  hasSession?: boolean;
-}) {
+function AuthRestrictWrapper({ children, hasSession = true }: { children: React.ReactNode; hasSession?: boolean }) {
   if (!hasSession) {
     return null;
   }
@@ -44,9 +33,7 @@ export const WithSession: Story = {
           <CardTitle>Protected Content</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground mb-4">
-            This content is only visible to authenticated users.
-          </p>
+          <p className="text-muted-foreground mb-4">This content is only visible to authenticated users.</p>
           <Button>View Collection</Button>
         </CardContent>
       </Card>
@@ -60,18 +47,14 @@ export const WithoutSession: Story = {
   },
   render: (args) => (
     <div className="space-y-4">
-      <p className="text-muted-foreground text-sm">
-        Content is hidden when there is no session.
-      </p>
+      <p className="text-muted-foreground text-sm">Content is hidden when there is no session.</p>
       <AuthRestrictWrapper {...args}>
         <Card className="w-80">
           <CardHeader>
             <CardTitle>Protected Content</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-muted-foreground mb-4">
-              This content is only visible to authenticated users.
-            </p>
+            <p className="text-muted-foreground mb-4">This content is only visible to authenticated users.</p>
             <Button>View Collection</Button>
           </CardContent>
         </Card>

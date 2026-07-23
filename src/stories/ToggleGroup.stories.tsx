@@ -1,12 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import {
-  AlignCenterIcon,
-  AlignLeftIcon,
-  AlignRightIcon,
-  BoldIcon,
-  ItalicIcon,
-  UnderlineIcon,
-} from "lucide-react";
+import { AlignCenterIcon, AlignLeftIcon, AlignRightIcon, BoldIcon, ItalicIcon, UnderlineIcon } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 
 const meta = {

@@ -20,22 +20,15 @@ function Avatar({
       className={cn(
         "group/avatar relative flex size-8 shrink-0 select-none after:absolute after:inset-0 after:border after:border-border after:mix-blend-darken data-[size=lg]:size-10 data-[size=sm]:size-6 dark:after:mix-blend-lighten",
         variant === "default" && "rounded-full after:rounded-full",
-        variant === "bracket" &&
-          "overflow-visible rounded-none border border-primary/40 after:hidden",
+        variant === "bracket" && "overflow-visible rounded-none border border-primary/40 after:hidden",
         className,
       )}
       {...props}
     >
       {variant === "bracket" && (
         <>
-          <span
-            aria-hidden
-            className="absolute -top-px -left-px size-1.5 border-t border-l border-primary"
-          />
-          <span
-            aria-hidden
-            className="absolute -right-px -bottom-px size-1.5 border-r border-b border-primary"
-          />
+          <span aria-hidden className="absolute -top-px -left-px size-1.5 border-t border-l border-primary" />
+          <span aria-hidden className="absolute -right-px -bottom-px size-1.5 border-r border-b border-primary" />
         </>
       )}
       {props.children}
@@ -57,10 +50,7 @@ function AvatarImage({ className, ...props }: AvatarPrimitive.Image.Props) {
   );
 }
 
-function AvatarFallback({
-  className,
-  ...props
-}: AvatarPrimitive.Fallback.Props) {
+function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props) {
   return (
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
@@ -104,10 +94,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function AvatarGroupCount({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AvatarGroupCount({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="avatar-group-count"
@@ -120,11 +107,4 @@ function AvatarGroupCount({
   );
 }
 
-export {
-  Avatar,
-  AvatarImage,
-  AvatarFallback,
-  AvatarGroup,
-  AvatarGroupCount,
-  AvatarBadge,
-};
+export { Avatar, AvatarImage, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarBadge };
