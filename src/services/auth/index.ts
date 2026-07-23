@@ -32,18 +32,14 @@ export class AuthService extends Context.Service<
       password: string,
       headers: Headers
     ) => Effect.Effect<void, AuthError>
-    readonly signOut: (
-      headers: Headers
-    ) => Effect.Effect<void, AuthError>
-    readonly getSession: (
-      headers: Headers
-    ) => Effect.Effect<Session, AuthError>
+    readonly signOut: (headers: Headers) => Effect.Effect<void, AuthError>
+    readonly getSession: (headers: Headers) => Effect.Effect<Session, AuthError>
     readonly isSessionUser: (
       userId: string,
       headers: Headers
     ) => Effect.Effect<boolean, never>
   }
->()("AuthService") {
+>()("myvinylcollection/services/auth/AuthService") {
   static readonly Live = Layer.effect(
     AuthService,
     Effect.gen(function* () {
@@ -94,8 +90,7 @@ export class AuthService extends Context.Service<
 
       const signOut = Effect.fn("Auth.SignOut")((headers: Headers) =>
         Effect.tryPromise({
-          try: async () =>
-            await auth.api.signOut({ headers }),
+          try: () => auth.api.signOut({ headers }),
           catch: (cause) =>
             new UnauthorizedError({
               message: ErrorMessage.make("Something went wrong on SignOut"),
@@ -108,8 +103,7 @@ export class AuthService extends Context.Service<
         (headers: Headers): Effect.Effect<Session, AuthError> =>
           Effect.gen(function* () {
             const session = yield* Effect.tryPromise({
-              try: () =>
-                auth.api.getSession({ headers }),
+              try: () => auth.api.getSession({ headers }),
               catch: (cause) =>
                 new GeneralAuthError({
                   message: ErrorMessage.make("Failed to fetch session"),

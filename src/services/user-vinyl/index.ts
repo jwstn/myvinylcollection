@@ -92,7 +92,14 @@ export class UserVinylService extends Context.Service<
                 )
                 .limit(1)
               const status = result[0]?.status
-              return (status as VinylStatus) ?? null
+              if (
+                status === "collected" ||
+                status === "wishlist" ||
+                status === "ordered"
+              ) {
+                return status
+              }
+              return null
             },
             catch: (cause) =>
               new UserVinylNotFoundError({

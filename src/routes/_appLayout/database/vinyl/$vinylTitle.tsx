@@ -95,7 +95,7 @@ function RouteComponent() {
     onSubmit: async ({ value }) => {
       const response = await commentOnVinylFn({
         data: {
-          vinylId: vinylData.data[0].vinyl.id,
+          vinylId: vinylData.data[0].id,
           comment: value.comment,
         },
       })

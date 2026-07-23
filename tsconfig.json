@@ -4,7 +4,7 @@
     "target": "ES2022",
     "jsx": "react-jsx",
     "paths": {
-      "#/*": ["./src/*"],
+      "#/*": ["./src/*"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     // "types": ["vite/client"],
@@ -36,9 +36,9 @@
       {
         "name": "@effect/language-service",
         "transform": "@effect/language-service/transform",
-        "namespaceImportPackages": ["effect", "@effect/*"],
-      },
-    ],
-  },
+        "namespaceImportPackages": ["effect", "@effect/*"]
+      }
+    ]
+  }
   // "$schema": "https://raw.githubusercontent.com/Effect-TS/language-service/refs/heads/main/schema.json",
 }

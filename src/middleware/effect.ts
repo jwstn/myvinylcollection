@@ -1,15 +1,15 @@
-import { AuthService } from "#/services/auth"
-import { Database } from "#/services/database"
-import { GenreService } from "#/services/genre"
-import { SentryLive } from "#/services/sentry"
-import { UserService } from "#/services/user"
-import { UserVinylService } from "#/services/user-vinyl"
-
-import { VinylService } from "#/services/vinyl"
-import { CommentService } from "#/services/comment"
-import { createMiddleware } from "@tanstack/react-start"
-import { Context, Effect } from "effect"
-import * as Layer from "effect/Layer"
+import { createMiddleware } from "@tanstack/react-start";
+import { type Context, Effect } from "effect";
+import * as Layer from "effect/Layer";
+import { AuthService } from "#/services/auth";
+import { CommentService } from "#/services/comment";
+import { Database } from "#/services/database";
+import { GenreService } from "#/services/genre";
+import { SentryLive } from "#/services/sentry";
+import { UserService } from "#/services/user";
+import { UserVinylService } from "#/services/user-vinyl";
+import { VinylService } from "#/services/vinyl";
+import { VinylRepository } from "#/services/vinyl/repository";
 
 export type ServiceLayer =
   | AuthService
@@ -17,31 +17,28 @@ export type ServiceLayer =
   | CommentService
   | GenreService
   | UserService
-  | UserVinylService
-  | Database
+  | UserVinylService;
 
-const serviceLayer = Layer.mergeAll(
+const serviceLayer: Layer.Layer<ServiceLayer> = Layer.mergeAll(
   AuthService.Live,
-  VinylService.Live.pipe(Layer.provide(Database.Live)),
-  CommentService.Live.pipe(Layer.provide(Database.Live)),
-  GenreService.Live.pipe(Layer.provide(Database.Live)),
-  UserService.Live.pipe(Layer.provide(Database.Live)),
-  UserVinylService.Live.pipe(Layer.provide(Database.Live)),
-  SentryLive
-)
+  VinylService.layer.pipe(Layer.provide(VinylRepository.layer)),
+  CommentService.Live,
+  GenreService.Live,
+  UserService.Live,
+  UserVinylService.Live,
+  SentryLive,
+).pipe(Layer.provide(Database.Live)) as Layer.Layer<ServiceLayer>;
 
 export const effectRuntimeMiddleware = createMiddleware({
   type: "function",
 }).server(async ({ next }) => {
-  return Effect.runPromise(
-    Effect.scoped(
-      Effect.gen(function* () {
-        const ctx = yield* Layer.build(serviceLayer)
-        const runEffect = <A, E>(effect: Effect.Effect<A, E, ServiceLayer>) =>
-          Effect.runPromiseWith(ctx as Context.Context<ServiceLayer>)(effect)
+  const ctx = Effect.runSync(
+    Effect.scoped(Layer.build(serviceLayer)),
+  ) as Context.Context<ServiceLayer>;
+  const runEffect = <A, E>(effect: Effect.Effect<A, E, ServiceLayer>) =>
+    Effect.runPromiseWith(ctx)(effect);
 
-        return yield* Effect.promise(() => next({ context: { runEffect } }))
-      })
-    )
-  )
-})
+  return Effect.runPromise(
+    Effect.promise(() => next({ context: { runEffect } })),
+  );
+});

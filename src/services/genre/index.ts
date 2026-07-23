@@ -40,7 +40,7 @@ export class GenreService extends Context.Service<
     Effect.gen(function* () {
       const db = yield* Database
 
-      const getGenre = Effect.fn("Vinyl.getVinyl")(
+      const getGenre = Effect.fn("Genre.getGenre")(
         (genreTitle: string): Effect.Effect<Genre[], GenreNotFoundError> =>
           Effect.tryPromise({
             try: () =>
@@ -54,7 +54,7 @@ export class GenreService extends Context.Service<
           })
       )
 
-      const getTop5Genre = Effect.fn("getTop5Genre")(
+      const getTop5Genre = Effect.fn("Genre.getTop5Genre")(
         (): Effect.Effect<Genre[], GeneralGenreError> =>
           Effect.tryPromise({
             try: () => db.select().from(genre).limit(5),
@@ -66,7 +66,7 @@ export class GenreService extends Context.Service<
           })
       )
 
-      const getGenres = Effect.fn("Vinyl.getVinyls")(
+      const getGenres = Effect.fn("Genre.getGenres")(
         (): Effect.Effect<Genre[], GeneralGenreError> =>
           Effect.tryPromise({
             try: () => db.select().from(genre),
@@ -78,7 +78,7 @@ export class GenreService extends Context.Service<
           })
       )
 
-      const createGenre = Effect.fn("Vinyl.createGenre")(
+      const createGenre = Effect.fn("Genre.createGenre")(
         (
           title: string,
           value: string

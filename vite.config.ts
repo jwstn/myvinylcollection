@@ -1,21 +1,21 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from "vite"
-import { devtools } from "@tanstack/devtools-vite"
 
-import { sentryTanstackStart } from "@sentry/tanstackstart-react/vite"
-import { tanstackStart } from "@tanstack/react-start/plugin/vite"
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import babel from "@rolldown/plugin-babel";
+import { sentryTanstackStart } from "@sentry/tanstackstart-react/vite";
+import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
+import tailwindcss from "@tailwindcss/vite";
+import { devtools } from "@tanstack/devtools-vite";
+import { tanstackStart } from "@tanstack/react-start/plugin/vite";
+import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react";
+import { playwright } from "@vitest/browser-playwright";
+import { defineConfig } from "vite";
 
-import viteReact, { reactCompilerPreset } from "@vitejs/plugin-react"
-import babel from "@rolldown/plugin-babel"
-import tailwindcss from "@tailwindcss/vite"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
-import { storybookTest } from "@storybook/addon-vitest/vitest-plugin"
-import { playwright } from "@vitest/browser-playwright"
 const dirname =
   typeof __dirname !== "undefined"
     ? __dirname
-    : path.dirname(fileURLToPath(import.meta.url))
+    : path.dirname(fileURLToPath(import.meta.url));
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 const config = defineConfig({
@@ -61,7 +61,13 @@ const config = defineConfig({
           },
         },
       },
+      {
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+        },
+      },
     ],
   },
-})
-export default config
+});
+export default config;

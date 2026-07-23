@@ -22,24 +22,22 @@ export class UserService extends Context.Service<
   {
     readonly getUser: (
       username: string
-    ) => Effect.Effect<User[], UserNotFoundError, Database>
+    ) => Effect.Effect<User[], UserNotFoundError>
     readonly updateUser: (
       id: string,
       username: string,
       email: string,
       image: string
-    ) => Effect.Effect<void, CouldNotUpdateUser, Database>
+    ) => Effect.Effect<void, CouldNotUpdateUser>
   }
->()("UserService") {
+>()("myvinylcollection/services/user/UserService") {
   static readonly Live = Layer.effect(
     UserService,
     Effect.gen(function* () {
       const db = yield* Database
 
       const getUser = Effect.fn("User.GetUser")(
-        (
-          username: string
-        ): Effect.Effect<User[], UserNotFoundError, Database> =>
+        (username: string): Effect.Effect<User[], UserNotFoundError> =>
           Effect.tryPromise({
             try: () => db.select().from(user).where(eq(user.name, username)),
             catch: (cause) =>
@@ -59,7 +57,7 @@ export class UserService extends Context.Service<
           username: string,
           email: string,
           image: string
-        ): Effect.Effect<void, CouldNotUpdateUser, Database> =>
+        ): Effect.Effect<void, CouldNotUpdateUser> =>
           Effect.tryPromise({
             try: () =>
               db
