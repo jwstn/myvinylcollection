@@ -1,23 +1,23 @@
-import * as Context from "effect/Context"
-import { Effect, Schema } from "effect"
-import * as Layer from "effect/Layer"
-import { auth } from "#/lib/auth"
-import { ErrorMessage } from "#/services/types"
-import type { Session } from "#/services/auth/types"
+import { Effect, Schema } from "effect";
+import * as Context from "effect/Context";
+import * as Layer from "effect/Layer";
+import { UserNotFoundError } from "#/db/errors";
+import { auth } from "#/lib/auth";
+import type { Session } from "#/services/auth/types";
 import {
-  UnauthorizedError,
-  GeneralAuthError,
   CouldNotCreateUserError,
-} from "#/services/errors"
-import { UserNotFoundError } from "#/db/errors"
+  GeneralAuthError,
+  UnauthorizedError,
+} from "#/services/errors";
+import { ErrorMessage } from "#/services/types";
 
 const AuthError = Schema.Union([
   UnauthorizedError,
   CouldNotCreateUserError,
   UserNotFoundError,
   GeneralAuthError,
-])
-export type AuthError = typeof AuthError.Type
+]);
+export type AuthError = typeof AuthError.Type;
 
 export class AuthService extends Context.Service<
   AuthService,
@@ -25,19 +25,21 @@ export class AuthService extends Context.Service<
     readonly signUp: (
       username: string,
       email: string,
-      password: string
-    ) => Effect.Effect<void, AuthError>
+      password: string,
+    ) => Effect.Effect<void, AuthError>;
     readonly signIn: (
       email: string,
       password: string,
-      headers: Headers
-    ) => Effect.Effect<void, AuthError>
-    readonly signOut: (headers: Headers) => Effect.Effect<void, AuthError>
-    readonly getSession: (headers: Headers) => Effect.Effect<Session, AuthError>
+      headers: Headers,
+    ) => Effect.Effect<void, AuthError>;
+    readonly signOut: (headers: Headers) => Effect.Effect<void, AuthError>;
+    readonly getSession: (
+      headers: Headers,
+    ) => Effect.Effect<Session, AuthError>;
     readonly isSessionUser: (
       userId: string,
-      headers: Headers
-    ) => Effect.Effect<boolean, never>
+      headers: Headers,
+    ) => Effect.Effect<boolean, never>;
   }
 >()("myvinylcollection/services/auth/AuthService") {
   static readonly Live = Layer.effect(
@@ -59,12 +61,12 @@ export class AuthService extends Context.Service<
             catch: (cause) =>
               new UnauthorizedError({
                 message: ErrorMessage.make(
-                  "Could not signUp user with email: " + email
+                  `Could not signUp user with email: ${email}`,
                 ),
                 cause,
               }),
-          })
-      )
+          }),
+      );
 
       const signIn = Effect.fn("Auth.SignIn")(
         (email: string, password: string, headers: Headers) =>
@@ -81,12 +83,12 @@ export class AuthService extends Context.Service<
             catch: (cause) =>
               new UnauthorizedError({
                 message: ErrorMessage.make(
-                  "Could not signIn user with email: " + email
+                  `Could not signIn user with email: ${email}`,
                 ),
                 cause,
               }),
-          })
-      )
+          }),
+      );
 
       const signOut = Effect.fn("Auth.SignOut")((headers: Headers) =>
         Effect.tryPromise({
@@ -96,8 +98,8 @@ export class AuthService extends Context.Service<
               message: ErrorMessage.make("Something went wrong on SignOut"),
               cause,
             }),
-        })
-      )
+        }),
+      );
 
       const getSession = Effect.fn("Auth.GetSession")(
         (headers: Headers): Effect.Effect<Session, AuthError> =>
@@ -109,28 +111,28 @@ export class AuthService extends Context.Service<
                   message: ErrorMessage.make("Failed to fetch session"),
                   cause,
                 }),
-            })
+            });
 
             if (session === null) {
               return yield* new UnauthorizedError({
                 message: ErrorMessage.make("Session could not be found!"),
                 cause: new Error("Session is null"),
-              })
+              });
             }
 
-            return session
-          })
-      )
+            return session;
+          }),
+      );
 
       const isSessionUser = Effect.fn("Auth.IsSessionUser")(
         (userId: string, headers: Headers): Effect.Effect<boolean, never> =>
           Effect.gen(function* () {
-            const session = yield* getSession(headers)
-            return userId === session.user.id
-          }).pipe(Effect.catch(() => Effect.succeed(false)))
-      )
+            const session = yield* getSession(headers);
+            return userId === session.user.id;
+          }).pipe(Effect.catch(() => Effect.succeed(false))),
+      );
 
-      return { signIn, signOut, signUp, getSession, isSessionUser }
-    })
-  )
+      return { signIn, signOut, signUp, getSession, isSessionUser };
+    }),
+  );
 }

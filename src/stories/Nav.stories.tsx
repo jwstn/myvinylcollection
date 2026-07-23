@@ -1,18 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
-import { Button } from "../components/ui/button"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { Button } from "../components/ui/button";
 
 function NavLinkButton({
   to,
   children,
 }: {
-  to: string
-  children: React.ReactNode
+  to: string;
+  children: React.ReactNode;
 }) {
   return (
     <Button className="text-xl first:pl-0" variant="link" asChild>
       <a href={to}>{children}</a>
     </Button>
-  )
+  );
 }
 
 function MockHeaderUser() {
@@ -23,7 +23,7 @@ function MockHeaderUser() {
       </div>
       <span className="text-sm">John Doe</span>
     </div>
-  )
+  );
 }
 
 function Nav() {
@@ -37,7 +37,7 @@ function Nav() {
         <MockHeaderUser />
       </div>
     </nav>
-  )
+  );
 }
 
 const meta = {
@@ -45,12 +45,12 @@ const meta = {
   component: Nav,
   parameters: { layout: "padded" },
   tags: ["autodocs"],
-} satisfies Meta<typeof Nav>
+} satisfies Meta<typeof Nav>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {}
+export const Default: Story = {};
 
 export const WithCustomLinks: Story = {
   render: () => (
@@ -65,7 +65,7 @@ export const WithCustomLinks: Story = {
       </div>
     </nav>
   ),
-}
+};
 
 export const LoggedOut: Story = {
   render: () => (
@@ -79,4 +79,4 @@ export const LoggedOut: Story = {
       </div>
     </nav>
   ),
-}
+};

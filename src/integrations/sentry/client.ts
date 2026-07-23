@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/tanstackstart-react"
+import * as Sentry from "@sentry/tanstackstart-react";
 
 if (!import.meta.env.SSR) {
   Sentry.init({
@@ -13,5 +13,5 @@ if (!import.meta.env.SSR) {
     tracesSampleRate: 1.0,
     replaysSessionSampleRate: 0.1,
     replaysOnErrorSampleRate: 1.0,
-  })
+  });
 }

@@ -1,12 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router"
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { useForm } from "@tanstack/react-form"
-import * as Sentry from "@sentry/tanstackstart-react"
+import * as Sentry from "@sentry/tanstackstart-react";
+import { useForm } from "@tanstack/react-form";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-import { XIcon } from "lucide-react"
-import * as z from "zod"
-
-import { Button, buttonVariants } from "#/components/ui/button"
+import { XIcon } from "lucide-react";
+import { useRef } from "react";
+import * as z from "zod";
+import { Button, buttonVariants } from "#/components/ui/button";
 import {
   Card,
   CardAction,
@@ -15,13 +15,12 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "#/components/ui/card"
-import { getUserQueryOptions } from "#/queries/user/query-options"
-import { Field, FieldError, FieldLabel } from "#/components/ui/field"
-import { Input } from "#/components/ui/input"
-import { useRef } from "react"
-import { updateUserFn } from "#/queries/user/server-fn"
-import { queryKeys } from "#/queries/query-keys"
+} from "#/components/ui/card";
+import { Field, FieldError, FieldLabel } from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import { queryKeys } from "#/queries/query-keys";
+import { getUserQueryOptions } from "#/queries/user/query-options";
+import { updateUserFn } from "#/queries/user/server-fn";
 
 export const Route = createFileRoute("/_appLayout/profile/$username/edit")({
   loader: ({ context, params }) => {
@@ -29,29 +28,29 @@ export const Route = createFileRoute("/_appLayout/profile/$username/edit")({
       { name: "loader /_appLayout/profile/$username/edit", op: "function" },
       () => {
         return context.queryClient.ensureQueryData(
-          getUserQueryOptions(params.username)
-        )
-      }
-    )
+          getUserQueryOptions(params.username),
+        );
+      },
+    );
   },
   component: RouteComponent,
-})
+});
 
 const formSchema = z.object({
   name: z.string(),
   email: z.email(),
   image: z.string(),
-})
+});
 
 function RouteComponent() {
-  const params = Route.useParams()
-  const navigate = Route.useNavigate()
-  const queryClient = useQueryClient()
+  const params = Route.useParams();
+  const navigate = Route.useNavigate();
+  const queryClient = useQueryClient();
   const {
     data: [user],
-  } = useSuspenseQuery(getUserQueryOptions(params.username))
+  } = useSuspenseQuery(getUserQueryOptions(params.username));
 
-  const fileInputRef = useRef<HTMLInputElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm({
     defaultValues: {
@@ -70,11 +69,13 @@ function RouteComponent() {
           email: value.email,
           image: value.image,
         },
-      })
-      queryClient.invalidateQueries({ queryKey: queryKeys.user.one(value.name) })
-      navigate({ to: ".." })
+      });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.user.one(value.name),
+      });
+      navigate({ to: ".." });
     },
-  })
+  });
 
   return (
     <div className="absolute inset-0 w-full h-full bg-black/60 flex items-center justify-center">
@@ -96,15 +97,15 @@ function RouteComponent() {
         </CardHeader>
         <form
           onSubmit={(event) => {
-            event.preventDefault()
-            form.handleSubmit()
+            event.preventDefault();
+            form.handleSubmit();
           }}
         >
           <CardContent className="space-y-6">
             <form.Field name="name">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field>
                     <FieldLabel htmlFor={field.name}>Username</FieldLabel>
@@ -124,13 +125,13 @@ function RouteComponent() {
                       <FieldError errors={field.state.meta.errors} />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
             <form.Field name="email">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field>
                     <FieldLabel htmlFor={field.name}>E-Mail</FieldLabel>
@@ -151,14 +152,14 @@ function RouteComponent() {
                       <FieldError errors={field.state.meta.errors} />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
 
             <form.Field name="image">
               {(field) => {
                 const isInvalid =
-                  field.state.meta.isTouched && !field.state.meta.isValid
+                  field.state.meta.isTouched && !field.state.meta.isValid;
                 return (
                   <Field>
                     <FieldLabel htmlFor={field.name}>
@@ -170,13 +171,13 @@ function RouteComponent() {
                       name={field.name}
                       onBlur={field.handleBlur}
                       onChange={(event) => {
-                        const file = event.target.files?.[0]
+                        const file = event.target.files?.[0];
                         if (file) {
-                          const reader = new FileReader()
+                          const reader = new FileReader();
                           reader.onload = (e) => {
-                            field.handleChange(e.target?.result as string)
-                          }
-                          reader.readAsDataURL(file)
+                            field.handleChange(e.target?.result as string);
+                          };
+                          reader.readAsDataURL(file);
                         }
                       }}
                       aria-invalid={isInvalid}
@@ -188,7 +189,7 @@ function RouteComponent() {
                       <FieldError errors={field.state.meta.errors} />
                     )}
                   </Field>
-                )
+                );
               }}
             </form.Field>
           </CardContent>
@@ -201,5 +202,5 @@ function RouteComponent() {
         </form>
       </Card>
     </div>
-  )
+  );
 }

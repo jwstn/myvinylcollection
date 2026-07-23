@@ -1,16 +1,16 @@
-import { relations } from "drizzle-orm"
+import { relations } from "drizzle-orm";
 import {
-  pgTable,
-  text,
   bigint,
-  jsonb,
-  index,
-  primaryKey,
   boolean,
+  index,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
   timestamp,
-  uuid,
   unique,
-} from "drizzle-orm/pg-core"
+  uuid,
+} from "drizzle-orm/pg-core";
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -26,7 +26,7 @@ export const user = pgTable("user", {
     .defaultNow()
     .$onUpdate(() => /* @__PURE__ */ new Date())
     .notNull(),
-})
+});
 
 export const session = pgTable(
   "session",
@@ -44,8 +44,8 @@ export const session = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
   },
-  (table) => [index("session_userId_idx").on(table.userId)]
-)
+  (table) => [index("session_userId_idx").on(table.userId)],
+);
 
 export const account = pgTable(
   "account",
@@ -68,8 +68,8 @@ export const account = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [index("account_userId_idx").on(table.userId)]
-)
+  (table) => [index("account_userId_idx").on(table.userId)],
+);
 
 export const verification = pgTable(
   "verification",
@@ -84,29 +84,29 @@ export const verification = pgTable(
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
   },
-  (table) => [index("verification_identifier_idx").on(table.identifier)]
-)
+  (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
 
 export const userRelations = relations(user, ({ many }) => ({
   sessions: many(session),
   accounts: many(account),
   comments: many(comment),
   userVinyl: many(userVinyl),
-}))
+}));
 
 export const sessionRelations = relations(session, ({ one }) => ({
   user: one(user, {
     fields: [session.userId],
     references: [user.id],
   }),
-}))
+}));
 
 export const accountRelations = relations(account, ({ one }) => ({
   user: one(user, {
     fields: [account.userId],
     references: [user.id],
   }),
-}))
+}));
 
 export const vinyl = pgTable(
   "vinyl",
@@ -123,13 +123,13 @@ export const vinyl = pgTable(
   },
   (table) => ({
     artistTitleUnique: unique().on(table.artist, table.title),
-  })
-)
+  }),
+);
 
 export const genre = pgTable("genre", {
   title: text("title").primaryKey(),
   value: text("value").notNull().unique(),
-})
+});
 
 export const vinylGenre = pgTable(
   "vinyl_genre",
@@ -143,18 +143,18 @@ export const vinylGenre = pgTable(
   },
   (table) => ({
     pk: primaryKey({ columns: [table.vinylId, table.genreId] }),
-  })
-)
+  }),
+);
 
 export const vinylRelations = relations(vinyl, ({ many }) => ({
   vinylGenre: many(vinylGenre),
   comments: many(comment),
   userVinyl: many(userVinyl),
-}))
+}));
 
 export const genreRelations = relations(genre, ({ many }) => ({
   vinylGenre: many(vinylGenre),
-}))
+}));
 
 export const vinylGenreRelations = relations(vinylGenre, ({ one }) => ({
   vinyl: one(vinyl, {
@@ -165,7 +165,7 @@ export const vinylGenreRelations = relations(vinylGenre, ({ one }) => ({
     fields: [vinylGenre.genreId],
     references: [genre.title],
   }),
-}))
+}));
 
 export const comment = pgTable("comment", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -182,7 +182,7 @@ export const comment = pgTable("comment", {
     .$onUpdate(() => new Date())
     .notNull(),
   deletedAt: timestamp("deleted_at"),
-})
+});
 
 export const commentRelations = relations(comment, ({ one }) => ({
   vinyl: one(vinyl, {
@@ -193,7 +193,7 @@ export const commentRelations = relations(comment, ({ one }) => ({
     fields: [comment.userId],
     references: [user.id],
   }),
-}))
+}));
 
 export const userVinyl = pgTable(
   "user_vinyl",
@@ -211,8 +211,8 @@ export const userVinyl = pgTable(
   },
   (table) => ({
     pk: primaryKey({ columns: [table.userId, table.vinylId] }),
-  })
-)
+  }),
+);
 
 export const userVinylRelations = relations(userVinyl, ({ one }) => ({
   user: one(user, {
@@ -223,4 +223,4 @@ export const userVinylRelations = relations(userVinyl, ({ one }) => ({
     fields: [userVinyl.vinylId],
     references: [vinyl.id],
   }),
-}))
+}));

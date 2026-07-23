@@ -1,7 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_appLayout/")({
   loader: () => {
-    return redirect({ to: "/home" })
+    return redirect({ to: "/home" });
   },
-})
+});

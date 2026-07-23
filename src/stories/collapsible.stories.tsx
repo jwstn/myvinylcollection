@@ -2,8 +2,8 @@ import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import { Button } from "../components/ui/button";
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from "../components/ui/collapsible";
 
 const meta = {
@@ -50,15 +50,11 @@ export const Open: Story = {
         </CollapsibleTrigger>
       </div>
       <CollapsibleContent className="space-y-2">
-        <div className="rounded-md border px-4 py-2 text-sm">
-          Genre: Rock
-        </div>
+        <div className="rounded-md border px-4 py-2 text-sm">Genre: Rock</div>
         <div className="rounded-md border px-4 py-2 text-sm">
           Year: 1960-1970
         </div>
-        <div className="rounded-md border px-4 py-2 text-sm">
-          Format: Vinyl
-        </div>
+        <div className="rounded-md border px-4 py-2 text-sm">Format: Vinyl</div>
       </CollapsibleContent>
     </Collapsible>
   ),
@@ -74,15 +70,11 @@ export const Closed: Story = {
         </CollapsibleTrigger>
       </div>
       <CollapsibleContent className="space-y-2">
-        <div className="rounded-md border px-4 py-2 text-sm">
-          Genre: Rock
-        </div>
+        <div className="rounded-md border px-4 py-2 text-sm">Genre: Rock</div>
         <div className="rounded-md border px-4 py-2 text-sm">
           Year: 1960-1970
         </div>
-        <div className="rounded-md border px-4 py-2 text-sm">
-          Format: Vinyl
-        </div>
+        <div className="rounded-md border px-4 py-2 text-sm">Format: Vinyl</div>
       </CollapsibleContent>
     </Collapsible>
   ),

@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { InboxIcon, SearchIcon } from "lucide-react";
+import { Button } from "../components/ui/button";
 import {
   Empty,
-  EmptyHeader,
-  EmptyTitle,
-  EmptyDescription,
   EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
   EmptyMedia,
+  EmptyTitle,
 } from "../components/ui/empty";
-import { Button } from "../components/ui/button";
-import { InboxIcon, SearchIcon } from "lucide-react";
 
 const meta = {
   title: "UI/Empty",

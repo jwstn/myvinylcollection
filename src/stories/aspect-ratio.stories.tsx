@@ -16,7 +16,10 @@ export const SixteenByNine: Story = {
     ratio: 16 / 9,
   },
   render: (args) => (
-    <AspectRatio {...args} className="w-[400px] bg-muted rounded-lg overflow-hidden">
+    <AspectRatio
+      {...args}
+      className="w-[400px] bg-muted rounded-lg overflow-hidden"
+    >
       <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
         16:9
       </div>
@@ -29,7 +32,10 @@ export const FourByThree: Story = {
     ratio: 4 / 3,
   },
   render: (args) => (
-    <AspectRatio {...args} className="w-[400px] bg-muted rounded-lg overflow-hidden">
+    <AspectRatio
+      {...args}
+      className="w-[400px] bg-muted rounded-lg overflow-hidden"
+    >
       <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
         4:3
       </div>
@@ -42,7 +48,10 @@ export const Square: Story = {
     ratio: 1,
   },
   render: (args) => (
-    <AspectRatio {...args} className="w-[300px] bg-muted rounded-lg overflow-hidden">
+    <AspectRatio
+      {...args}
+      className="w-[300px] bg-muted rounded-lg overflow-hidden"
+    >
       <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
         1:1
       </div>
@@ -53,17 +62,26 @@ export const Square: Story = {
 export const Comparison: Story = {
   render: () => (
     <div className="flex gap-4">
-      <AspectRatio ratio={16 / 9} className="w-[200px] bg-muted rounded-lg overflow-hidden">
+      <AspectRatio
+        ratio={16 / 9}
+        className="w-[200px] bg-muted rounded-lg overflow-hidden"
+      >
         <div className="flex h-full items-center justify-center text-muted-foreground text-xs">
           16:9
         </div>
       </AspectRatio>
-      <AspectRatio ratio={4 / 3} className="w-[200px] bg-muted rounded-lg overflow-hidden">
+      <AspectRatio
+        ratio={4 / 3}
+        className="w-[200px] bg-muted rounded-lg overflow-hidden"
+      >
         <div className="flex h-full items-center justify-center text-muted-foreground text-xs">
           4:3
         </div>
       </AspectRatio>
-      <AspectRatio ratio={1} className="w-[200px] bg-muted rounded-lg overflow-hidden">
+      <AspectRatio
+        ratio={1}
+        className="w-[200px] bg-muted rounded-lg overflow-hidden"
+      >
         <div className="flex h-full items-center justify-center text-muted-foreground text-xs">
           1:1
         </div>

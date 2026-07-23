@@ -1,4 +1,6 @@
-import { Fragment, useRef, useState } from "react"
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { PlusIcon } from "lucide-react";
+import { Fragment, useRef, useState } from "react";
 import {
   Combobox,
   ComboboxChip,
@@ -10,58 +12,56 @@ import {
   ComboboxList,
   ComboboxValue,
   useComboboxAnchor,
-} from "#/components/ui/combobox"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { apiClient } from "#/lib/api-client"
-import { PlusIcon } from "lucide-react"
-import type { Item } from "#/routes/_appLayout/database/vinyl/-types"
-import { toLowerCaseId } from "#/lib/utils"
-import { queryKeys } from "#/queries/query-keys"
+} from "#/components/ui/combobox";
+import { apiClient } from "#/lib/api-client";
+import { toLowerCaseId } from "#/lib/utils";
+import { queryKeys } from "#/queries/query-keys";
+import type { Item } from "#/routes/_appLayout/database/vinyl/-types";
 
 type Props = {
-  items: Item[]
-  values: Item[]
-  handleChange: (value: Item[]) => void
-}
+  items: Item[];
+  values: Item[];
+  handleChange: (value: Item[]) => void;
+};
 
 export default function TagCombobox(props: Props) {
-  const comboboxAnchor = useComboboxAnchor()
+  const comboboxAnchor = useComboboxAnchor();
 
-  const [selected, setSelected] = useState<Item[]>([])
-  const [state, setState] = useState("")
-  const queryClient = useQueryClient()
+  const [selected, setSelected] = useState<Item[]>([]);
+  const [state, setState] = useState("");
+  const queryClient = useQueryClient();
 
-  const highlightedItemRef = useRef<Item | undefined>(undefined)
+  const highlightedItemRef = useRef<Item | undefined>(undefined);
 
   function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     if (event.key !== "Enter" || highlightedItemRef.current) {
-      return
+      return;
     }
 
-    const currentTrimmed = state.trim()
+    const currentTrimmed = state.trim();
     if (currentTrimmed === "") {
-      return
+      return;
     }
 
-    const normalized = currentTrimmed.toLocaleLowerCase()
+    const normalized = currentTrimmed.toLocaleLowerCase();
     const existing = props.items.find(
-      (item) => item.value.trim().toLocaleLowerCase() === normalized
-    )
+      (item) => item.value.trim().toLocaleLowerCase() === normalized,
+    );
 
     if (existing) {
       setSelected((prev) =>
         prev.some((item) => item.title === existing.title)
           ? prev
-          : [...prev, existing]
-      )
+          : [...prev, existing],
+      );
     }
-    setState("")
+    setState("");
     addGenreMutation.mutate({
       title: toLowerCaseId(normalized),
       value: normalized,
-    })
-    props.handleChange(selected.map((genre) => genre))
-    return
+    });
+    props.handleChange(selected.map((genre) => genre));
+    return;
   }
 
   const addGenreMutation = useMutation({
@@ -71,48 +71,50 @@ export default function TagCombobox(props: Props) {
         .post("/api/genre", {
           json: { title: newGenre.title, value: newGenre.creatable },
         })
-        .json()
+        .json();
     },
     // optimstic stuff
     onMutate: async ({ title, creatable }) => {
       const newGenre: Item = {
         title: toLowerCaseId(title),
         value: creatable ?? title,
-      }
-      await queryClient.cancelQueries({ queryKey: queryKeys.genre.list() })
-      const previousGenre = queryClient.getQueryData<Item[]>(queryKeys.genre.list())
+      };
+      await queryClient.cancelQueries({ queryKey: queryKeys.genre.list() });
+      const previousGenre = queryClient.getQueryData<Item[]>(
+        queryKeys.genre.list(),
+      );
       queryClient.setQueryData<Item[]>(queryKeys.genre.list(), (old) => [
         ...(old ?? []),
         newGenre,
-      ])
-      return { previousGenre, newGenre }
+      ]);
+      return { previousGenre, newGenre };
     },
     onError: (error, newGenre, context) => {
       if (context?.previousGenre) {
-        queryClient.setQueryData(["genres"], context.previousGenre)
+        queryClient.setQueryData(["genres"], context.previousGenre);
       }
-      setSelected((prev) => prev.filter((p) => p.value === newGenre.value))
-      props.handleChange(selected)
+      setSelected((prev) => prev.filter((p) => p.value === newGenre.value));
+      props.handleChange(selected);
       if (error) {
-        console.error(error)
-        throw new Error(error.message)
+        console.error(error);
+        throw new Error(error.message);
       }
     },
     onSettled: (_data, error, _variables, context) => {
       if (error) {
-        console.error(error)
-        throw new Error(error.message)
+        console.error(error);
+        throw new Error(error.message);
       }
-      queryClient.invalidateQueries({ queryKey: queryKeys.genre.list() })
-      return context?.newGenre.value
+      queryClient.invalidateQueries({ queryKey: queryKeys.genre.list() });
+      return context?.newGenre.value;
     },
-  })
+  });
 
-  const trimmed = state.trim()
-  const lowered = trimmed.toLocaleLowerCase()
+  const trimmed = state.trim();
+  const lowered = trimmed.toLocaleLowerCase();
   const exactExists = props.items.some(
-    (item) => item.value.trim().toLocaleLowerCase() === lowered
-  )
+    (item) => item.value.trim().toLocaleLowerCase() === lowered,
+  );
   // Show the creatable item alongside matches if there's no exact match
   const itemsForView =
     trimmed !== "" && !exactExists
@@ -124,7 +126,7 @@ export default function TagCombobox(props: Props) {
             value: `Create "${trimmed}"`,
           },
         ]
-      : props.items
+      : props.items;
 
   return (
     <Combobox
@@ -134,21 +136,21 @@ export default function TagCombobox(props: Props) {
         const creatableSelection = next.find(
           (item) =>
             item.creatable &&
-            !selected.some((current) => current.title === item.title)
-        )
+            !selected.some((current) => current.title === item.title),
+        );
 
         if (creatableSelection?.creatable) {
-          addGenreMutation.mutate(creatableSelection)
+          addGenreMutation.mutate(creatableSelection);
         }
-        props.handleChange(next)
-        setSelected(next)
-        setState("")
+        props.handleChange(next);
+        setSelected(next);
+        setState("");
       }}
       value={selected}
       inputValue={state}
       onInputValueChange={setState}
       onItemHighlighted={(item) => {
-        highlightedItemRef.current = item
+        highlightedItemRef.current = item;
       }}
       autoHighlight
     >
@@ -191,5 +193,5 @@ export default function TagCombobox(props: Props) {
         </ComboboxList>
       </ComboboxContent>
     </Combobox>
-  )
+  );
 }

@@ -1,12 +1,12 @@
-import { effectRuntimeMiddleware } from "#/middleware/effect"
-import { UserService } from "#/services/user"
-import { createServerFn } from "@tanstack/react-start"
-import * as Effect from "effect/Effect"
-import * as z from "zod"
+import { createServerFn } from "@tanstack/react-start";
+import * as Effect from "effect/Effect";
+import * as z from "zod";
+import { effectRuntimeMiddleware } from "#/middleware/effect";
+import { UserService } from "#/services/user";
 
 const GetUserSchema = z.object({
   username: z.string(),
-})
+});
 
 export const getUserFn = createServerFn({ method: "GET" })
   .middleware([effectRuntimeMiddleware])
@@ -14,18 +14,18 @@ export const getUserFn = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const userService = yield* UserService
-        return yield* userService.getUser(data.username)
-      })
-    )
-  })
+        const userService = yield* UserService;
+        return yield* userService.getUser(data.username);
+      }),
+    );
+  });
 
 const UpdateUserSchema = z.object({
   id: z.string(),
   username: z.string(),
   email: z.string(),
   image: z.string(),
-})
+});
 
 export const updateUserFn = createServerFn({ method: "POST" })
   .middleware([effectRuntimeMiddleware])
@@ -33,13 +33,13 @@ export const updateUserFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
-        const userService = yield* UserService
+        const userService = yield* UserService;
         return yield* userService.updateUser(
           data.id,
           data.username,
           data.email,
-          data.image
-        )
-      })
-    )
-  })
+          data.image,
+        );
+      }),
+    );
+  });

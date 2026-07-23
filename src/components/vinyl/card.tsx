@@ -1,3 +1,6 @@
+import { Button } from "@base-ui/react";
+import { BookmarkIcon, LibraryIcon } from "lucide-react";
+import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
 import {
   Card,
   CardAction,
@@ -5,19 +8,16 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "#/components/ui/card"
-import { Button } from "@base-ui/react"
-import { BookmarkIcon, LibraryIcon } from "lucide-react"
-import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
+} from "#/components/ui/card";
 
 type Props = {
-  name: string | null
-  artist: string | null
+  name: string | null;
+  artist: string | null;
   genre: {
-    title: string
-    value: string
-  } | null
-}
+    title: string;
+    value: string;
+  } | null;
+};
 
 function VinylCard({ name, artist, genre }: Props) {
   return (
@@ -43,7 +43,7 @@ function VinylCard({ name, artist, genre }: Props) {
         <span className="inline-flex gap-0.5">LP</span>
       </CardFooter>
     </Card>
-  )
+  );
 }
 
-export { VinylCard }
+export { VinylCard };

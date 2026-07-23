@@ -1,15 +1,20 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "../components/ui/tabs"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "../components/ui/tabs";
 
 const meta = {
   title: "UI/Tabs",
   component: Tabs,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof Tabs>
+} satisfies Meta<typeof Tabs>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
@@ -32,7 +37,7 @@ export const Default: Story = {
       </TabsContent>
     </Tabs>
   ),
-}
+};
 
 export const LineVariant: Story = {
   render: () => (
@@ -55,7 +60,7 @@ export const LineVariant: Story = {
       </TabsContent>
     </Tabs>
   ),
-}
+};
 
 export const Vertical: Story = {
   render: () => (
@@ -84,7 +89,7 @@ export const Vertical: Story = {
       </div>
     </Tabs>
   ),
-}
+};
 
 export const VerticalLineVariant: Story = {
   render: () => (
@@ -111,7 +116,7 @@ export const VerticalLineVariant: Story = {
       </div>
     </Tabs>
   ),
-}
+};
 
 export const DisabledTab: Story = {
   render: () => (
@@ -131,4 +136,4 @@ export const DisabledTab: Story = {
       </TabsContent>
     </Tabs>
   ),
-}
+};

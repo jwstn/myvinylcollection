@@ -1,5 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Alert, AlertTitle, AlertDescription, AlertAction } from "../components/ui/alert";
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "../components/ui/alert";
 
 const meta = {
   title: "UI/Alert",

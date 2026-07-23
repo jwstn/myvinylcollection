@@ -1,18 +1,18 @@
-import * as Sentry from "@sentry/tanstackstart-react"
-import { useForm } from "@tanstack/react-form"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import * as Sentry from "@sentry/tanstackstart-react";
+import { useForm } from "@tanstack/react-form";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   type ErrorComponentProps,
   Link,
-} from "@tanstack/react-router"
-import { CalendarIcon, XIcon } from "lucide-react"
-import { useState } from "react"
-import { toast } from "sonner"
-import * as z from "zod"
-import TagCombobox from "#/components/database/TagCombobox"
-import { Button } from "#/components/ui/button"
-import { Calendar } from "#/components/ui/calendar"
+} from "@tanstack/react-router";
+import { CalendarIcon, XIcon } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import * as z from "zod";
+import TagCombobox from "#/components/database/TagCombobox";
+import { Button } from "#/components/ui/button";
+import { Calendar } from "#/components/ui/calendar";
 import {
   Field,
   FieldContent,
@@ -22,8 +22,8 @@ import {
   FieldLabel,
   FieldLegend,
   FieldSet,
-} from "#/components/ui/field"
-import { Input } from "#/components/ui/input"
+} from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -31,22 +31,22 @@ import {
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
-} from "#/components/ui/input-group"
+} from "#/components/ui/input-group";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "#/components/ui/popover"
-import { formatDate, isValidDate, toLowerCaseId } from "#/lib/utils"
-import { getGenresOptions } from "#/queries/genre/query-options"
-import { createVinyl } from "#/queries/vinyl/server-fn"
-import type { Item } from "#/routes/_appLayout/database/vinyl/-types"
+} from "#/components/ui/popover";
+import { formatDate, isValidDate, toLowerCaseId } from "#/lib/utils";
+import { getGenresOptions } from "#/queries/genre/query-options";
+import { createVinyl } from "#/queries/vinyl/server-fn";
+import type { Item } from "#/routes/_appLayout/database/vinyl/-types";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/new")({
   loader: async ({ context }) =>
     Sentry.startSpan(
       { name: "loader /_appLayout/database/vinyl/new", op: "function" },
-      () => context.queryClient.ensureQueryData(getGenresOptions())
+      () => context.queryClient.ensureQueryData(getGenresOptions()),
     ),
   component: RouteComponent,
   errorComponent: ({ error }: ErrorComponentProps) => (
@@ -54,9 +54,9 @@ export const Route = createFileRoute("/_appLayout/database/vinyl/new")({
       <pre>{JSON.stringify(error, null, 2)}</pre>
     </div>
   ),
-})
+});
 
-const MAX_DESCRIPTION_LENGTH = 500
+const MAX_DESCRIPTION_LENGTH = 500;
 
 const formSchema = z.object({
   name: z.string(),
@@ -67,23 +67,23 @@ const formSchema = z.object({
   tracklist: z.array(
     z.object({
       title: z.string(),
-    })
+    }),
   ),
   releaseDate: z.string(),
   recordDate: z.string(),
-})
+});
 
 function RouteComponent() {
-  const navigate = Route.useNavigate()
-  const genre = useSuspenseQuery(getGenresOptions())
-  const [releaseDateDialogState, setReleaseDateDialogState] = useState(false)
+  const navigate = Route.useNavigate();
+  const genre = useSuspenseQuery(getGenresOptions());
+  const [releaseDateDialogState, setReleaseDateDialogState] = useState(false);
   const [releaseDateValue, setReleaseDateValue] = useState(
-    formatDate(new Date("2001-04-17"))
-  )
-  const [recordDateDialogState, setRecordDateDialogState] = useState(false)
+    formatDate(new Date("2001-04-17")),
+  );
+  const [recordDateDialogState, setRecordDateDialogState] = useState(false);
   const [recordDateValue, setRecordDateValue] = useState(
-    formatDate(new Date("1996-04-19"))
-  )
+    formatDate(new Date("1996-04-19")),
+  );
 
   const form = useForm({
     defaultValues: {
@@ -100,24 +100,24 @@ function RouteComponent() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      const title = toLowerCaseId(value.name)
-      await createVinyl({ data: { ...value, title } })
+      const title = toLowerCaseId(value.name);
+      await createVinyl({ data: { ...value, title } });
       toast.success("Vinyl was added!", {
         description: <pre>{JSON.stringify(value)}</pre>,
-      })
+      });
       navigate({
         to: "/database/vinyl/$vinylTitle",
         params: { vinylTitle: title },
-      })
+      });
     },
-  })
+  });
 
   return (
     <form
       className="max-w-2xl"
       onSubmit={(event) => {
-        event.preventDefault()
-        form.handleSubmit()
+        event.preventDefault();
+        form.handleSubmit();
       }}
     >
       <FieldGroup>
@@ -125,7 +125,7 @@ function RouteComponent() {
           name="name"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel htmlFor={field.name}>Name</FieldLabel>
@@ -141,14 +141,14 @@ function RouteComponent() {
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
         <form.Field
           name="artist"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel htmlFor={field.name}>Artist/Band</FieldLabel>
@@ -164,14 +164,14 @@ function RouteComponent() {
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
         <form.Field
           name="productLabel"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel htmlFor={field.name}>Label</FieldLabel>
@@ -187,14 +187,14 @@ function RouteComponent() {
                 />
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
         <form.Field
           name="genre"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
 
             return (
               <Field data-invalid={isInvalid}>
@@ -210,7 +210,7 @@ function RouteComponent() {
                 </FieldDescription>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
 
@@ -218,7 +218,7 @@ function RouteComponent() {
           name="releaseDate"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel htmlFor={field.name}>Release Date</FieldLabel>
@@ -228,17 +228,17 @@ function RouteComponent() {
                     name={field.name}
                     value={releaseDateValue}
                     onChange={(event) => {
-                      setReleaseDateValue(event.target.value)
-                      const date = new Date(event.target.value)
+                      setReleaseDateValue(event.target.value);
+                      const date = new Date(event.target.value);
                       if (isValidDate(date)) {
-                        field.handleChange(event.target.value)
+                        field.handleChange(event.target.value);
                       }
                     }}
                     placeholder="April 17, 2001"
                     onKeyDown={(event) => {
                       if (event.key === "ArrowDown") {
-                        event.preventDefault()
-                        setReleaseDateDialogState(true)
+                        event.preventDefault();
+                        setReleaseDateDialogState(true);
                       }
                     }}
                   />
@@ -273,8 +273,8 @@ function RouteComponent() {
                           }
                           onSelect={(date) => {
                             if (date) {
-                              field.handleChange(formatDate(date))
-                              setReleaseDateDialogState(false)
+                              field.handleChange(formatDate(date));
+                              setReleaseDateDialogState(false);
                             }
                           }}
                         />
@@ -284,7 +284,7 @@ function RouteComponent() {
                 </InputGroup>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
 
@@ -292,7 +292,7 @@ function RouteComponent() {
           name="recordDate"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel htmlFor={field.name}>Record Date</FieldLabel>
@@ -302,17 +302,17 @@ function RouteComponent() {
                     name={field.name}
                     value={recordDateValue}
                     onChange={(event) => {
-                      setRecordDateValue(event.target.value)
-                      const date = new Date(event.target.value)
+                      setRecordDateValue(event.target.value);
+                      const date = new Date(event.target.value);
                       if (isValidDate(date)) {
-                        field.handleChange(event.target.value)
+                        field.handleChange(event.target.value);
                       }
                     }}
                     placeholder="April 17, 2001"
                     onKeyDown={(event) => {
                       if (event.key === "ArrowDown") {
-                        event.preventDefault()
-                        setRecordDateDialogState(true)
+                        event.preventDefault();
+                        setRecordDateDialogState(true);
                       }
                     }}
                   />
@@ -347,8 +347,8 @@ function RouteComponent() {
                           }
                           onSelect={(date) => {
                             if (date) {
-                              field.handleChange(formatDate(date))
-                              setRecordDateDialogState(false)
+                              field.handleChange(formatDate(date));
+                              setRecordDateDialogState(false);
                             }
                           }}
                         />
@@ -358,7 +358,7 @@ function RouteComponent() {
                 </InputGroup>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
 
@@ -367,7 +367,7 @@ function RouteComponent() {
           mode="array"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <FieldSet data-invalid={isInvalid}>
                 <FieldLegend variant="label">Tracklist</FieldLegend>
@@ -377,12 +377,13 @@ function RouteComponent() {
                 <FieldGroup className="gap-4">
                   {field.state.value.map((_, index) => (
                     <form.Field
+                      // biome-ignore lint/suspicious/noArrayIndexKey: form array items have no unique ID
                       key={index}
                       name={`tracklist[${index}].title`}
                       children={(subField) => {
                         const isSubFieldInvalid =
                           subField.state.meta.isTouched &&
-                          !subField.state.meta.isValid
+                          !subField.state.meta.isValid;
                         return (
                           <Field
                             orientation="horizontal"
@@ -396,7 +397,7 @@ function RouteComponent() {
                                       element &&
                                       index === field.state.value.length - 1
                                     ) {
-                                      element.focus()
+                                      element.focus();
                                     }
                                   }}
                                   id={`tracklist-subfield-${index}`}
@@ -408,8 +409,8 @@ function RouteComponent() {
                                   }
                                   onKeyDown={(event) => {
                                     if (event.key === "Enter") {
-                                      event.preventDefault()
-                                      field.pushValue({ title: "" })
+                                      event.preventDefault();
+                                      field.pushValue({ title: "" });
                                     }
                                   }}
                                   aria-invalid={isSubFieldInvalid}
@@ -437,7 +438,7 @@ function RouteComponent() {
                               )}
                             </FieldContent>
                           </Field>
-                        )
+                        );
                       }}
                     />
                   ))}
@@ -452,14 +453,14 @@ function RouteComponent() {
                 </FieldGroup>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </FieldSet>
-            )
+            );
           }}
         />
         <form.Field
           name="description"
           children={(field) => {
             const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+              field.state.meta.isTouched && !field.state.meta.isValid;
             return (
               <Field data-invalid={isInvalid}>
                 <FieldLabel htmlFor={field.name}>Description</FieldLabel>
@@ -488,7 +489,7 @@ function RouteComponent() {
                 </FieldDescription>
                 {isInvalid && <FieldError errors={field.state.meta.errors} />}
               </Field>
-            )
+            );
           }}
         />
       </FieldGroup>
@@ -500,5 +501,5 @@ function RouteComponent() {
         <Button type="submit">Submit</Button>
       </div>
     </form>
-  )
+  );
 }

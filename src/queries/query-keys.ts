@@ -17,4 +17,4 @@ export const queryKeys = {
   session: {
     current: () => ["session"] as const,
   },
-} as const
+} as const;

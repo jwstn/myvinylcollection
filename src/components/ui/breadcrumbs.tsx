@@ -1,5 +1,5 @@
-import { ArrowRight } from "lucide-react"
-import { cn } from "#/lib/utils.ts"
+import { ArrowRight } from "lucide-react";
+import { cn } from "#/lib/utils.ts";
 
 function Breadcrumbs({ className, ...props }: React.ComponentProps<"nav">) {
   return (
@@ -7,11 +7,11 @@ function Breadcrumbs({ className, ...props }: React.ComponentProps<"nav">) {
       data-slot="breadcrumbs"
       className={cn(
         "flex w-fit flex-wrap items-center gap-1 bg-secondary px-2 py-1 text-[11px] font-medium tracking-wider text-secondary-foreground uppercase",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function BreadcrumbsItem({
@@ -24,7 +24,7 @@ function BreadcrumbsItem({
       className={cn("inline-flex items-center", className)}
       {...props}
     />
-  )
+  );
 }
 
 function BreadcrumbsSeparator({
@@ -42,7 +42,7 @@ function BreadcrumbsSeparator({
     >
       {children ?? <ArrowRight />}
     </span>
-  )
+  );
 }
 
-export { Breadcrumbs, BreadcrumbsItem, BreadcrumbsSeparator }
+export { Breadcrumbs, BreadcrumbsItem, BreadcrumbsSeparator };

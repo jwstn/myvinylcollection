@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
-  ResizablePanelGroup,
-  ResizablePanel,
   ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
 } from "../components/ui/resizable";
 
 const meta = {
@@ -77,7 +77,10 @@ export const ThreePanels: Story = {
 
 export const Vertical: Story = {
   render: () => (
-    <ResizablePanelGroup orientation="vertical" className="h-[400px] w-[400px] max-w-full rounded-lg border">
+    <ResizablePanelGroup
+      orientation="vertical"
+      className="h-[400px] w-[400px] max-w-full rounded-lg border"
+    >
       <ResizablePanel defaultSize={50}>
         <div className="flex h-full items-center justify-center p-6">
           <span className="font-semibold">Top Panel</span>

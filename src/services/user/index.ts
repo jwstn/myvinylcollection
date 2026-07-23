@@ -1,40 +1,40 @@
-import * as Context from "effect/Context"
-import { Effect, Schema } from "effect"
-import * as Layer from "effect/Layer"
-import { ErrorMessage } from "#/services/types"
-import type { User } from "#/db/types"
-import { Database } from "#/services/database"
-import { user } from "#/db/schema"
-import { eq } from "drizzle-orm"
-import { UserId } from "#/services/branded"
-import { UnauthorizedError } from "#/services/errors"
-import { UserNotFoundError, CouldNotUpdateUser } from "#/db/errors"
+import { eq } from "drizzle-orm";
+import { Effect, Schema } from "effect";
+import * as Context from "effect/Context";
+import * as Layer from "effect/Layer";
+import { CouldNotUpdateUser, UserNotFoundError } from "#/db/errors";
+import { user } from "#/db/schema";
+import type { User } from "#/db/types";
+import { UserId } from "#/services/branded";
+import { Database } from "#/services/database";
+import { UnauthorizedError } from "#/services/errors";
+import { ErrorMessage } from "#/services/types";
 
 const UserError = Schema.Union([
   UnauthorizedError,
   UserNotFoundError,
   CouldNotUpdateUser,
-])
-export type UserError = typeof UserError.Type
+]);
+export type UserError = typeof UserError.Type;
 
 export class UserService extends Context.Service<
   UserService,
   {
     readonly getUser: (
-      username: string
-    ) => Effect.Effect<User[], UserNotFoundError>
+      username: string,
+    ) => Effect.Effect<User[], UserNotFoundError>;
     readonly updateUser: (
       id: string,
       username: string,
       email: string,
-      image: string
-    ) => Effect.Effect<void, CouldNotUpdateUser>
+      image: string,
+    ) => Effect.Effect<void, CouldNotUpdateUser>;
   }
 >()("myvinylcollection/services/user/UserService") {
   static readonly Live = Layer.effect(
     UserService,
     Effect.gen(function* () {
-      const db = yield* Database
+      const db = yield* Database;
 
       const getUser = Effect.fn("User.GetUser")(
         (username: string): Effect.Effect<User[], UserNotFoundError> =>
@@ -44,19 +44,19 @@ export class UserService extends Context.Service<
               new UserNotFoundError({
                 id: UserId.make(username),
                 message: ErrorMessage.make(
-                  "Could not find user by name: " + username
+                  `Could not find user by name: ${username}`,
                 ),
                 cause,
               }),
-          })
-      )
+          }),
+      );
 
       const updateUser = Effect.fn("User.UpdateUser")(
         (
           id: string,
           username: string,
           email: string,
-          image: string
+          image: string,
         ): Effect.Effect<void, CouldNotUpdateUser> =>
           Effect.tryPromise({
             try: () =>
@@ -67,13 +67,13 @@ export class UserService extends Context.Service<
             catch: (cause) =>
               new CouldNotUpdateUser({
                 id: UserId.make(username),
-                message: ErrorMessage.make("Could not update user" + username),
+                message: ErrorMessage.make(`Could not update user${username}`),
                 cause,
               }),
-          })
-      )
+          }),
+      );
 
-      return { getUser, updateUser }
-    })
-  )
+      return { getUser, updateUser };
+    }),
+  );
 }

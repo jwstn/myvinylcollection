@@ -1,18 +1,18 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { MailIcon, MusicIcon, StarIcon } from "lucide-react";
+import { Button } from "../components/ui/button";
 import {
   Item,
-  ItemMedia,
-  ItemContent,
   ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemFooter,
   ItemGroup,
+  ItemHeader,
+  ItemMedia,
   ItemSeparator,
   ItemTitle,
-  ItemDescription,
-  ItemHeader,
-  ItemFooter,
-} from "../components/ui/item"
-import { Button } from "../components/ui/button"
-import { MusicIcon, StarIcon, MailIcon } from "lucide-react"
+} from "../components/ui/item";
 
 const meta = {
   title: "UI/Item",
@@ -29,10 +29,10 @@ const meta = {
       options: ["default", "sm", "xs"],
     },
   },
-} satisfies Meta<typeof Item>
+} satisfies Meta<typeof Item>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
@@ -48,7 +48,7 @@ export const Default: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const Outline: Story = {
   render: () => (
@@ -64,7 +64,7 @@ export const Outline: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const Muted: Story = {
   render: () => (
@@ -80,7 +80,7 @@ export const Muted: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const SmallSize: Story = {
   render: () => (
@@ -96,7 +96,7 @@ export const SmallSize: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const ExtraSmallSize: Story = {
   render: () => (
@@ -112,7 +112,7 @@ export const ExtraSmallSize: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const WithActions: Story = {
   render: () => (
@@ -133,7 +133,7 @@ export const WithActions: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const WithHeaderAndFooter: Story = {
   render: () => (
@@ -163,7 +163,7 @@ export const WithHeaderAndFooter: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const MediaIcon: Story = {
   render: () => (
@@ -179,7 +179,7 @@ export const MediaIcon: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const MediaDefault: Story = {
   render: () => (
@@ -193,7 +193,7 @@ export const MediaDefault: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const ItemGroupExample: Story = {
   render: () => (
@@ -230,7 +230,7 @@ export const ItemGroupExample: Story = {
       </ItemGroup>
     </div>
   ),
-}
+};
 
 export const AllVariantsSideBySide: Story = {
   render: () => (
@@ -266,7 +266,7 @@ export const AllVariantsSideBySide: Story = {
       </ItemGroup>
     </div>
   ),
-}
+};
 
 export const AllSizesSideBySide: Story = {
   render: () => (
@@ -302,7 +302,7 @@ export const AllSizesSideBySide: Story = {
       </ItemGroup>
     </div>
   ),
-}
+};
 
 export const ContentOnly: Story = {
   render: () => (
@@ -317,7 +317,7 @@ export const ContentOnly: Story = {
       </Item>
     </div>
   ),
-}
+};
 
 export const ActionsOnly: Story = {
   render: () => (
@@ -339,4 +339,4 @@ export const ActionsOnly: Story = {
       </Item>
     </div>
   ),
-}
+};

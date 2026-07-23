@@ -1,22 +1,22 @@
-import * as Sentry from "@sentry/tanstackstart-react"
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router"
-import { buttonVariants } from "#/components/ui/button"
-import { toLowerCaseId } from "#/lib/utils"
-import { getGenresOptions } from "#/queries/genre/query-options"
+import * as Sentry from "@sentry/tanstackstart-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { buttonVariants } from "#/components/ui/button";
+import { toLowerCaseId } from "#/lib/utils";
+import { getGenresOptions } from "#/queries/genre/query-options";
 
 export const Route = createFileRoute("/_appLayout/home")({
   loader: ({ location }) =>
     Sentry.startSpan(
       { name: "loader /_appLayout/home", op: "function" },
-      () => ({ locationHref: location.href })
+      () => ({ locationHref: location.href }),
     ),
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  const genresData = useSuspenseQuery(getGenresOptions())
-  const loaderData = Route.useLoaderData()
+  const genresData = useSuspenseQuery(getGenresOptions());
+  const loaderData = Route.useLoaderData();
 
   return (
     <div>
@@ -29,7 +29,7 @@ function RouteComponent() {
             params={{ genreTitle: genre.title }}
             activeOptions={{
               includeHash: loaderData.locationHref.includes(
-                toLowerCaseId(genre.title)
+                toLowerCaseId(genre.title),
               ),
             }}
           >
@@ -42,12 +42,12 @@ function RouteComponent() {
                 >
                   {genre.value}
                 </span>
-              )
+              );
             }}
           </Link>
         ))}
       </div>
       <Outlet />
     </div>
-  )
+  );
 }

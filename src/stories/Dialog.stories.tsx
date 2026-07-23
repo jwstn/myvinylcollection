@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { Button } from "../components/ui/button";
 import {
   Dialog,
   DialogClose,
@@ -8,18 +9,17 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../components/ui/dialog"
-import { Button } from "../components/ui/button"
+} from "../components/ui/dialog";
 
 const meta = {
   title: "UI/Dialog",
   component: Dialog,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof Dialog>
+} satisfies Meta<typeof Dialog>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Basic: Story = {
   render: () => (
@@ -35,7 +35,7 @@ export const Basic: Story = {
       </DialogContent>
     </Dialog>
   ),
-}
+};
 
 export const WithFooter: Story = {
   render: () => (
@@ -55,7 +55,7 @@ export const WithFooter: Story = {
       </DialogContent>
     </Dialog>
   ),
-}
+};
 
 export const WithoutCloseButton: Story = {
   render: () => (
@@ -76,7 +76,7 @@ export const WithoutCloseButton: Story = {
       </DialogContent>
     </Dialog>
   ),
-}
+};
 
 export const WithFooterCloseButton: Story = {
   render: () => (
@@ -93,4 +93,4 @@ export const WithFooterCloseButton: Story = {
       </DialogContent>
     </Dialog>
   ),
-}
+};

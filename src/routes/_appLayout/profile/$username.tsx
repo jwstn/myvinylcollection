@@ -1,17 +1,15 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router"
-import { EditIcon, InfoIcon } from "lucide-react"
-import * as Sentry from "@sentry/tanstackstart-react"
-import { useSuspenseQuery } from "@tanstack/react-query"
-
+import * as Sentry from "@sentry/tanstackstart-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { EditIcon, InfoIcon } from "lucide-react";
+import { buttonVariants } from "#/components/ui/button";
 import {
   ContentBoxGroup,
   ContentBoxGroupAddon,
   ContentBoxGroupContent,
   ContentBoxGroupText,
-} from "#/components/ui/content-box"
-import { buttonVariants } from "#/components/ui/button"
-import { getUserQueryOptions } from "#/queries/user/query-options"
-import { Link } from "@tanstack/react-router"
+} from "#/components/ui/content-box";
+import { getUserQueryOptions } from "#/queries/user/query-options";
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
   loader: ({ context, params }) => {
@@ -19,19 +17,19 @@ export const Route = createFileRoute("/_appLayout/profile/$username")({
       { name: "loader /_appLayout/profile/$username", op: "function" },
       () => {
         return context.queryClient.ensureQueryData(
-          getUserQueryOptions(params.username)
-        )
-      }
-    )
+          getUserQueryOptions(params.username),
+        );
+      },
+    );
   },
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  const params = Route.useParams()
+  const params = Route.useParams();
   const {
     data: [user],
-  } = useSuspenseQuery(getUserQueryOptions(params.username))
+  } = useSuspenseQuery(getUserQueryOptions(params.username));
 
   return (
     <div className="size-full flex flex-col space-y-4 mt-4">
@@ -56,7 +54,11 @@ function RouteComponent() {
         <div className="w-full h-1/2 bg-primary"></div>
         <div className="group/pb absolute rounded-full size-40 left-1/2 border-4 top-1/2 -translate-y-1/2 -translate-x-1/2">
           {user.image && (
-            <img src={user.image} className="size-full rounded-full bg-cover" />
+            <img
+              src={user.image}
+              alt={`${user.name}'s avatar`}
+              className="size-full rounded-full bg-cover"
+            />
           )}
           <Link
             to="/profile/$username/edit"
@@ -78,5 +80,5 @@ function RouteComponent() {
 
       <Outlet />
     </div>
-  )
+  );
 }

@@ -1,4 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { Button } from "../components/ui/button";
 import {
   InboxItem,
   InboxItemActions,
@@ -10,18 +11,17 @@ import {
   InboxItemLink,
   InboxItemTime,
   InboxItemTitle,
-} from "../components/ui/inbox-item"
-import { Button } from "../components/ui/button"
+} from "../components/ui/inbox-item";
 
 const meta = {
   title: "UI/InboxItem",
   component: InboxItem,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof InboxItem>
+} satisfies Meta<typeof InboxItem>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
@@ -37,7 +37,7 @@ export const Default: Story = {
       </InboxItemContent>
     </InboxItem>
   ),
-}
+};
 
 export const WithFooter: Story = {
   render: () => (
@@ -71,7 +71,7 @@ export const WithFooter: Story = {
       </InboxItemContent>
     </InboxItem>
   ),
-}
+};
 
 export const WithLink: Story = {
   render: () => (
@@ -106,7 +106,7 @@ export const WithLink: Story = {
       </InboxItemContent>
     </InboxItem>
   ),
-}
+};
 
 export const MultipleItems: Story = {
   render: () => (
@@ -146,4 +146,4 @@ export const MultipleItems: Story = {
       </InboxItem>
     </div>
   ),
-}
+};

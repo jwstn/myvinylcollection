@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
   NativeSelect,
-  NativeSelectOption,
   NativeSelectOptGroup,
-} from "../components/ui/native-select"
+  NativeSelectOption,
+} from "../components/ui/native-select";
 
 const meta = {
   title: "UI/NativeSelect",
@@ -17,10 +17,10 @@ const meta = {
     },
     disabled: { control: "boolean" },
   },
-} satisfies Meta<typeof NativeSelect>
+} satisfies Meta<typeof NativeSelect>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
@@ -32,7 +32,7 @@ export const Default: Story = {
       <NativeSelectOption value="grape">Grape</NativeSelectOption>
     </NativeSelect>
   ),
-}
+};
 
 export const SizeSm: Story = {
   render: () => (
@@ -43,7 +43,7 @@ export const SizeSm: Story = {
       <NativeSelectOption value="cherry">Cherry</NativeSelectOption>
     </NativeSelect>
   ),
-}
+};
 
 export const WithOptGroups: Story = {
   render: () => (
@@ -65,7 +65,7 @@ export const WithOptGroups: Story = {
       </NativeSelectOptGroup>
     </NativeSelect>
   ),
-}
+};
 
 export const Disabled: Story = {
   render: () => (
@@ -74,4 +74,4 @@ export const Disabled: Story = {
       <NativeSelectOption value="banana">Banana</NativeSelectOption>
     </NativeSelect>
   ),
-}
+};

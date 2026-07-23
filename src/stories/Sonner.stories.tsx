@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Toaster } from "../components/ui/sonner";
-import { Button } from "../components/ui/button";
 import { toast } from "sonner";
+import { Button } from "../components/ui/button";
+import { Toaster } from "../components/ui/sonner";
 
 const meta = {
   title: "UI/Sonner",
@@ -23,7 +23,10 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
-    <Button variant="outline" onClick={() => toast("This is a toast notification")}>
+    <Button
+      variant="outline"
+      onClick={() => toast("This is a toast notification")}
+    >
       Show Toast
     </Button>
   ),
@@ -31,7 +34,10 @@ export const Default: Story = {
 
 export const Success: Story = {
   render: () => (
-    <Button variant="outline" onClick={() => toast.success("Album added to collection!")}>
+    <Button
+      variant="outline"
+      onClick={() => toast.success("Album added to collection!")}
+    >
       Success Toast
     </Button>
   ),
@@ -39,7 +45,10 @@ export const Success: Story = {
 
 export const Error: Story = {
   render: () => (
-    <Button variant="outline" onClick={() => toast.error("Failed to save album.")}>
+    <Button
+      variant="outline"
+      onClick={() => toast.error("Failed to save album.")}
+    >
       Error Toast
     </Button>
   ),
@@ -47,7 +56,10 @@ export const Error: Story = {
 
 export const Warning: Story = {
   render: () => (
-    <Button variant="outline" onClick={() => toast.warning("Low stock remaining.")}>
+    <Button
+      variant="outline"
+      onClick={() => toast.warning("Low stock remaining.")}
+    >
       Warning Toast
     </Button>
   ),
@@ -55,7 +67,10 @@ export const Warning: Story = {
 
 export const Info: Story = {
   render: () => (
-    <Button variant="outline" onClick={() => toast.info("New update available.")}>
+    <Button
+      variant="outline"
+      onClick={() => toast.info("New update available.")}
+    >
       Info Toast
     </Button>
   ),

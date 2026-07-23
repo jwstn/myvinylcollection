@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
-import { Calendar } from "../components/ui/calendar";
 import { addDays, subDays } from "date-fns";
+import { Calendar } from "../components/ui/calendar";
 
 const meta = {
   title: "UI/Calendar",
@@ -58,11 +58,7 @@ export const OutsideDaysHidden: Story = {
 export const DisabledDates: Story = {
   render: () => (
     <Calendar
-      disabled={[
-        { dayOfWeek: [0, 6] },
-        subDays(new Date(), 1),
-        new Date(),
-      ]}
+      disabled={[{ dayOfWeek: [0, 6] }, subDays(new Date(), 1), new Date()]}
     />
   ),
 };

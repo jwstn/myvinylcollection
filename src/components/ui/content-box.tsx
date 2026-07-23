@@ -1,6 +1,6 @@
-import { cva, type VariantProps } from "class-variance-authority"
-import { Button } from "#/components/ui/button"
-import { cn } from "#/lib/utils"
+import { cva, type VariantProps } from "class-variance-authority";
+import { Button } from "#/components/ui/button";
+import { cn } from "#/lib/utils";
 
 const contentBoxGroupAddonVariants = cva(
   "flex h-auto items-center bg-accent justify-center gap-2 py-1.5 font-medium text-foreground select-none [&>svg:not([class*='size-'])]:size-4",
@@ -18,8 +18,8 @@ const contentBoxGroupAddonVariants = cva(
     defaultVariants: {
       align: "inline-start",
     },
-  }
-)
+  },
+);
 
 const contentBoxGroupButtonVariants = cva(
   "flex items-center gap-2 text-sm shadow-none",
@@ -36,8 +36,8 @@ const contentBoxGroupButtonVariants = cva(
     defaultVariants: {
       size: "xs",
     },
-  }
-)
+  },
+);
 
 function ContentBoxGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -53,11 +53,11 @@ function ContentBoxGroup({ className, ...props }: React.ComponentProps<"div">) {
         "has-[>[data-align=inline-end]]:pr-2",
         "has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col",
         "has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function ContentBoxGroupAddon({
@@ -74,13 +74,13 @@ function ContentBoxGroupAddon({
       className={cn(contentBoxGroupAddonVariants({ align }), className)}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("button")) {
-          return
+          return;
         }
-        e.currentTarget.parentElement?.querySelector("input")?.focus()
+        e.currentTarget.parentElement?.querySelector("input")?.focus();
       }}
       {...props}
     />
-  )
+  );
 }
 
 function ContentBoxGroupButton({
@@ -99,7 +99,7 @@ function ContentBoxGroupButton({
       className={cn(contentBoxGroupButtonVariants({ size }), className)}
       {...props}
     />
-  )
+  );
 }
 
 function ContentBoxGroupText({
@@ -110,11 +110,11 @@ function ContentBoxGroupText({
     <span
       className={cn(
         "flex items-center gap-2 text-base text-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-5",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function ContentBoxGroupContent({
@@ -126,11 +126,11 @@ function ContentBoxGroupContent({
       data-slot="content-box-group-button"
       className={cn(
         "flex-1 size-full border-0 bg-secondary p-3 shadow-none",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 export {
@@ -139,4 +139,4 @@ export {
   ContentBoxGroupButton,
   ContentBoxGroupText,
   ContentBoxGroupContent,
-}
+};

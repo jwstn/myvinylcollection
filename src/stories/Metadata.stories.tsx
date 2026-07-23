@@ -1,21 +1,21 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { CalendarIcon, Disc3Icon, TagIcon, UserIcon } from "lucide-react";
 import {
   Metadata,
   MetadataItem,
   MetadataLabel,
   MetadataValue,
-} from "../components/ui/metadata"
-import { Disc3Icon, UserIcon, CalendarIcon, TagIcon } from "lucide-react"
+} from "../components/ui/metadata";
 
 const meta = {
   title: "UI/Metadata",
   component: Metadata,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof Metadata>
+} satisfies Meta<typeof Metadata>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => (
@@ -34,7 +34,7 @@ export const Default: Story = {
       </MetadataItem>
     </Metadata>
   ),
-}
+};
 
 export const WithIcons: Story = {
   render: () => (
@@ -61,7 +61,7 @@ export const WithIcons: Story = {
       </MetadataItem>
     </Metadata>
   ),
-}
+};
 
 export const SingleItem: Story = {
   render: () => (
@@ -72,4 +72,4 @@ export const SingleItem: Story = {
       </MetadataItem>
     </Metadata>
   ),
-}
+};

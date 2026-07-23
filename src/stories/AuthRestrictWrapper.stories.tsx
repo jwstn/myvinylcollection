@@ -1,18 +1,23 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
-import { Button } from "../components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { Button } from "../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
 
 function AuthRestrictWrapper({
   children,
   hasSession = true,
 }: {
-  children: React.ReactNode
-  hasSession?: boolean
+  children: React.ReactNode;
+  hasSession?: boolean;
 }) {
   if (!hasSession) {
-    return null
+    return null;
   }
-  return <>{children}</>
+  return <>{children}</>;
 }
 
 const meta = {
@@ -23,10 +28,10 @@ const meta = {
   argTypes: {
     hasSession: { control: "boolean" },
   },
-} satisfies Meta<typeof AuthRestrictWrapper>
+} satisfies Meta<typeof AuthRestrictWrapper>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
 export const WithSession: Story = {
   args: {
@@ -47,7 +52,7 @@ export const WithSession: Story = {
       </Card>
     </AuthRestrictWrapper>
   ),
-}
+};
 
 export const WithoutSession: Story = {
   args: {
@@ -76,7 +81,7 @@ export const WithoutSession: Story = {
       </div>
     </div>
   ),
-}
+};
 
 export const BookmarkButton: Story = {
   args: {
@@ -87,4 +92,4 @@ export const BookmarkButton: Story = {
       <Button>Bookmark</Button>
     </AuthRestrictWrapper>
   ),
-}
+};

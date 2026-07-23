@@ -1,10 +1,11 @@
-import * as Sentry from "@sentry/tanstackstart-react"
-import { config } from "dotenv"
-config({ path: [".env.local", ".env"] })
+import * as Sentry from "@sentry/tanstackstart-react";
+import { config } from "dotenv";
 
-const sentryDsn = process.env.VITE_SENTRY_DSN
+config({ path: [".env.local", ".env"] });
+
+const sentryDsn = process.env.VITE_SENTRY_DSN;
 if (!sentryDsn) {
-  console.warn("VITE_SENTRY_DSN is not defined. Sentry is not running.")
+  console.warn("VITE_SENTRY_DSN is not defined. Sentry is not running.");
 } else {
   Sentry.init({
     dsn: sentryDsn,
@@ -14,5 +15,5 @@ if (!sentryDsn) {
     tracesSampleRate: 1.0,
     replaysSessionSampleRate: 1.0,
     replaysOnErrorSampleRate: 1.0,
-  })
+  });
 }

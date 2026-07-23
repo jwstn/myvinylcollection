@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowRight,
   Calendar,
@@ -15,34 +15,34 @@ import {
   SmilePlus,
   Tag,
   TrendingUp,
-} from "lucide-react"
-import { Avatar, AvatarFallback } from "#/components/ui/avatar"
-import { Badge } from "#/components/ui/badge"
-import { Button } from "#/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card"
-import { Checkbox } from "#/components/ui/checkbox"
-import { Input } from "#/components/ui/input"
-import { Kbd } from "#/components/ui/kbd"
-import { Separator } from "#/components/ui/separator"
-import { cn } from "#/lib/utils.ts"
+} from "lucide-react";
+import { Avatar, AvatarFallback } from "#/components/ui/avatar";
+import { Badge } from "#/components/ui/badge";
+import { Button } from "#/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "#/components/ui/card";
+import { Checkbox } from "#/components/ui/checkbox";
+import { Input } from "#/components/ui/input";
+import { Kbd } from "#/components/ui/kbd";
+import { Separator } from "#/components/ui/separator";
+import { cn } from "#/lib/utils.ts";
 
 export const Route = createFileRoute("/component-test")({
   component: RouteComponent,
-})
+});
 
 /* ------------------------------------------------------------------ */
 /* Inbox list item                                                     */
 /* ------------------------------------------------------------------ */
 
 interface InboxItemProps {
-  initials: string
-  title: string
-  link: string
-  breadcrumbs: Array<string>
-  body: string
-  date: string
-  time: string
-  actions?: React.ReactNode
+  initials: string;
+  title: string;
+  link: string;
+  breadcrumbs: Array<string>;
+  body: string;
+  date: string;
+  time: string;
+  actions?: React.ReactNode;
 }
 
 function InboxItem({
@@ -103,7 +103,7 @@ function InboxItem({
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -115,9 +115,9 @@ function MetaRow({
   label,
   children,
 }: {
-  icon: React.ComponentType<{ className?: string }>
-  label: string
-  children: React.ReactNode
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  children: React.ReactNode;
 }) {
   return (
     <div className="flex items-center gap-3 text-sm">
@@ -127,7 +127,7 @@ function MetaRow({
       </span>
       {children}
     </div>
-  )
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -138,10 +138,10 @@ function SegmentedProgress({
   value,
   segments = 18,
 }: {
-  value: number
-  segments?: number
+  value: number;
+  segments?: number;
 }) {
-  const filled = Math.round((value / 100) * segments)
+  const filled = Math.round((value / 100) * segments);
   return (
     <div
       role="progressbar"
@@ -156,12 +156,12 @@ function SegmentedProgress({
           key={index}
           className={cn(
             "h-5 w-1.5",
-            index < filled ? "bg-primary" : "bg-muted-foreground/25"
+            index < filled ? "bg-primary" : "bg-muted-foreground/25",
           )}
         />
       ))}
     </div>
-  )
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -173,9 +173,9 @@ function TaskRow({
   label,
   done,
 }: {
-  id: string
-  label: string
-  done?: boolean
+  id: string;
+  label: string;
+  done?: boolean;
 }) {
   return (
     <label
@@ -187,7 +187,7 @@ function TaskRow({
         {label}
       </span>
     </label>
-  )
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -405,5 +405,5 @@ function RouteComponent() {
         </section>
       </div>
     </div>
-  )
+  );
 }

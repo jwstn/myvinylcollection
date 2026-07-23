@@ -1,25 +1,25 @@
-import * as Sentry from "@sentry/tanstackstart-react"
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, Link } from "@tanstack/react-router"
-import { Plus } from "lucide-react"
-import { Button, buttonVariants } from "#/components/ui/button"
-import { VinylCard } from "#/components/vinyl/card"
-import { getVinylsOptions } from "#/queries/vinyl/query-options"
-import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
-import { Input } from "#/components/ui/input"
-import { cn } from "#/lib/utils"
+import * as Sentry from "@sentry/tanstackstart-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Plus } from "lucide-react";
+import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
+import { Button, buttonVariants } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { VinylCard } from "#/components/vinyl/card";
+import { cn } from "#/lib/utils";
+import { getVinylsOptions } from "#/queries/vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/")({
   loader: ({ context }) =>
     Sentry.startSpan(
       { name: "loader /_appLayout/database/", op: "function" },
-      () => context.queryClient.ensureQueryData(getVinylsOptions())
+      () => context.queryClient.ensureQueryData(getVinylsOptions()),
     ),
   component: RouteComponent,
-})
+});
 
 function RouteComponent() {
-  const vinylData = useSuspenseQuery(getVinylsOptions())
+  const vinylData = useSuspenseQuery(getVinylsOptions());
 
   return (
     <div className="container mx-auto">
@@ -28,7 +28,7 @@ function RouteComponent() {
           <Input
             className={cn(
               buttonVariants({ size: "xl", variant: null }),
-              "flex-1"
+              "flex-1",
             )}
           />
           <AuthRestrictWrapper>
@@ -56,11 +56,11 @@ function RouteComponent() {
                       genre={null}
                     />
                   </Link>
-                )
+                ),
             )}
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

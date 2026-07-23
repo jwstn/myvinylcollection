@@ -1,11 +1,11 @@
 export type {
-  Vinyl,
+  Genre,
   NewVinyl,
-  VinylGenre,
-  VinylWithGenre,
-  VinylComment,
   NewVinylComment,
+  User,
+  Vinyl,
+  VinylComment,
+  VinylGenre,
   VinylWithComment,
-} from "#/db/types"
-export type { Genre } from "#/db/types"
-export type { User } from "#/db/types"
+  VinylWithGenre,
+} from "#/db/types";

@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { Bar, BarChart as RechartsBarChart, XAxis } from "recharts";
+import type { ChartConfig } from "../components/ui/chart";
 import {
   ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
   ChartLegend,
   ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
 } from "../components/ui/chart";
-import type { ChartConfig } from "../components/ui/chart";
-import { Bar, BarChart as RechartsBarChart, XAxis } from "recharts";
 
 const barData = [
   { month: "Jan", sales: 186, returns: 80 },
@@ -103,9 +103,7 @@ export const TooltipDotIndicator: Story = {
           tickMargin={10}
           axisLine={false}
         />
-        <ChartTooltip
-          content={<ChartTooltipContent indicator="dot" />}
-        />
+        <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
       </RechartsBarChart>
@@ -123,9 +121,7 @@ export const TooltipLineIndicator: Story = {
           tickMargin={10}
           axisLine={false}
         />
-        <ChartTooltip
-          content={<ChartTooltipContent indicator="line" />}
-        />
+        <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
       </RechartsBarChart>
@@ -143,9 +139,7 @@ export const TooltipDashedIndicator: Story = {
           tickMargin={10}
           axisLine={false}
         />
-        <ChartTooltip
-          content={<ChartTooltipContent indicator="dashed" />}
-        />
+        <ChartTooltip content={<ChartTooltipContent indicator="dashed" />} />
         <Bar dataKey="sales" fill="var(--color-sales)" radius={4} />
         <Bar dataKey="returns" fill="var(--color-returns)" radius={4} />
       </RechartsBarChart>

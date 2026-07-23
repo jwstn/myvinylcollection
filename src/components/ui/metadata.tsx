@@ -1,4 +1,4 @@
-import { cn } from "#/lib/utils.ts"
+import { cn } from "#/lib/utils.ts";
 
 function Metadata({ className, ...props }: React.ComponentProps<"div">) {
   return (
@@ -7,7 +7,7 @@ function Metadata({ className, ...props }: React.ComponentProps<"div">) {
       className={cn("flex flex-col gap-3", className)}
       {...props}
     />
-  )
+  );
 }
 
 function MetadataItem({ className, ...props }: React.ComponentProps<"div">) {
@@ -16,11 +16,11 @@ function MetadataItem({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="metadata-item"
       className={cn(
         "flex items-center gap-3 text-sm [&>svg]:size-4 [&>svg]:shrink-0 [&>svg]:text-muted-foreground",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function MetadataLabel({ className, ...props }: React.ComponentProps<"span">) {
@@ -29,11 +29,11 @@ function MetadataLabel({ className, ...props }: React.ComponentProps<"span">) {
       data-slot="metadata-label"
       className={cn(
         "w-24 shrink-0 tracking-wide text-muted-foreground uppercase after:content-[':']",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function MetadataValue({ className, ...props }: React.ComponentProps<"span">) {
@@ -43,7 +43,7 @@ function MetadataValue({ className, ...props }: React.ComponentProps<"span">) {
       className={cn("flex min-w-0 items-center gap-2 uppercase", className)}
       {...props}
     />
-  )
+  );
 }
 
-export { Metadata, MetadataItem, MetadataLabel, MetadataValue }
+export { Metadata, MetadataItem, MetadataLabel, MetadataValue };

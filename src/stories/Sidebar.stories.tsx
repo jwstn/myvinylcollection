@@ -1,5 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
+  HomeIcon,
+  LibraryIcon,
+  MusicIcon,
+  PlusIcon,
+  SearchIcon,
+  SettingsIcon,
+  UserIcon,
+} from "lucide-react";
+import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
@@ -24,15 +33,6 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "../components/ui/sidebar";
-import {
-  HomeIcon,
-  SearchIcon,
-  SettingsIcon,
-  UserIcon,
-  PlusIcon,
-  MusicIcon,
-  LibraryIcon,
-} from "lucide-react";
 
 const meta = {
   title: "UI/Sidebar",
@@ -56,7 +56,9 @@ export const Default: Story = {
                   <MusicIcon className="size-4" />
                 </div>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-semibold">My Vinyl Collection</span>
+                  <span className="truncate font-semibold">
+                    My Vinyl Collection
+                  </span>
                   <span className="truncate text-xs">Music Library</span>
                 </div>
               </SidebarMenuButton>
@@ -246,7 +248,8 @@ export const Floating: Story = {
         </header>
         <div className="flex-1 p-4">
           <p className="text-muted-foreground">
-            This sidebar uses the floating variant with rounded corners and shadow.
+            This sidebar uses the floating variant with rounded corners and
+            shadow.
           </p>
         </div>
       </SidebarInset>

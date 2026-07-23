@@ -7,8 +7,12 @@
       "!**/.agents",
       "!**/.storybook",
       "!**/.vscode",
+      "!**/.tanstack",
       "!**/dist",
-      "!**/node_modules"
+      "!**/node_modules",
+      "!**/drizzle/meta",
+      "!**/routeTree.gen.ts",
+      "!**/*.css"
     ]
   },
   "formatter": {
@@ -18,7 +22,15 @@
     "lineWidth": 80
   },
   "linter": {
-    "enabled": true
+    "enabled": true,
+    "rules": {
+      "style": {
+        "noNonNullAssertion": "off"
+      },
+      "correctness": {
+        "noChildrenProp": "off"
+      }
+    }
   },
   "assist": {
     "enabled": true
@@ -34,5 +46,34 @@
       "bracketSameLine": false,
       "quoteProperties": "asNeeded"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/ui/**"],
+      "linter": {
+        "rules": {
+          "a11y": "off",
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noDocumentCookie": "off"
+          },
+          "security": {
+            "noDangerouslySetInnerHtml": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/stories/**"],
+      "linter": {
+        "rules": {
+          "a11y": "off",
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noShadowRestrictedNames": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,51 +1,28 @@
-import * as Sentry from "@sentry/tanstackstart-react"
-import { useForm } from "@tanstack/react-form"
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, Link } from "@tanstack/react-router"
-import { Fragment } from "react/jsx-runtime"
-import { toast } from "sonner"
-import * as z from "zod"
-import { Card, CardContent, CardFooter, CardHeader } from "#/components/ui/card"
-import { Field, FieldError, FieldGroup } from "#/components/ui/field"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupText,
-  InputGroupTextarea,
-} from "#/components/ui/input-group"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "#/components/ui/table"
-import {
-  getCommentsForVinylOptions,
-  getVinylOptions,
-} from "#/queries/vinyl/query-options"
-import { Button, buttonVariants } from "#/components/ui/button"
-import { commentOnVinylFn } from "#/queries/vinyl/server-fn"
-import { Label } from "#/components/ui/label"
-import { queryKeys } from "#/queries/query-keys"
+import * as Sentry from "@sentry/tanstackstart-react";
+import { useForm } from "@tanstack/react-form";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   CalendarCheckIcon,
   CalendarCogIcon,
   DiscAlbumIcon,
   EllipsisIcon,
   TagIcon,
-  UserIcon,
   TextIcon,
-} from "lucide-react"
-import { cn, formatDate } from "#/lib/utils"
-import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper"
+  UserIcon,
+} from "lucide-react";
+import { Fragment } from "react/jsx-runtime";
+import { toast } from "sonner";
+import * as z from "zod";
+import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
+import { Button, buttonVariants } from "#/components/ui/button";
 import {
-  Metadata,
-  MetadataItem,
-  MetadataLabel,
-  MetadataValue,
-} from "#/components/ui/metadata"
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "#/components/ui/card";
+import { Field, FieldError, FieldGroup } from "#/components/ui/field";
 import {
   InboxItem,
   InboxItemActions,
@@ -55,7 +32,35 @@ import {
   InboxItemFooter,
   InboxItemHeader,
   InboxItemTitle,
-} from "#/components/ui/inbox-item"
+} from "#/components/ui/inbox-item";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupText,
+  InputGroupTextarea,
+} from "#/components/ui/input-group";
+import { Label } from "#/components/ui/label";
+import {
+  Metadata,
+  MetadataItem,
+  MetadataLabel,
+  MetadataValue,
+} from "#/components/ui/metadata";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "#/components/ui/table";
+import { cn, formatDate } from "#/lib/utils";
+import { queryKeys } from "#/queries/query-keys";
+import {
+  getCommentsForVinylOptions,
+  getVinylOptions,
+} from "#/queries/vinyl/query-options";
+import { commentOnVinylFn } from "#/queries/vinyl/server-fn";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
@@ -64,26 +69,26 @@ export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
       () =>
         Promise.all([
           context.queryClient.ensureQueryData(
-            getVinylOptions(params.vinylTitle)
+            getVinylOptions(params.vinylTitle),
           ),
           context.queryClient.ensureQueryData(
-            getCommentsForVinylOptions(params.vinylTitle)
+            getCommentsForVinylOptions(params.vinylTitle),
           ),
-        ])
+        ]),
     ),
   component: RouteComponent,
-})
+});
 
-const MAX_COMMENT_LENGTH = 500
+const MAX_COMMENT_LENGTH = 500;
 const formSchema = z.object({
   comment: z.string().min(1).max(MAX_COMMENT_LENGTH),
-})
+});
 
 function RouteComponent() {
-  const { vinylTitle } = Route.useParams()
-  const queryClient = useQueryClient()
-  const vinylData = useSuspenseQuery(getVinylOptions(vinylTitle))
-  const commentsData = useSuspenseQuery(getCommentsForVinylOptions(vinylTitle))
+  const { vinylTitle } = Route.useParams();
+  const queryClient = useQueryClient();
+  const vinylData = useSuspenseQuery(getVinylOptions(vinylTitle));
+  const commentsData = useSuspenseQuery(getCommentsForVinylOptions(vinylTitle));
 
   const form = useForm({
     defaultValues: {
@@ -98,7 +103,7 @@ function RouteComponent() {
           vinylId: vinylData.data[0].id,
           comment: value.comment,
         },
-      })
+      });
 
       if (response === undefined) {
         toast.error("You need to be logged in to comment!", {
@@ -110,17 +115,17 @@ function RouteComponent() {
               To Login
             </Link>
           ),
-        })
-        form.resetField("comment")
-        return
+        });
+        form.resetField("comment");
+        return;
       }
-      toast.success("Comment added!")
+      toast.success("Comment added!");
       queryClient.invalidateQueries({
         queryKey: queryKeys.comment.forVinyl(vinylTitle),
-      })
-      form.resetField("comment")
+      });
+      form.resetField("comment");
     },
-  })
+  });
 
   return (
     <div className="size-full md:max-w-2xl lg:max-w-4xl">
@@ -150,7 +155,7 @@ function RouteComponent() {
                             <span>{genre}</span>
                             <span className="last:hidden pr-2">,</span>
                           </Fragment>
-                        )
+                        );
                       })}
                     </MetadataValue>
                   </MetadataItem>
@@ -209,15 +214,15 @@ function RouteComponent() {
         <AuthRestrictWrapper>
           <form
             onSubmit={(event) => {
-              event.preventDefault()
-              form.handleSubmit()
+              event.preventDefault();
+              form.handleSubmit();
             }}
           >
             <FieldGroup>
               <form.Field name="comment">
                 {(field) => {
                   const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field data-invalid={isInvalid}>
                       <InputGroup>
@@ -249,7 +254,7 @@ function RouteComponent() {
                         <FieldError errors={field.state.meta.errors} />
                       )}
                     </Field>
-                  )
+                  );
                 }}
               </form.Field>
             </FieldGroup>
@@ -276,5 +281,5 @@ function RouteComponent() {
         ))}
       </div>
     </div>
-  )
+  );
 }

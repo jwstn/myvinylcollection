@@ -1,120 +1,125 @@
-import { Effect } from "effect"
-import * as Context from "effect/Context"
-import * as Layer from "effect/Layer"
-import type { Vinyl, VinylWithComment, VinylWithGenre } from "#/db/types"
-import { VinylTitle } from "#/services/branded"
-import { ErrorMessage } from "#/services/types"
+import { Effect } from "effect";
+import * as Context from "effect/Context";
+import * as Layer from "effect/Layer";
+import type { Vinyl, VinylWithComment, VinylWithGenre } from "#/db/types";
+import { VinylTitle } from "#/services/branded";
+import { ErrorMessage } from "#/services/types";
 import {
   CommentsNotFoundError,
   CreateError,
   GeneralError,
   NotFoundError,
-} from "#/services/vinyl/errors"
-import { VinylRepository } from "#/services/vinyl/repository"
-import type { CreateVinylInput } from "#/services/vinyl/types"
+} from "#/services/vinyl/errors";
+import { VinylRepository } from "#/services/vinyl/repository";
+import type { CreateVinylInput } from "#/services/vinyl/types";
 
-export type VinylWithGenres = Vinyl & { genre: string[] }
+export type VinylWithGenres = Vinyl & { genre: string[] };
 
 export function deduplicateGenres(rows: VinylWithGenre[]): VinylWithGenres[] {
-  if (rows.length === 0) return []
+  if (rows.length === 0) return [];
   const genreNames = [
     ...new Set(rows.flatMap(({ genre }) => (genre ? [genre.value] : []))),
-  ]
-  return [{ ...rows[0].vinyl, genre: genreNames }]
+  ];
+  return [{ ...rows[0].vinyl, genre: genreNames }];
 }
 
 export type VinylError =
-  GeneralError | NotFoundError | CommentsNotFoundError | CreateError
+  | GeneralError
+  | NotFoundError
+  | CommentsNotFoundError
+  | CreateError;
 
 export interface Interface {
   readonly getVinyl: (
-    title: string
-  ) => Effect.Effect<VinylWithGenres[], NotFoundError>
-  readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralError>
+    title: string,
+  ) => Effect.Effect<VinylWithGenres[], NotFoundError>;
+  readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralError>;
   readonly getVinylBasedOnGenre: (
-    genreTitle: string
-  ) => Effect.Effect<VinylWithGenre[], NotFoundError>
+    genreTitle: string,
+  ) => Effect.Effect<VinylWithGenre[], NotFoundError>;
   readonly getVinylWithComment: (
-    vinylTitle: string
-  ) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>
+    vinylTitle: string,
+  ) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>;
   readonly createVinyl: (
-    input: CreateVinylInput
-  ) => Effect.Effect<void, CreateError>
+    input: CreateVinylInput,
+  ) => Effect.Effect<void, CreateError>;
 }
 
 export class VinylService extends Context.Service<VinylService, Interface>()(
-  "@myvinylcollection/service/vinyl/VinylService"
+  "@myvinylcollection/service/vinyl/VinylService",
 ) {
-  static readonly deps = [VinylRepository]
+  static readonly deps = [VinylRepository];
 
   static readonly layer: Layer.Layer<VinylService, never, VinylRepository> =
     Layer.effect(
       VinylService,
       Effect.gen(function* () {
-        const repo = yield* VinylRepository
+        const repo = yield* VinylRepository;
 
         const getVinyls = Effect.fn(
-          "@myvinylcollection/service/vinyl/VinylService/getVinyls"
-        )((): Effect.Effect<Vinyl[], GeneralError> =>
-          repo.findAll().pipe(
-            Effect.mapError(
-              (cause) =>
-                new GeneralError({
-                  message: ErrorMessage.make("Error trying to query vinyls"),
-                  cause,
-                })
-            )
-          )
-        )
+          "@myvinylcollection/service/vinyl/VinylService/getVinyls",
+        )(
+          (): Effect.Effect<Vinyl[], GeneralError> =>
+            repo.findAll().pipe(
+              Effect.mapError(
+                (cause) =>
+                  new GeneralError({
+                    message: ErrorMessage.make("Error trying to query vinyls"),
+                    cause,
+                  }),
+              ),
+            ),
+        );
 
         const getVinyl = Effect.fn(
-          "@myvinylcollection/service/vinyl/VinylService/getVinyl"
-        )((title: string): Effect.Effect<VinylWithGenres[], NotFoundError> =>
-          Effect.gen(function* () {
-            const rows = yield* repo.findByTitle(title)
-            return deduplicateGenres(rows)
-          }).pipe(
-            Effect.mapError(
-              (cause) =>
-                new NotFoundError({
-                  id: VinylTitle.make(title),
-                  cause,
-                  message: ErrorMessage.make(
-                    `Error trying to find Vinyl: ${title}`
-                  ),
-                })
-            )
-          )
-        )
+          "@myvinylcollection/service/vinyl/VinylService/getVinyl",
+        )(
+          (title: string): Effect.Effect<VinylWithGenres[], NotFoundError> =>
+            Effect.gen(function* () {
+              const rows = yield* repo.findByTitle(title);
+              return deduplicateGenres(rows);
+            }).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new NotFoundError({
+                    id: VinylTitle.make(title),
+                    cause,
+                    message: ErrorMessage.make(
+                      `Error trying to find Vinyl: ${title}`,
+                    ),
+                  }),
+              ),
+            ),
+        );
 
         const getVinylBasedOnGenre = Effect.fn(
-          "@myvinylcollection/service/vinyl/VinylService/getVinylBasedOnGenre"
+          "@myvinylcollection/service/vinyl/VinylService/getVinylBasedOnGenre",
         )(
           (
-            genreTitle: string
+            genreTitle: string,
           ): Effect.Effect<VinylWithGenre[], NotFoundError> =>
             repo.findByGenre(genreTitle).pipe(
               Effect.map((queryData) =>
-                queryData.map((q) => ({ vinyl: q.vinyl, genre: q.genre }))
+                queryData.map((q) => ({ vinyl: q.vinyl, genre: q.genre })),
               ),
               Effect.mapError(
                 (cause) =>
                   new NotFoundError({
                     id: VinylTitle.make(genreTitle),
                     message: ErrorMessage.make(
-                      "Could not find vinyl based on genre"
+                      "Could not find vinyl based on genre",
                     ),
                     cause,
-                  })
-              )
-            )
-        )
+                  }),
+              ),
+            ),
+        );
 
         const getVinylWithComment = Effect.fn(
-          "@myvinylcollection/service/vinyl/VinylService/getVinylWithComment"
+          "@myvinylcollection/service/vinyl/VinylService/getVinylWithComment",
         )(
           (
-            vinylTitle: string
+            vinylTitle: string,
           ): Effect.Effect<VinylWithComment[], CommentsNotFoundError> =>
             repo.findWithComments(vinylTitle).pipe(
               Effect.mapError(
@@ -122,45 +127,46 @@ export class VinylService extends Context.Service<VinylService, Interface>()(
                   new CommentsNotFoundError({
                     id: VinylTitle.make(vinylTitle),
                     message: ErrorMessage.make(
-                      "Could not query comments for vinyl"
+                      "Could not query comments for vinyl",
                     ),
                     cause,
-                  })
-              )
-            )
-        )
+                  }),
+              ),
+            ),
+        );
 
         const createVinyl = Effect.fn(
-          "@myvinylcollection/service/vinyl/VinylService/createVinyl"
-        )((input: CreateVinylInput): Effect.Effect<void, CreateError> =>
-          Effect.gen(function* () {
-            const releaseDateMs = input.releaseDate.getTime()
-            const recordDateMs = input.recordDate.getTime()
-            const newVinylId = crypto.randomUUID()
+          "@myvinylcollection/service/vinyl/VinylService/createVinyl",
+        )(
+          (input: CreateVinylInput): Effect.Effect<void, CreateError> =>
+            Effect.gen(function* () {
+              const releaseDateMs = input.releaseDate.getTime();
+              const recordDateMs = input.recordDate.getTime();
+              const newVinylId = crypto.randomUUID();
 
-            yield* repo.create(
-              {
-                id: newVinylId,
-                title: input.title,
-                artist: input.artist,
-                label: input.productLabel,
-                description: input.description,
-                releaseDate: releaseDateMs,
-                recordDate: recordDateMs,
-                tracklist: input.tracklist,
-              },
-              input.genre.map((g) => g.title)
-            )
-          }).pipe(
-            Effect.mapError(
-              (cause) =>
-                new CreateError({
-                  message: ErrorMessage.make("Failed to create vinyl"),
-                  cause,
-                })
-            )
-          )
-        )
+              yield* repo.create(
+                {
+                  id: newVinylId,
+                  title: input.title,
+                  artist: input.artist,
+                  label: input.productLabel,
+                  description: input.description,
+                  releaseDate: releaseDateMs,
+                  recordDate: recordDateMs,
+                  tracklist: input.tracklist,
+                },
+                input.genre.map((g) => g.title),
+              );
+            }).pipe(
+              Effect.mapError(
+                (cause) =>
+                  new CreateError({
+                    message: ErrorMessage.make("Failed to create vinyl"),
+                    cause,
+                  }),
+              ),
+            ),
+        );
 
         return {
           getVinyls,
@@ -168,11 +174,11 @@ export class VinylService extends Context.Service<VinylService, Interface>()(
           getVinylBasedOnGenre,
           getVinylWithComment,
           createVinyl,
-        }
-      })
-    )
+        };
+      }),
+    );
 
   static readonly testLayer: Layer.Layer<VinylService> = this.layer.pipe(
-    Layer.provide(VinylRepository.testLayer)
-  )
+    Layer.provide(VinylRepository.testLayer),
+  );
 }

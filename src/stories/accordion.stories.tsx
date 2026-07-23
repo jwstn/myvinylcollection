@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
   Accordion,
+  AccordionContent,
   AccordionItem,
   AccordionTrigger,
-  AccordionContent,
 } from "../components/ui/accordion";
 
 const meta = {
@@ -28,14 +28,15 @@ export const Default: Story = {
       <AccordionItem value="item-2">
         <AccordionTrigger>Is it styled?</AccordionTrigger>
         <AccordionContent>
-          Yes. It comes with default styles that match the other components&apos;
-          aesthetic.
+          Yes. It comes with default styles that match the other
+          components&apos; aesthetic.
         </AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-3">
         <AccordionTrigger>Is it animated?</AccordionTrigger>
         <AccordionContent>
-          Yes. It&apos;s animated by default, but you can disable it if you prefer.
+          Yes. It&apos;s animated by default, but you can disable it if you
+          prefer.
         </AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -69,7 +70,11 @@ export const AllCollapsed: Story = {
 
 export const MultipleOpen: Story = {
   render: () => (
-    <Accordion multiple defaultValue={["item-1", "item-3"]} className="w-[400px]">
+    <Accordion
+      multiple
+      defaultValue={["item-1", "item-3"]}
+      className="w-[400px]"
+    >
       <AccordionItem value="item-1">
         <AccordionTrigger>First Section</AccordionTrigger>
         <AccordionContent>
@@ -78,9 +83,7 @@ export const MultipleOpen: Story = {
       </AccordionItem>
       <AccordionItem value="item-2">
         <AccordionTrigger>Second Section</AccordionTrigger>
-        <AccordionContent>
-          This section starts collapsed.
-        </AccordionContent>
+        <AccordionContent>This section starts collapsed.</AccordionContent>
       </AccordionItem>
       <AccordionItem value="item-3">
         <AccordionTrigger>Third Section</AccordionTrigger>
@@ -99,15 +102,9 @@ export const RichContent: Story = {
         <AccordionTrigger>Album Details</AccordionTrigger>
         <AccordionContent>
           <div className="space-y-2">
-            <p className="text-muted-foreground">
-              Artist: The Beatles
-            </p>
-            <p className="text-muted-foreground">
-              Release Year: 1967
-            </p>
-            <p className="text-muted-foreground">
-              Genre: Psychedelic Rock
-            </p>
+            <p className="text-muted-foreground">Artist: The Beatles</p>
+            <p className="text-muted-foreground">Release Year: 1967</p>
+            <p className="text-muted-foreground">Genre: Psychedelic Rock</p>
           </div>
         </AccordionContent>
       </AccordionItem>

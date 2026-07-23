@@ -1,5 +1,5 @@
 export type Item = {
-  title: string
-  value: string
-  creatable?: string
-}
+  title: string;
+  value: string;
+  creatable?: string;
+};

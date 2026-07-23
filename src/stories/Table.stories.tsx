@@ -1,13 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
 import {
   Table,
-  TableHeader,
   TableBody,
+  TableCaption,
+  TableCell,
   TableFooter,
   TableHead,
+  TableHeader,
   TableRow,
-  TableCell,
-  TableCaption,
 } from "../components/ui/table";
 
 const meta = {
@@ -140,7 +140,7 @@ export const ManyRows: Story = {
             <TableCell className="font-medium">{i + 1}</TableCell>
             <TableCell>Album {i + 1}</TableCell>
             <TableCell>Artist {i + 1}</TableCell>
-            <TableCell>{i % 2 === 0 ? "LP" : "7\" Single"}</TableCell>
+            <TableCell>{i % 2 === 0 ? "LP" : '7" Single'}</TableCell>
             <TableCell className="text-right">
               ${(Math.random() * 40 + 10).toFixed(2)}
             </TableCell>

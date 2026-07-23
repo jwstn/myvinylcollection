@@ -1,1 +1,1 @@
-export type { User, NewUser } from "#/db/types"
+export type { NewUser, User } from "#/db/types";

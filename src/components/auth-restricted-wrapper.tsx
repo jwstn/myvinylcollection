@@ -1,12 +1,12 @@
-import { getSessionOptions } from "#/queries/session/query-options"
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { getSessionOptions } from "#/queries/session/query-options";
 
 export function AuthRestrictWrapper({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const { data: session } = useSuspenseQuery(getSessionOptions())
+  const { data: session } = useSuspenseQuery(getSessionOptions());
 
-  return session && session.user && children
+  return session?.user && children;
 }

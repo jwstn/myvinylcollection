@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { BookmarkIcon, LibraryIcon } from "lucide-react";
+import { Button } from "../components/ui/button";
 import {
   Card,
   CardAction,
@@ -7,8 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "../components/ui/card";
-import { Button } from "../components/ui/button";
-import { BookmarkIcon, LibraryIcon } from "lucide-react";
 
 type VinylCardProps = {
   title: string | null;

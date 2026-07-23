@@ -1,5 +1,6 @@
-import type { Meta, StoryObj } from "@storybook/tanstack-react"
-import { useState } from "react"
+import type { Meta, StoryObj } from "@storybook/tanstack-react";
+import { PlusIcon } from "lucide-react";
+import { useState } from "react";
 import {
   Combobox,
   ComboboxChip,
@@ -11,14 +12,13 @@ import {
   ComboboxList,
   ComboboxValue,
   useComboboxAnchor,
-} from "../components/ui/combobox"
-import { PlusIcon } from "lucide-react"
+} from "../components/ui/combobox";
 
 type Item = {
-  title: string
-  value: string
-  creatable?: string
-}
+  title: string;
+  value: string;
+  creatable?: string;
+};
 
 const SAMPLE_ITEMS: Item[] = [
   { title: "rock", value: "Rock" },
@@ -31,24 +31,24 @@ const SAMPLE_ITEMS: Item[] = [
   { title: "reggae", value: "Reggae" },
   { title: "country", value: "Country" },
   { title: "punk", value: "Punk" },
-]
+];
 
 function TagComboboxDemo({
   items = SAMPLE_ITEMS,
   initialSelected = [],
 }: {
-  items?: Item[]
-  initialSelected?: Item[]
+  items?: Item[];
+  initialSelected?: Item[];
 }) {
-  const comboboxAnchor = useComboboxAnchor()
-  const [selected, setSelected] = useState<Item[]>(initialSelected)
-  const [state, setState] = useState("")
+  const comboboxAnchor = useComboboxAnchor();
+  const [selected, setSelected] = useState<Item[]>(initialSelected);
+  const [state, setState] = useState("");
 
-  const trimmed = state.trim()
-  const lowered = trimmed.toLocaleLowerCase()
+  const trimmed = state.trim();
+  const lowered = trimmed.toLocaleLowerCase();
   const exactExists = items.some(
-    (item) => item.value.trim().toLocaleLowerCase() === lowered
-  )
+    (item) => item.value.trim().toLocaleLowerCase() === lowered,
+  );
   const itemsForView =
     trimmed !== "" && !exactExists
       ? [
@@ -59,15 +59,15 @@ function TagComboboxDemo({
             value: `Create "${trimmed}"`,
           },
         ]
-      : items
+      : items;
 
   return (
     <Combobox
       items={itemsForView}
       multiple
       onValueChange={(next) => {
-        setSelected(next)
-        setState("")
+        setSelected(next);
+        setState("");
       }}
       value={selected}
       inputValue={state}
@@ -112,7 +112,7 @@ function TagComboboxDemo({
         </ComboboxList>
       </ComboboxContent>
     </Combobox>
-  )
+  );
 }
 
 const meta = {
@@ -120,12 +120,12 @@ const meta = {
   component: TagComboboxDemo,
   parameters: { layout: "centered" },
   tags: ["autodocs"],
-} satisfies Meta<typeof TagComboboxDemo>
+} satisfies Meta<typeof TagComboboxDemo>;
 
-export default meta
-type Story = StoryObj<typeof meta>
+export default meta;
+type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {}
+export const Default: Story = {};
 
 export const WithPreselected: Story = {
   args: {
@@ -134,7 +134,7 @@ export const WithPreselected: Story = {
       { title: "jazz", value: "Jazz" },
     ],
   },
-}
+};
 
 export const WithFewItems: Story = {
   args: {
@@ -143,13 +143,13 @@ export const WithFewItems: Story = {
       { title: "jazz", value: "Jazz" },
     ],
   },
-}
+};
 
 export const Empty: Story = {
   args: {
     items: [],
   },
-}
+};
 
 export const Disabled: Story = {
   render: () => (
@@ -163,4 +163,4 @@ export const Disabled: Story = {
       />
     </div>
   ),
-}
+};

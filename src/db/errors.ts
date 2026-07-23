@@ -1,6 +1,12 @@
-import { Schema } from "effect"
-import { Message } from "#/services/types"
-import { UserId, VinylId, VinylTitle, GenreId, CommentId } from "#/services/branded"
+import { Schema } from "effect";
+import {
+  CommentId,
+  GenreId,
+  UserId,
+  VinylId,
+  VinylTitle,
+} from "#/services/branded";
+import { Message } from "#/services/types";
 
 // --- Vinyl errors ---
 
@@ -9,7 +15,7 @@ export class GeneralVinylError extends Schema.TaggedErrorClass<GeneralVinylError
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class VinylNotFoundError extends Schema.TaggedErrorClass<VinylNotFoundError>()(
@@ -18,7 +24,7 @@ export class VinylNotFoundError extends Schema.TaggedErrorClass<VinylNotFoundErr
     id: VinylTitle,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CommentsNotFoundError extends Schema.TaggedErrorClass<CommentsNotFoundError>()(
@@ -27,7 +33,7 @@ export class CommentsNotFoundError extends Schema.TaggedErrorClass<CommentsNotFo
     id: VinylTitle,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CreateVinylError extends Schema.TaggedErrorClass<CreateVinylError>()(
@@ -35,7 +41,7 @@ export class CreateVinylError extends Schema.TaggedErrorClass<CreateVinylError>(
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 // --- Genre errors ---
@@ -45,7 +51,7 @@ export class GeneralGenreError extends Schema.TaggedErrorClass<GeneralGenreError
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class GenreNotFoundError extends Schema.TaggedErrorClass<GenreNotFoundError>()(
@@ -54,7 +60,7 @@ export class GenreNotFoundError extends Schema.TaggedErrorClass<GenreNotFoundErr
     id: GenreId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class GenreCouldNotBeCreatedError extends Schema.TaggedErrorClass<GenreCouldNotBeCreatedError>()(
@@ -63,7 +69,7 @@ export class GenreCouldNotBeCreatedError extends Schema.TaggedErrorClass<GenreCo
     id: GenreId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 // --- Comment errors ---
@@ -74,7 +80,7 @@ export class CommentNotFoundError extends Schema.TaggedErrorClass<CommentNotFoun
     id: CommentId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CouldNotCreateCommentError extends Schema.TaggedErrorClass<CouldNotCreateCommentError>()(
@@ -82,7 +88,7 @@ export class CouldNotCreateCommentError extends Schema.TaggedErrorClass<CouldNot
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CouldNotEditCommentError extends Schema.TaggedErrorClass<CouldNotEditCommentError>()(
@@ -90,7 +96,7 @@ export class CouldNotEditCommentError extends Schema.TaggedErrorClass<CouldNotEd
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CouldNotDeleteCommentError extends Schema.TaggedErrorClass<CouldNotDeleteCommentError>()(
@@ -98,7 +104,7 @@ export class CouldNotDeleteCommentError extends Schema.TaggedErrorClass<CouldNot
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class UnauthorizedCommentActionError extends Schema.TaggedErrorClass<UnauthorizedCommentActionError>()(
@@ -106,7 +112,7 @@ export class UnauthorizedCommentActionError extends Schema.TaggedErrorClass<Unau
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 // --- User errors ---
@@ -117,7 +123,7 @@ export class UserNotFoundError extends Schema.TaggedErrorClass<UserNotFoundError
     id: UserId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CouldNotUpdateUser extends Schema.TaggedErrorClass<CouldNotUpdateUser>()(
@@ -126,7 +132,7 @@ export class CouldNotUpdateUser extends Schema.TaggedErrorClass<CouldNotUpdateUs
     id: UserId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 // --- UserVinyl errors ---
@@ -136,7 +142,7 @@ export class GeneralUserVinylError extends Schema.TaggedErrorClass<GeneralUserVi
   {
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class UserVinylNotFoundError extends Schema.TaggedErrorClass<UserVinylNotFoundError>()(
@@ -146,7 +152,7 @@ export class UserVinylNotFoundError extends Schema.TaggedErrorClass<UserVinylNot
     vinylId: VinylId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}
 
 export class CouldNotSetUserVinylStatusError extends Schema.TaggedErrorClass<CouldNotSetUserVinylStatusError>()(
@@ -156,5 +162,5 @@ export class CouldNotSetUserVinylStatusError extends Schema.TaggedErrorClass<Cou
     vinylId: VinylId,
     message: Message.fields.message,
     cause: Message.fields.cause,
-  }
+  },
 ) {}

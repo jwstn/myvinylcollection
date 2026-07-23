@@ -1,4 +1,9 @@
-import { Button } from "#/components/ui/button"
+import { useForm } from "@tanstack/react-form";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { GalleryVerticalEnd } from "lucide-react";
+import { toast } from "sonner";
+import * as z from "zod";
+import { Button } from "#/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -6,19 +11,14 @@ import {
   FieldGroup,
   FieldLabel,
   FieldSeparator,
-} from "#/components/ui/field"
-import { Input } from "#/components/ui/input"
-import { cn } from "#/lib/utils"
-import { signUpUser } from "#/queries/auth/server-fn"
-import { useForm } from "@tanstack/react-form"
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { GalleryVerticalEnd } from "lucide-react"
-import { toast } from "sonner"
-import * as z from "zod"
+} from "#/components/ui/field";
+import { Input } from "#/components/ui/input";
+import { cn } from "#/lib/utils";
+import { signUpUser } from "#/queries/auth/server-fn";
 
 export const Route = createFileRoute("/signup")({
   component: RouteComponent,
-})
+});
 
 const formSchema = z.object({
   username: z.string().max(20, {
@@ -28,10 +28,10 @@ const formSchema = z.object({
   password: z
     .string()
     .min(8, { error: "Password needs to be 8 characters or longer" }),
-})
+});
 
 function RouteComponent() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const form = useForm({
     defaultValues: {
       username: "jwstn",
@@ -43,13 +43,13 @@ function RouteComponent() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ value }) => {
-      await signUpUser({ data: value })
+      await signUpUser({ data: value });
       toast.success("Logged in!", {
         description: <pre>{JSON.stringify(value, null, 2)}</pre>,
-      })
-      navigate({ to: "/home" })
+      });
+      navigate({ to: "/home" });
     },
-  })
+  });
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
@@ -57,8 +57,8 @@ function RouteComponent() {
         <div className={cn("flex flex-col gap-6")}>
           <form
             onSubmit={(event) => {
-              event.preventDefault()
-              form.handleSubmit()
+              event.preventDefault();
+              form.handleSubmit();
             }}
           >
             <FieldGroup>
@@ -82,7 +82,7 @@ function RouteComponent() {
               <form.Field name="username">
                 {(field) => {
                   const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field aria-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Username</FieldLabel>
@@ -103,13 +103,13 @@ function RouteComponent() {
                         <FieldError errors={field.state.meta.errors} />
                       )}
                     </Field>
-                  )
+                  );
                 }}
               </form.Field>
               <form.Field name="email">
                 {(field) => {
                   const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field aria-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Email</FieldLabel>
@@ -130,13 +130,13 @@ function RouteComponent() {
                         <FieldError errors={field.state.meta.errors} />
                       )}
                     </Field>
-                  )
+                  );
                 }}
               </form.Field>
               <form.Field name="password">
                 {(field) => {
                   const isInvalid =
-                    field.state.meta.isTouched && !field.state.meta.isValid
+                    field.state.meta.isTouched && !field.state.meta.isValid;
                   return (
                     <Field aria-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Password</FieldLabel>
@@ -157,7 +157,7 @@ function RouteComponent() {
                         <FieldError errors={field.state.meta.errors} />
                       )}
                     </Field>
-                  )
+                  );
                 }}
               </form.Field>
               <Field>
@@ -170,6 +170,7 @@ function RouteComponent() {
                     viewBox="0 -28.5 256 256"
                     preserveAspectRatio="xMidYMid"
                     fill="#000000"
+                    aria-hidden="true"
                   >
                     <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
                     <g
@@ -190,7 +191,11 @@ function RouteComponent() {
                   Continue with Discord
                 </Button>
                 <Button variant="outline" type="button">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
                     <path
                       d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
                       fill="currentColor"
@@ -203,10 +208,13 @@ function RouteComponent() {
           </form>
           <FieldDescription className="px-6 text-center">
             By clicking continue, you agree to our{" "}
-            <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>.
+            {/* biome-ignore lint/a11y/useValidAnchor: placeholder links */}
+            <a href="#">Terms of Service</a> and{" "}
+            {/* biome-ignore lint/a11y/useValidAnchor: placeholder links */}
+            <a href="#">Privacy Policy</a>.
           </FieldDescription>
         </div>
       </div>
     </div>
-  )
+  );
 }

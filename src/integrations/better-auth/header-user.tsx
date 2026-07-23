@@ -1,19 +1,18 @@
-import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
-import { Button, buttonVariants } from "#/components/ui/button"
-import { signOut } from "#/lib/auth-client"
-import { getSessionOptions } from "#/queries/session/query-options"
-import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
-import { useNavigate } from "@tanstack/react-router"
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
+import { Button, buttonVariants } from "#/components/ui/button";
+import { signOut } from "#/lib/auth-client";
+import { getSessionOptions } from "#/queries/session/query-options";
 
 export default function BetterAuthHeader() {
-  const navigate = useNavigate()
-  const { data: session, isPending } = useSuspenseQuery(getSessionOptions())
+  const navigate = useNavigate();
+  const { data: session, isPending } = useSuspenseQuery(getSessionOptions());
 
   if (isPending) {
     return (
       <div className="size-12 border-2 rounded-full bg-background animate-pulse" />
-    )
+    );
   }
 
   if (session === null) {
@@ -21,7 +20,7 @@ export default function BetterAuthHeader() {
       <Link to="/signin" className={buttonVariants({ variant: "outline" })}>
         Sign in
       </Link>
-    )
+    );
   }
 
   if (session?.user) {
@@ -46,14 +45,14 @@ export default function BetterAuthHeader() {
         </Link>
         <Button
           onClick={() => {
-            void signOut()
-            navigate({ to: "/signin" })
+            void signOut();
+            navigate({ to: "/signin" });
           }}
           variant="outline"
         >
           Sign out
         </Button>
       </div>
-    )
+    );
   }
 }

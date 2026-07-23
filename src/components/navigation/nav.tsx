@@ -1,9 +1,5 @@
-import * as React from "react"
-
-import { Link } from "@tanstack/react-router"
-
-import HeaderUser from "#/integrations/better-auth/header-user.tsx"
-
+import { Link } from "@tanstack/react-router";
+import type * as React from "react";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -12,7 +8,8 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
-} from "#/components/ui/navigation-menu"
+} from "#/components/ui/navigation-menu";
+import HeaderUser from "#/integrations/better-auth/header-user.tsx";
 
 const database: { title: string; href: string; description: string }[] = [
   {
@@ -27,7 +24,7 @@ const database: { title: string; href: string; description: string }[] = [
     description:
       "Search for user, look at their collections, or even befriend them!",
   },
-]
+];
 
 const info: { title: string; href: string }[] = [
   {
@@ -38,7 +35,7 @@ const info: { title: string; href: string }[] = [
     title: "FAQ",
     href: "/faq",
   },
-]
+];
 export default function Nav() {
   return (
     <div className="w-full flex items-center flex-nowrap">
@@ -125,7 +122,7 @@ export default function Nav() {
         <HeaderUser />
       </div>
     </div>
-  )
+  );
 }
 
 function ListItem({
@@ -151,7 +148,7 @@ function ListItem({
         }
       />
     </li>
-  )
+  );
 }
 
 // export function NavLinkButton({

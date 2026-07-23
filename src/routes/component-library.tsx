@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router";
 import {
   Calendar,
   CheckCircle2,
@@ -6,15 +6,15 @@ import {
   Disc3,
   SmilePlus,
   Tag,
-} from "lucide-react"
-import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar"
-import { Badge } from "#/components/ui/badge"
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
+import { Badge } from "#/components/ui/badge";
 import {
   Breadcrumbs,
   BreadcrumbsItem,
   BreadcrumbsSeparator,
-} from "#/components/ui/breadcrumbs"
-import { Button } from "#/components/ui/button"
+} from "#/components/ui/breadcrumbs";
+import { Button } from "#/components/ui/button";
 import {
   Card,
   CardContent,
@@ -22,7 +22,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "#/components/ui/card"
+} from "#/components/ui/card";
 import {
   InboxItem,
   InboxItemActions,
@@ -34,27 +34,27 @@ import {
   InboxItemLink,
   InboxItemTime,
   InboxItemTitle,
-} from "#/components/ui/inbox-item"
+} from "#/components/ui/inbox-item";
 import {
   Metadata,
   MetadataItem,
   MetadataLabel,
   MetadataValue,
-} from "#/components/ui/metadata"
-import { Separator } from "#/components/ui/separator"
+} from "#/components/ui/metadata";
+import { Separator } from "#/components/ui/separator";
 
 export const Route = createFileRoute("/component-library")({
   component: RouteComponent,
-})
+});
 
 function LibrarySection({
   title,
   description,
   children,
 }: {
-  title: string
-  description?: string
-  children: React.ReactNode
+  title: string;
+  description?: string;
+  children: React.ReactNode;
 }) {
   return (
     <section className="flex flex-col gap-4">
@@ -67,7 +67,7 @@ function LibrarySection({
       <Separator />
       {children}
     </section>
-  )
+  );
 }
 
 function VariantLabel({ children }: { children: React.ReactNode }) {
@@ -75,7 +75,7 @@ function VariantLabel({ children }: { children: React.ReactNode }) {
     <span className="text-[11px] tracking-wider text-muted-foreground uppercase">
       {children}
     </span>
-  )
+  );
 }
 
 function RouteComponent() {
@@ -403,5 +403,5 @@ function RouteComponent() {
         </div>
       </LibrarySection>
     </div>
-  )
+  );
 }
