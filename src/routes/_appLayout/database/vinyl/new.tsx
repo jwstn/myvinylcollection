@@ -50,18 +50,20 @@ export const Route = createFileRoute("/_appLayout/database/vinyl/new")({
 const MAX_DESCRIPTION_LENGTH = 500;
 
 const formSchema = z.object({
-  name: z.string(),
-  artist: z.string(),
+  name: z.string().min(1, "Name is required"),
+  artist: z.string().min(1, "Artist is required"),
   description: z.string().max(MAX_DESCRIPTION_LENGTH),
   genre: z.array(z.object({ title: z.string(), value: z.string() })).min(0),
-  productLabel: z.string(),
-  tracklist: z.array(
-    z.object({
-      title: z.string(),
-    }),
-  ),
-  releaseDate: z.string(),
-  recordDate: z.string(),
+  productLabel: z.string().min(1, "Label is required"),
+  tracklist: z
+    .array(
+      z.object({
+        title: z.string().min(1, "Track title is required"),
+      }),
+    )
+    .min(1, "At least one track is required"),
+  releaseDate: z.string().min(1, "Release date is required"),
+  recordDate: z.string().min(1, "Record date is required"),
 });
 
 function RouteComponent() {
@@ -122,10 +124,11 @@ function RouteComponent() {
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={isInvalid}
+                  aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                   placeholder="Title of the Vinyl"
                   autoComplete="off"
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
               </Field>
             );
           }}
@@ -144,10 +147,11 @@ function RouteComponent() {
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={isInvalid}
+                  aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                   placeholder="Name of the Artist/Band"
                   autoComplete="off"
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
               </Field>
             );
           }}
@@ -166,10 +170,11 @@ function RouteComponent() {
                   onBlur={field.handleBlur}
                   onChange={(event) => field.handleChange(event.target.value)}
                   aria-invalid={isInvalid}
+                  aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                   placeholder="Name of the Label that helped to produce this song"
                   autoComplete="off"
                 />
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
               </Field>
             );
           }}
@@ -413,6 +418,7 @@ function RouteComponent() {
                     rows={6}
                     className="min-h-24 resize-none"
                     aria-invalid={isInvalid}
+                    aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                   />
                   <InputGroupAddon align="block-end">
                     <InputGroupText className="tabular-nums">
@@ -421,7 +427,7 @@ function RouteComponent() {
                   </InputGroupAddon>
                 </InputGroup>
                 <FieldDescription>Give the Vinyl an description you like. This can be edited later.</FieldDescription>
-                {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
               </Field>
             );
           }}

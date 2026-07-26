@@ -59,17 +59,30 @@ function ContentBoxGroupAddon({
   align = "inline-start",
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof contentBoxGroupAddonVariants>) {
+  const handleInteract = (e: React.MouseEvent | React.KeyboardEvent) => {
+    if ((e.target as HTMLElement).closest("button")) {
+      return;
+    }
+    e.currentTarget.parentElement?.querySelector("input")?.focus();
+  };
+
   return (
     <div
-      role="group"
+      role="button"
+      tabIndex={0}
       data-slot="content-box-group-addon"
       data-align={align}
-      className={cn(contentBoxGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
-          return;
+      className={cn(
+        contentBoxGroupAddonVariants({ align }),
+        className,
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+      )}
+      onClick={handleInteract}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleInteract(e);
         }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
       }}
       {...props}
     />

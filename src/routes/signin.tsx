@@ -71,11 +71,13 @@ function RouteComponent() {
                         onChange={(event) => field.handleChange(event.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
+                        aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                         type="email"
                         placeholder="jwstn@mail.de"
+                        autoComplete="email"
                         required
                       />
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                      {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}
@@ -93,11 +95,13 @@ function RouteComponent() {
                         onChange={(event) => field.handleChange(event.target.value)}
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
+                        aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                         type="password"
                         placeholder="******************"
+                        autoComplete="current-password"
                         required
                       />
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                      {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}

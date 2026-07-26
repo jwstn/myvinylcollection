@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
+import { MenuIcon } from "lucide-react";
 import type * as React from "react";
+import { useState } from "react";
+import { Button } from "#/components/ui/button";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -9,6 +12,7 @@ import {
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
 } from "#/components/ui/navigation-menu";
+import { Sheet, SheetContent, SheetTrigger } from "#/components/ui/sheet";
 import HeaderUser from "#/integrations/better-auth/header-user.tsx";
 
 const database: { title: string; href: string; description: string }[] = [
@@ -35,8 +39,35 @@ const info: { title: string; href: string }[] = [
   },
 ];
 export default function Nav() {
+  const [sheetOpen, setSheetOpen] = useState(false);
+
   return (
     <div className="w-full flex items-center flex-nowrap">
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+        <SheetTrigger
+          render={
+            <Button variant="ghost" size="icon-sm" aria-label="Open navigation menu">
+              <MenuIcon className="size-5" />
+            </Button>
+          }
+        />
+        <SheetContent side="left" className="w-72">
+          <nav className="flex flex-col gap-4 p-4" aria-label="Mobile navigation">
+            <Link to="/" className="text-lg font-semibold" onClick={() => setSheetOpen(false)}>
+              MyVinylCollection
+            </Link>
+            <Link to="/database/vinyl" className="text-sm" onClick={() => setSheetOpen(false)}>
+              Vinyl Database
+            </Link>
+            <Link to="/database/vinyl/new" className="text-sm" onClick={() => setSheetOpen(false)}>
+              Add New Vinyl
+            </Link>
+            <Link to="/about" className="text-sm" onClick={() => setSheetOpen(false)}>
+              About Us
+            </Link>
+          </nav>
+        </SheetContent>
+      </Sheet>
       <NavigationMenu className="py-4 w-full">
         <NavigationMenuList>
           <NavigationMenuItem>
@@ -71,39 +102,6 @@ export default function Nav() {
               </ul>
             </NavigationMenuContent>
           </NavigationMenuItem>
-          {/*<NavigationMenuItem>
-                <NavigationMenuTrigger>With Icon</NavigationMenuTrigger>
-                <NavigationMenuContent>
-                  <ul className="grid w-[200px]">
-                    <li>
-                      <NavigationMenuLink
-                        render={
-                          <Link to="#" className="flex-row items-center gap-2">
-                            <CircleAlertIcon />
-                            Backlog
-                          </Link>
-                        }
-                      />
-                      <NavigationMenuLink
-                        render={
-                          <Link to="#" className="flex-row items-center gap-2">
-                            <CircleDashedIcon />
-                            To Do
-                          </Link>
-                        }
-                      />
-                      <NavigationMenuLink
-                        render={
-                          <Link to="#" className="flex-row items-center gap-2">
-                            <CircleCheckIcon />
-                            Done
-                          </Link>
-                        }
-                      />
-                    </li>
-                  </ul>
-                </NavigationMenuContent>
-              </NavigationMenuItem>*/}
           <NavigationMenuItem>
             <NavigationMenuLink className={navigationMenuTriggerStyle()} render={<Link to="/about">About Us</Link>} />
           </NavigationMenuItem>

@@ -10,7 +10,7 @@ export default function BetterAuthHeader() {
   const { data: session, isPending } = useSuspenseQuery(getSessionOptions());
 
   if (isPending) {
-    return <div className="size-12 border-2 rounded-full bg-background animate-pulse" />;
+    return <div className="size-12 border-2 rounded-full bg-background animate-pulse motion-reduce:animate-none" />;
   }
 
   if (session === null) {

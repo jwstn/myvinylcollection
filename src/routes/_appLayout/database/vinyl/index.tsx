@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
-import { Button, buttonVariants } from "#/components/ui/button";
+import { buttonVariants } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { VinylCard } from "#/components/vinyl/card";
 import { cn } from "#/lib/utils";
@@ -24,12 +24,10 @@ function RouteComponent() {
     <div className="container mx-auto">
       <div className="xl:min-w-2xl p-2">
         <div className="flex items-center justify-between py-4 gap-10">
-          <Input className={cn(buttonVariants({ size: "xl", variant: null }), "flex-1")} />
+          <Input aria-label="Search vinyl" className={cn(buttonVariants({ size: "xl", variant: null }), "flex-1")} />
           <AuthRestrictWrapper>
-            <Link to="/database/vinyl/new">
-              <Button size="xl" className="text-xl">
-                Inser vinyl <Plus className="size-6" />
-              </Button>
+            <Link to="/database/vinyl/new" className={`${buttonVariants({ size: "xl" })} text-xl`}>
+              Insert vinyl <Plus className="size-6" data-icon="inline-end" />
             </Link>
           </AuthRestrictWrapper>
         </div>
@@ -43,6 +41,7 @@ function RouteComponent() {
                     to="/database/vinyl/$vinylTitle"
                     className="min-w-xs"
                     params={{ vinylTitle: vinyl.title }}
+                    aria-label={`${vinyl.name} by ${vinyl.artist}`}
                   >
                     <VinylCard name={vinyl.name} artist={vinyl.artist} genre={null} />
                   </Link>

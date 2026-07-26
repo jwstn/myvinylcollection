@@ -20,7 +20,7 @@ function VinylCard({ name, artist, genre }: Props) {
         <CardDescription>{artist}</CardDescription>
         <CardAction>
           <AuthRestrictWrapper>
-            <Button type="button">
+            <Button type="button" aria-label="Bookmark vinyl">
               <BookmarkIcon />
             </Button>
           </AuthRestrictWrapper>

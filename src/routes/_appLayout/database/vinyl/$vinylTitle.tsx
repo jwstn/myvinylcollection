@@ -197,6 +197,7 @@ function RouteComponent() {
                           rows={6}
                           className="min-h-24 resize-none"
                           aria-invalid={isInvalid}
+                          aria-describedby={isInvalid ? `${field.name}-error` : undefined}
                         />
 
                         <InputGroupAddon align="block-end">
@@ -208,7 +209,7 @@ function RouteComponent() {
                           </Button>
                         </InputGroupAddon>
                       </InputGroup>
-                      {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                      {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
                     </Field>
                   );
                 }}
@@ -227,7 +228,7 @@ function RouteComponent() {
               <InboxItemFooter>
                 {/*<InboxItemTime date={new Date().toLocaleTimeString()} time="42">*/}
                 <InboxItemActions>
-                  <Button variant="outline" size="icon-sm">
+                  <Button variant="outline" size="icon-sm" aria-label="More actions">
                     <EllipsisIcon />
                   </Button>
                 </InboxItemActions>

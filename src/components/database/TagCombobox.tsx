@@ -150,7 +150,8 @@ export default function TagCombobox(props: Props) {
                 value={state}
                 onChange={(event) => setState(event.target.value)}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Some Genres..."
+                placeholder={addGenreMutation.isPending ? "Adding genre..." : "Some Genres..."}
+                disabled={addGenreMutation.isPending}
               />
             </Fragment>
           )}

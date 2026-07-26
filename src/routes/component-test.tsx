@@ -176,7 +176,11 @@ function RouteComponent() {
           {/* Search field with shortcut hint */}
           <div className="relative">
             <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="SEARCH" className="bg-card pl-9 pr-16 uppercase placeholder:tracking-wider" />
+            <Input
+              placeholder="SEARCH"
+              aria-label="Search"
+              className="bg-card pl-9 pr-16 uppercase placeholder:tracking-wider"
+            />
             <div className="absolute top-1/2 right-2 flex -translate-y-1/2 gap-1">
               <Kbd>⌘</Kbd>
               <Kbd>K</Kbd>
