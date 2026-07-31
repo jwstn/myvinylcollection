@@ -5,10 +5,10 @@ import type { Vinyl, VinylWithComment, VinylWithGenre } from "#/db/types";
 import { VinylTitle } from "#/services/branded";
 import { ErrorMessage } from "#/services/types";
 import { CommentsNotFoundError, CreateError, GeneralError, NotFoundError } from "#/services/vinyl/errors";
-import { VinylRepository } from "#/services/vinyl/repository";
+import { VinylRepo } from "#/services/vinyl/repository";
 import type { CreateVinylInput } from "#/services/vinyl/types";
 
-export type VinylWithGenres = Vinyl & { genre: string[] };
+type VinylWithGenres = Vinyl & { genre: string[] };
 
 function deduplicateGenres(rows: VinylWithGenre[]): VinylWithGenres[] {
   if (rows.length === 0) return [];
@@ -16,9 +16,9 @@ function deduplicateGenres(rows: VinylWithGenre[]): VinylWithGenres[] {
   return [{ ...rows[0].vinyl, genre: genreNames }];
 }
 
-export type VinylError = GeneralError | NotFoundError | CommentsNotFoundError | CreateError;
+type VinylError = GeneralError | NotFoundError | CommentsNotFoundError | CreateError;
 
-export interface Interface {
+interface Interface {
   readonly getVinyl: (title: string) => Effect.Effect<VinylWithGenres[], NotFoundError>;
   readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralError>;
   readonly getVinylBasedOnGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], NotFoundError>;
@@ -26,12 +26,12 @@ export interface Interface {
   readonly createVinyl: (input: CreateVinylInput) => Effect.Effect<void, CreateError>;
 }
 
-export class Service extends Context.Service<Service, Interface>()("@myvinylcollection/service/vinyl/VinylService") {}
+class Service extends Context.Service<Service, Interface>()("@myvinylcollection/service/vinyl/VinylService") {}
 
-export const layer = Layer.effect(
+const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
-    const repo = yield* VinylRepository;
+    const repo = yield* VinylRepo;
 
     const getVinyls = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinyls")(
       (): Effect.Effect<Vinyl[], GeneralError> =>
@@ -126,3 +126,5 @@ export const layer = Layer.effect(
     return Service.of({ getVinyl, getVinyls, getVinylBasedOnGenre, getVinylWithComment, createVinyl });
   }),
 );
+
+export { Service as VinylService, layer as VinylLayer, type VinylWithGenre, type VinylError };
