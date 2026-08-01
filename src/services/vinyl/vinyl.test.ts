@@ -1,8 +1,8 @@
 import { Effect, Layer } from "effect";
 import { describe, expect, vi } from "vitest";
 import type { Genre, User, Vinyl, VinylComment } from "#/db/types";
-import { VinylService } from "#/services/vinyl";
-import { RepositoryError, VinylRepository } from "#/services/vinyl/repository";
+import { VinylLayer, VinylService } from "#/services/vinyl";
+import { RepositoryError, VinylRepo as VinylRepository } from "#/services/vinyl/repository";
 import { testEffect } from "#/test/effect";
 
 function fakeRepository(
@@ -12,6 +12,7 @@ function fakeRepository(
     findByGenre: (typeof VinylRepository.Service)["findByGenre"];
     findWithComments: (typeof VinylRepository.Service)["findWithComments"];
     create: (typeof VinylRepository.Service)["create"];
+    searchVinyls: (typeof VinylRepository.Service)["searchVinyls"];
   }> = {},
 ): Layer.Layer<VinylRepository> {
   return Layer.succeed(VinylRepository, {
@@ -20,6 +21,7 @@ function fakeRepository(
     findByGenre: overrides.findByGenre ?? (() => Effect.die("findByGenre not stubbed")),
     findWithComments: overrides.findWithComments ?? (() => Effect.die("findWithComments not stubbed")),
     create: overrides.create ?? (() => Effect.die("create not stubbed")),
+    searchVinyls: overrides.searchVinyls ?? (() => Effect.die("searchVinyls not stubbed")),
   });
 }
 
@@ -70,7 +72,7 @@ function commentFixture(overrides: Partial<VinylComment> = {}): VinylComment {
 }
 
 function serviceWith(repo: Layer.Layer<VinylRepository>): Layer.Layer<VinylService> {
-  return VinylService.layer.pipe(Layer.provide(repo));
+  return VinylLayer.pipe(Layer.provide(repo));
 }
 
 describe("VinylService", () => {
@@ -279,6 +281,65 @@ describe("VinylService", () => {
         expect(input.artist).toBe("New Artist");
         expect(input.label).toBe("Label");
         expect(genreIds).toEqual(["rock"]);
+      }),
+    );
+  });
+
+  describe("searchVinyls", () => {
+    testEffect(
+      serviceWith(
+        fakeRepository({
+          searchVinyls: (term) =>
+            Effect.succeed(
+              [
+                vinylFixture({
+                  id: "2",
+                  title: "Songs for Lovers",
+                  name: "Songs for Lovers",
+                  artist: "Abbey Something",
+                  label: "Warner",
+                }),
+                vinylFixture({
+                  id: "1",
+                  title: "Abbey Road",
+                  name: "Abbey Road",
+                  artist: "The Beatles",
+                  label: "Apple",
+                }),
+              ],
+              // both rows match the term: id 2 via artist, id 1 via name
+            ),
+        }),
+      ),
+    )(
+      "ranks name matches above artist matches and returns lean slices",
+      Effect.gen(function* () {
+        const svc = yield* VinylService;
+        const result = yield* svc.searchVinyls("abbey");
+        expect(result).toHaveLength(2);
+        expect(result[0].id).toBe("1");
+        expect(result[1].id).toBe("2");
+        expect(result[0]).toEqual({
+          id: "1",
+          title: "Abbey Road",
+          name: "Abbey Road",
+          artist: "The Beatles",
+        });
+      }),
+    );
+
+    testEffect(
+      serviceWith(
+        fakeRepository({
+          searchVinyls: () => Effect.succeed([]),
+        }),
+      ),
+    )(
+      "returns an empty array when nothing matches",
+      Effect.gen(function* () {
+        const svc = yield* VinylService;
+        const result = yield* svc.searchVinyls("xyzzy");
+        expect(result).toEqual([]);
       }),
     );
   });

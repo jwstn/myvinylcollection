@@ -1,4 +1,4 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, ilike, isNull, or } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
@@ -20,6 +20,7 @@ interface Interface {
   readonly findByGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], RepositoryError>;
   readonly findWithComments: (vinylTitle: string) => Effect.Effect<VinylWithComment[], RepositoryError>;
   readonly create: (input: NewVinyl, genreIds: string[]) => Effect.Effect<void, RepositoryError>;
+  readonly searchVinyls: (term: string) => Effect.Effect<Vinyl[], RepositoryError>;
 }
 
 class Repository extends Context.Service<Repository, Interface>()("@myvinylcollection/service/vinyl/Repository") {}
@@ -121,7 +122,26 @@ const layer = Layer.effect(
       });
     });
 
-    return { findAll, findByTitle, findByGenre, findWithComments, create };
+    const searchVinyls = Effect.fn("@myvinylcollection/service/vinyl/Repository/searchVinyls")(function* (
+      term: string,
+    ) {
+      const pattern = `%${term}%`;
+      return yield* Effect.tryPromise({
+        try: () =>
+          db
+            .select()
+            .from(vinyl)
+            .where(or(ilike(vinyl.name, pattern), ilike(vinyl.artist, pattern), ilike(vinyl.label, pattern)))
+            .orderBy(vinyl.name),
+        catch: (cause) =>
+          new RepositoryError({
+            message: `Failed to search vinyls for: ${term}`,
+            cause,
+          }),
+      });
+    });
+
+    return { findAll, findByTitle, findByGenre, findWithComments, create, searchVinyls };
   }),
 );
 
@@ -131,6 +151,7 @@ const testLayer: Layer.Layer<Repository> = Layer.succeed(Repository, {
   findByGenre: () => Effect.die("not stubbed"),
   findWithComments: () => Effect.die("not stubbed"),
   create: () => Effect.die("not stubbed"),
+  searchVinyls: () => Effect.die("not stubbed"),
 });
 
-export { Repository as VinylRepo, layer as VinylRepoLayer, testLayer as VinylRepoTestLayer };
+export { Repository as VinylRepo, RepositoryError, layer as VinylRepoLayer, testLayer as VinylRepoTestLayer };

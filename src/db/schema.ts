@@ -1,21 +1,25 @@
 import { relations } from "drizzle-orm";
 import { bigint, boolean, index, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
 
-export const user = pgTable("user", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  emailVerified: boolean("email_verified").default(false).notNull(),
-  image: text("image"),
-  role: text("role", { enum: ["user", "admin"] })
-    .default("user")
-    .notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at")
-    .defaultNow()
-    .$onUpdate(() => /* @__PURE__ */ new Date())
-    .notNull(),
-});
+export const user = pgTable(
+  "user",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    email: text("email").notNull().unique(),
+    emailVerified: boolean("email_verified").default(false).notNull(),
+    image: text("image"),
+    role: text("role", { enum: ["user", "admin"] })
+      .default("user")
+      .notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [index("user_name_trgm_idx").using("gin", table.name.op("gin_trgm_ops"))],
+);
 
 export const session = pgTable(
   "session",
@@ -112,13 +116,22 @@ export const vinyl = pgTable(
   },
   (table) => ({
     artistTitleUnique: unique().on(table.artist, table.title),
+    nameSearchIdx: index("vinyl_name_trgm_idx").using("gin", table.name.op("gin_trgm_ops")),
+    artistSearchIdx: index("vinyl_artist_trgm_idx").using("gin", table.artist.op("gin_trgm_ops")),
+    labelSearchIdx: index("vinyl_label_trgm_idx").using("gin", table.label.op("gin_trgm_ops")),
   }),
 );
 
-export const genre = pgTable("genre", {
-  title: text("title").primaryKey(),
-  value: text("value").notNull().unique(),
-});
+export const genre = pgTable(
+  "genre",
+  {
+    title: text("title").primaryKey(),
+    value: text("value").notNull().unique(),
+  },
+  (table) => ({
+    titleSearchIdx: index("genre_title_trgm_idx").using("gin", table.title.op("gin_trgm_ops")),
+  }),
+);
 
 export const vinylGenre = pgTable(
   "vinyl_genre",

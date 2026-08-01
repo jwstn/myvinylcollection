@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
-import type { Vinyl, VinylWithComment, VinylWithGenre } from "#/db/types";
+import type { Vinyl, VinylSearchResult, VinylWithComment, VinylWithGenre } from "#/db/types";
 import { VinylTitle } from "#/services/branded";
 import { ErrorMessage } from "#/services/types";
 import { CommentsNotFoundError, CreateError, GeneralError, NotFoundError } from "#/services/vinyl/errors";
@@ -24,6 +24,7 @@ interface Interface {
   readonly getVinylBasedOnGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], NotFoundError>;
   readonly getVinylWithComment: (vinylTitle: string) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>;
   readonly createVinyl: (input: CreateVinylInput) => Effect.Effect<void, CreateError>;
+  readonly searchVinyls: (term: string) => Effect.Effect<VinylSearchResult[], GeneralError>;
 }
 
 class Service extends Context.Service<Service, Interface>()("@myvinylcollection/service/vinyl/VinylService") {}
@@ -123,7 +124,38 @@ const layer = Layer.effect(
         ),
     );
 
-    return Service.of({ getVinyl, getVinyls, getVinylBasedOnGenre, getVinylWithComment, createVinyl });
+    const searchVinyls = Effect.fn("@myvinylcollection/service/vinyl/VinylService/searchVinyls")(
+      (term: string): Effect.Effect<VinylSearchResult[], GeneralError> => {
+        const normalized = term.toLowerCase();
+        const rank = (vinyl: Vinyl): number => {
+          if (vinyl.name?.toLowerCase().includes(normalized)) return 0;
+          if (vinyl.artist?.toLowerCase().includes(normalized)) return 1;
+          return 2;
+        };
+
+        return repo.searchVinyls(term).pipe(
+          Effect.map((rows) =>
+            rows.sort((a, b) => rank(a) - rank(b)).map(({ id, title, name, artist }) => ({ id, title, name, artist })),
+          ),
+          Effect.mapError(
+            (cause) =>
+              new GeneralError({
+                message: ErrorMessage.make("Error trying to search vinyls"),
+                cause,
+              }),
+          ),
+        );
+      },
+    );
+
+    return Service.of({
+      getVinyl,
+      getVinyls,
+      getVinylBasedOnGenre,
+      getVinylWithComment,
+      createVinyl,
+      searchVinyls,
+    });
   }),
 );
 

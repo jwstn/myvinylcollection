@@ -118,9 +118,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         </head>
         <body className="w-dvw h-dvh">
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <ThemeHotkey />
+            {/*<ThemeHotkey />*/}
             <StatusAnnouncer />
-            <CommandMenu />
+            {/*<CommandMenu />*/}
             <main className="mx-auto container">
               {children}
               <Toaster position="bottom-right" richColors />

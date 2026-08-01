@@ -25,3 +25,16 @@ export type VinylWithComment = {
   comment: VinylComment;
   user: User;
 };
+
+export type VinylSearchResult = {
+  id: string;
+  title: string | null;
+  name: string | null;
+  artist: string | null;
+};
+
+export type UserSearchResult = {
+  id: string;
+  name: string;
+  image: string | null;
+};
