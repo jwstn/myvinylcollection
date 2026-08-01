@@ -1,10 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { VinylStatus } from "#/db/vinyl-status";
 import { queryKeys } from "#/queries/query-keys";
 import {
+  getUserFavoriteVinylsFn,
+  getUserVinylFavoriteFn,
   getUserVinylStatusFn,
   getUserVinylsByStatusFn,
 } from "#/queries/user-vinyl/server-fn";
-import type { VinylStatus } from "#/db/vinyl-status";
 
 export function getUserVinylStatusOptions(vinylId: string) {
   return queryOptions({
@@ -18,6 +20,22 @@ export function getUserVinylsByStatusOptions(userId: string, status: VinylStatus
   return queryOptions({
     queryKey: queryKeys.userVinyl.byStatus(userId, status),
     queryFn: () => getUserVinylsByStatusFn({ data: { userId, status } }),
+    staleTime: 5 * 1000,
+  });
+}
+
+export function getUserVinylFavoriteOptions(vinylId: string) {
+  return queryOptions({
+    queryKey: queryKeys.userVinyl.favorite(vinylId),
+    queryFn: () => getUserVinylFavoriteFn({ data: { vinylId } }),
+    staleTime: 5 * 1000,
+  });
+}
+
+export function getUserFavoriteVinylsOptions(userId: string) {
+  return queryOptions({
+    queryKey: queryKeys.userVinyl.favorites(userId),
+    queryFn: () => getUserFavoriteVinylsFn({ data: { userId } }),
     staleTime: 5 * 1000,
   });
 }

@@ -1,4 +1,4 @@
-export const VINYL_STATUSES = ["collected", "wishlist", "ordered", "favorite"] as const;
+export const VINYL_STATUSES = ["collected", "wishlist", "ordered"] as const;
 
 export type VinylStatus = (typeof VINYL_STATUSES)[number];
 

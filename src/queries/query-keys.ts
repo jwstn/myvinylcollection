@@ -19,6 +19,9 @@ export const queryKeys = {
     setStatus: (vinylId: string) => ["userVinyl", "setStatus", vinylId] as const,
     removeStatus: (vinylId: string) => ["userVinyl", "removeStatus", vinylId] as const,
     byStatus: (userId: string, status: string) => ["userVinyl", "byStatus", userId, status] as const,
+    favorite: (vinylId: string) => ["userVinyl", "favorite", vinylId] as const,
+    setFavorite: (vinylId: string) => ["userVinyl", "setFavorite", vinylId] as const,
+    favorites: (userId: string) => ["userVinyl", "favorites", userId] as const,
   },
   session: {
     current: () => ["session"] as const,

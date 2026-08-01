@@ -2,14 +2,24 @@ import { and, eq } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
-import { CouldNotSetUserVinylStatusError, GeneralUserVinylError, UserVinylNotFoundError } from "#/db/errors";
+import {
+  CouldNotSetUserVinylFavoriteError,
+  CouldNotSetUserVinylStatusError,
+  GeneralUserVinylError,
+  UserVinylNotFoundError,
+} from "#/db/errors";
 import { userVinyl } from "#/db/schema";
 import { isVinylStatus, type VinylStatus } from "#/db/vinyl-status";
 import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { ErrorMessage } from "#/services/types";
 
-const UserVinylError = Schema.Union([GeneralUserVinylError, UserVinylNotFoundError, CouldNotSetUserVinylStatusError]);
+const UserVinylError = Schema.Union([
+  GeneralUserVinylError,
+  UserVinylNotFoundError,
+  CouldNotSetUserVinylStatusError,
+  CouldNotSetUserVinylFavoriteError,
+]);
 
 export type UserVinylError = typeof UserVinylError.Type;
 
@@ -22,6 +32,13 @@ interface Interface {
   readonly getStatus: (userId: string, vinylId: string) => Effect.Effect<VinylStatus | null, UserVinylNotFoundError>;
   readonly getVinylsByStatus: (userId: string, status: VinylStatus) => Effect.Effect<string[], GeneralUserVinylError>;
   readonly removeStatus: (userId: string, vinylId: string) => Effect.Effect<void, UserVinylNotFoundError>;
+  readonly setFavorite: (
+    userId: string,
+    vinylId: string,
+    favorite: boolean,
+  ) => Effect.Effect<void, CouldNotSetUserVinylFavoriteError>;
+  readonly getFavorite: (userId: string, vinylId: string) => Effect.Effect<boolean, UserVinylNotFoundError>;
+  readonly getFavoriteVinyls: (userId: string) => Effect.Effect<string[], GeneralUserVinylError>;
 }
 
 class Service extends Context.Service<Service, Interface>()("myvinylcollection/services/user-vinyl/UserVinylService") {}
@@ -61,8 +78,8 @@ const layer = Layer.effect(
               .from(userVinyl)
               .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
               .limit(1);
-            const status = result[0]?.status;
-            if (isVinylStatus(status)) {
+            const status = result[0]?.status ?? null;
+            if (status !== null && isVinylStatus(status)) {
               return status;
             }
             return null;
@@ -101,7 +118,7 @@ const layer = Layer.effect(
           const existing = yield* Effect.tryPromise({
             try: async () => {
               const result = await db
-                .select({ userId: userVinyl.userId })
+                .select({ favorite: userVinyl.favorite })
                 .from(userVinyl)
                 .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
                 .limit(1);
@@ -125,16 +142,148 @@ const layer = Layer.effect(
             });
           }
 
-          yield* Effect.tryPromise({
-            try: () => db.delete(userVinyl).where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId))),
+          if (existing.favorite) {
+            yield* Effect.tryPromise({
+              try: () =>
+                db
+                  .update(userVinyl)
+                  .set({ status: null })
+                  .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId))),
+              catch: (cause) =>
+                new UserVinylNotFoundError({
+                  userId: UserId.make(userId),
+                  vinylId: VinylId.make(vinylId),
+                  message: ErrorMessage.make("Could not remove user vinyl status"),
+                  cause,
+                }),
+            });
+          } else {
+            yield* Effect.tryPromise({
+              try: () => db.delete(userVinyl).where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId))),
+              catch: (cause) =>
+                new UserVinylNotFoundError({
+                  userId: UserId.make(userId),
+                  vinylId: VinylId.make(vinylId),
+                  message: ErrorMessage.make("Could not remove user vinyl status"),
+                  cause,
+                }),
+            });
+          }
+        }),
+    );
+
+    const setFavorite = Effect.fn("UserVinyl.SetFavorite")(
+      (userId: string, vinylId: string, favorite: boolean): Effect.Effect<void, CouldNotSetUserVinylFavoriteError> =>
+        Effect.gen(function* () {
+          if (favorite) {
+            yield* Effect.tryPromise({
+              try: () =>
+                db
+                  .insert(userVinyl)
+                  .values({ userId, vinylId, favorite: true })
+                  .onConflictDoUpdate({
+                    target: [userVinyl.userId, userVinyl.vinylId],
+                    set: { favorite: true },
+                  }),
+              catch: (cause) =>
+                new CouldNotSetUserVinylFavoriteError({
+                  userId: UserId.make(userId),
+                  vinylId: VinylId.make(vinylId),
+                  message: ErrorMessage.make("Could not set user vinyl favorite"),
+                  cause,
+                }),
+            });
+            return;
+          }
+
+          const existing = yield* Effect.tryPromise({
+            try: async () => {
+              const result = await db
+                .select({ status: userVinyl.status })
+                .from(userVinyl)
+                .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
+                .limit(1);
+              return result[0];
+            },
             catch: (cause) =>
-              new UserVinylNotFoundError({
+              new CouldNotSetUserVinylFavoriteError({
                 userId: UserId.make(userId),
                 vinylId: VinylId.make(vinylId),
-                message: ErrorMessage.make("Could not remove user vinyl status"),
+                message: ErrorMessage.make("Could not check user vinyl favorite"),
                 cause,
               }),
           });
+
+          if (!existing) {
+            return;
+          }
+
+          if (existing.status) {
+            yield* Effect.tryPromise({
+              try: () =>
+                db
+                  .update(userVinyl)
+                  .set({ favorite: false })
+                  .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId))),
+              catch: (cause) =>
+                new CouldNotSetUserVinylFavoriteError({
+                  userId: UserId.make(userId),
+                  vinylId: VinylId.make(vinylId),
+                  message: ErrorMessage.make("Could not unset user vinyl favorite"),
+                  cause,
+                }),
+            });
+          } else {
+            yield* Effect.tryPromise({
+              try: () => db.delete(userVinyl).where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId))),
+              catch: (cause) =>
+                new CouldNotSetUserVinylFavoriteError({
+                  userId: UserId.make(userId),
+                  vinylId: VinylId.make(vinylId),
+                  message: ErrorMessage.make("Could not unset user vinyl favorite"),
+                  cause,
+                }),
+            });
+          }
+        }),
+    );
+
+    const getFavorite = Effect.fn("UserVinyl.GetFavorite")(
+      (userId: string, vinylId: string): Effect.Effect<boolean, UserVinylNotFoundError> =>
+        Effect.tryPromise({
+          try: async () => {
+            const result = await db
+              .select({ favorite: userVinyl.favorite })
+              .from(userVinyl)
+              .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
+              .limit(1);
+            return result[0]?.favorite ?? false;
+          },
+          catch: (cause) =>
+            new UserVinylNotFoundError({
+              userId: UserId.make(userId),
+              vinylId: VinylId.make(vinylId),
+              message: ErrorMessage.make("Could not get user vinyl favorite"),
+              cause,
+            }),
+        }),
+    );
+
+    const getFavoriteVinyls = Effect.fn("UserVinyl.GetFavoriteVinyls")(
+      (userId: string): Effect.Effect<string[], GeneralUserVinylError> =>
+        Effect.tryPromise({
+          try: async () => {
+            const results = await db
+              .select({ vinylId: userVinyl.vinylId })
+              .from(userVinyl)
+              .where(and(eq(userVinyl.userId, userId), eq(userVinyl.favorite, true)));
+            return results.map((r) => r.vinylId);
+          },
+          catch: (cause) =>
+            new GeneralUserVinylError({
+              message: ErrorMessage.make("Could not get user favorite vinyls"),
+              cause,
+            }),
         }),
     );
 
@@ -143,6 +292,9 @@ const layer = Layer.effect(
       getStatus,
       getVinylsByStatus,
       removeStatus,
+      setFavorite,
+      getFavorite,
+      getFavoriteVinyls,
     });
   }),
 );

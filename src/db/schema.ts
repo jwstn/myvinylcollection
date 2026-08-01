@@ -209,7 +209,8 @@ export const userVinyl = pgTable(
       .references(() => vinyl.id, { onDelete: "cascade" }),
     status: text("status", {
       enum: VINYL_STATUSES,
-    }).notNull(),
+    }),
+    favorite: boolean("favorite").notNull().default(false),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({

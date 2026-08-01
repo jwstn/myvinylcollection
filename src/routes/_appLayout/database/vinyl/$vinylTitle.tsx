@@ -32,6 +32,7 @@ import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from 
 import { Label } from "#/components/ui/label";
 import { Metadata, MetadataItem, MetadataLabel, MetadataValue } from "#/components/ui/metadata";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#/components/ui/table";
+import { UserVinylControl } from "#/components/vinyl/user-vinyl-control";
 import { cn, formatDate } from "#/lib/utils";
 import { queryKeys } from "#/queries/query-keys";
 import { getCommentsForVinylOptions, getVinylOptions } from "#/queries/vinyl/query-options";
@@ -141,6 +142,7 @@ function RouteComponent() {
                   <MetadataLabel>Record Datea</MetadataLabel>
                   <MetadataValue>{formatDate(new Date(vinyl.recordDate))}</MetadataValue>
                 </MetadataItem>
+                <UserVinylControl vinylId={vinyl.id} />
               </Metadata>
             </CardHeader>
             <CardContent className="px-0">

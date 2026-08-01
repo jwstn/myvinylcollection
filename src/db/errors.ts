@@ -128,3 +128,13 @@ export class CouldNotSetUserVinylStatusError extends Schema.TaggedErrorClass<Cou
     cause: Message.fields.cause,
   },
 ) {}
+
+export class CouldNotSetUserVinylFavoriteError extends Schema.TaggedErrorClass<CouldNotSetUserVinylFavoriteError>()(
+  "CouldNotSetUserVinylFavoriteError",
+  {
+    userId: UserId,
+    vinylId: VinylId,
+    message: Message.fields.message,
+    cause: Message.fields.cause,
+  },
+) {}

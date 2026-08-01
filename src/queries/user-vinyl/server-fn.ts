@@ -86,3 +86,61 @@ export const getUserVinylsByStatusFn = createServerFn({ method: "GET" })
       }),
     );
   });
+
+const GetUserVinylFavoriteSchema = z.object({
+  vinylId: z.string(),
+});
+
+export const getUserVinylFavoriteFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserVinylFavoriteSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.getSession(getRequestHeaders());
+        if (Option.isNone(session)) {
+          return false;
+        }
+        return yield* userVinylService.getFavorite(session.value.user.id, data.vinylId);
+      }),
+    );
+  });
+
+const SetUserVinylFavoriteSchema = z.object({
+  vinylId: z.string(),
+  favorite: z.boolean(),
+});
+
+export const setUserVinylFavoriteFn = createServerFn({ method: "POST" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(SetUserVinylFavoriteSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.requireSession(getRequestHeaders());
+        return yield* userVinylService.setFavorite(session.user.id, data.vinylId, data.favorite);
+      }).pipe(Effect.catchTag("UnauthorizedError", () => Effect.die(redirect({ to: "/signin" })))),
+    );
+  });
+
+const GetUserFavoriteVinylsSchema = z.object({
+  userId: z.string(),
+});
+
+export const getUserFavoriteVinylsFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserFavoriteVinylsSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const userVinylService = yield* UserVinylService;
+        return yield* userVinylService.getFavoriteVinyls(data.userId);
+      }),
+    );
+  });

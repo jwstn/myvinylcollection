@@ -2,12 +2,12 @@
 
 ## Destination
 
-A polished, cohesive, production-quality UI for the whole myvinylcollection app — monospace font, existing color palette, components standardized to one pattern — that ships: server-side Postgres search for vinyls and users (global ⌘K palette + inline per-page search + a new `/users` browse page), and per-user vinyl status setting (`collected` / `wishlist` / `ordered` / `favorite`) with the control on the vinyl detail page, a status badge on vinyl cards, and a status-filtered collection section on user profiles.
+A polished, cohesive, production-quality UI for the whole myvinylcollection app — monospace font, existing color palette, components standardized to one pattern — that ships: server-side Postgres search for vinyls and users (global ⌘K palette + inline per-page search + a new `/users` browse page), and per-user vinyl status setting (`collected` / `wishlist` / `ordered`) with the control on the vinyl detail page, a status badge on vinyl cards, and a status-filtered collection section on user profiles — plus an independent `favorite` star on every vinyl display surface and a favorites section on profiles.
 
 ## Notes
 
 - Domain: vinyl collection + social app. Stack: React 19, TanStack Start (file routes) + TanStack Query, Effect-TS services, Drizzle ORM + Postgres, better-auth, shadcn/ui + Tailwind v4, Storybook, Vitest, Biome.
-- The status backend already exists: `UserVinylService` (`setStatus`/`getStatus`/`getVinylsByStatus`/`removeStatus`) wired in `src/middleware/effect.ts` — but there is no query/server-fn wiring and no UI. `userVinyl.status` enum is `collected | wishlist | ordered`; `favorite` must be added (DB + type + service).
+- The status backend already exists: `UserVinylService` (`setStatus`/`getStatus`/`getVinylsByStatus`/`removeStatus`) wired in `src/middleware/effect.ts` — but there is no query/server-fn wiring and no UI. `userVinyl.status` enum is `collected | wishlist | ordered`; **`favorite` is not a status** — the human decided it's an independent boolean column (ticket 14 refactors it).
 - Search: no search server-fns or query keys exist. The input on `/database/vinyl` is decorative; the ⌘K `CommandMenu` only navigates + toggles theme. `@tanstack/match-sorter-utils` is installed but server-side Postgres search was chosen.
 - Visual direction (from grilling): monospace font, keep the current palette, "checks all boxes" usability, components updated to follow one pattern. No new design system.
 - Skills to consult when resolving tickets: `/grill-me`, `/codebase-design`, `/tdd`, `/implement`. Stories live in `src/stories/`; the component library is Storybook-backed.
@@ -18,9 +18,9 @@ A polished, cohesive, production-quality UI for the whole myvinylcollection app 
 - **Search UX** — Global ⌘K palette extended to search vinyls + users, AND inline per-page search inputs wired up (both). A new `/users` browse page lists/searches all users.
 - **Postgres search options** — [01-postgres-search-options.md](tickets/01-postgres-search-options.md) — recommended mechanism is `pg_trgm` (extension + GIN `gin_trgm_ops` indexes) queried via Drizzle `ilike()`, a superset of plain ILIKE that adds typo tolerance and ranking; genre via join with `distinctOn(vinyl.id)`; `CREATE EXTENSION` added by hand in a custom migration; debounced client with `["vinylSearch", term]` / `["userSearch", name]` query keys + `keepPreviousData`. Mechanism choice still to be locked by the human in ticket 02.
 - **Search mechanism & contract** — [02-search-mechanism-decision.md](tickets/02-search-mechanism-decision.md) — `pg_trgm` chosen. Searchable: `vinyl.name`/`artist`/`label`, `genre.title`, `user.name`. Name-weighted ranking. Genre matches form their own group; group headings (Vinyls/Genres/Users) render only when >1 group is non-empty; genre select → `/home/$genreTitle`. One server-fn per group returning lean slices (vinyl `{id,title,name,artist}`, genre `{title,value}`, user `{id,name,image}`), fetch-on-click for full records; palette composes via `Effect.all`; ≥2 chars, ~300ms debounce.
-- **Status UX** — Setting a status lives on the vinyl detail page only; vinyl cards just badge the current status.
-- **Status vocabulary** — `collected`, `wishlist`, `ordered` (existing) plus `favorite` (new). Requires schema + service change.
-- **Collection view** — A user's profile shows a status-filtered collection section (uses existing `getVinylsByStatus`).
+- **Status UX** — Setting a status lives on the vinyl detail page only; vinyl cards just badge the current status. Human picked **variant A** (metadata dropdown) from the ticket 05 prototype.
+- **Status vocabulary** — `collected`, `wishlist`, `ordered`. `favorite` is **not** a status: it's an independent boolean on `user_vinyl`, toggled by a star anywhere a vinyl is displayed (detail page, cards), with a favorites section on profiles. Requires schema + service + query change (ticket 14).
+- **Collection view** — A user's profile shows a status-filtered collection section (uses existing `getVinylsByStatus`) plus a favorites section shown like the other states.
 - **Search engine** — Server-side Postgres search (SQL over ILIKE/tsquery), not client-side match-sorter.
 - **Visual direction** — Monospace font, keep palette, cohesive and easy-to-use, components standardized to one pattern.
 

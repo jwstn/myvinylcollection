@@ -1,7 +1,7 @@
 # Add `favorite` to vinyl status enum
 
 Type: task
-Status: resolved
+Status: resolved (superseded — see 14)
 Blocked by:
 
 ## Question
@@ -19,6 +19,7 @@ AFK where possible; hand the human the precise steps if DB access is needed. Res
 
 ## Resolution notes
 
+- **SUPERSEDED by [14-favorite-boolean-column.md](14-favorite-boolean-column.md)** — the human decided `favorite` is NOT a status. It becomes an independent boolean column on `user_vinyl` (and `status` becomes nullable so a row can exist with only a favorite). The status vocabulary stays `collected | wishlist | ordered`. The type/migration/service work below was a step in that direction but is now superseded by the ticket 14 refactor.
 - `userVinyl.status` is a plain `text` column in Postgres (migration `0003_tidy_luminals.sql`), so Drizzle's `enum` option is type-level only — **no migration is generated** (`pnpm db:generate` → "No schema changes"). The DB already accepts `favorite`; verified via `pg_constraint` (no check constraint on status).
 - Added `favorite` to the schema enum in `src/db/schema.ts`.
 - Single source of truth: `src/db/vinyl-status.ts` exports `VINYL_STATUSES`, `VinylStatus`, and `isVinylStatus`; `src/db/schema.ts` and `src/services/user-vinyl/index.ts` both import from it. Service guard uses `isVinylStatus(status)` instead of a literal `===` check.
