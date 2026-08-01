@@ -7,7 +7,7 @@ import { Database } from "#/services/database";
 import { GenreService } from "#/services/genre";
 import { SentryLive } from "#/services/sentry";
 import { UserService } from "#/services/user";
-import { UserVinylService } from "#/services/user-vinyl";
+import { UserVinylLayer, type UserVinylService } from "#/services/user-vinyl";
 import { VinylLayer, type VinylService } from "#/services/vinyl";
 import { VinylRepoLayer } from "#/services/vinyl/repository";
 
@@ -19,7 +19,7 @@ const serviceLayer: Layer.Layer<ServiceLayer> = Layer.mergeAll(
   CommentService.Live,
   GenreService.Live,
   UserService.Live,
-  UserVinylService.Live,
+  UserVinylLayer,
   SentryLive,
 ).pipe(Layer.provide(Database.Live)) as Layer.Layer<ServiceLayer>;
 
