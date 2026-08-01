@@ -1,4 +1,4 @@
-import { Effect, Schema } from "effect";
+import { Effect, Option, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
 import { UserNotFoundError } from "#/db/errors";
@@ -16,7 +16,8 @@ export class AuthService extends Context.Service<
     readonly signUp: (username: string, email: string, password: string) => Effect.Effect<void, AuthError>;
     readonly signIn: (email: string, password: string, headers: Headers) => Effect.Effect<void, AuthError>;
     readonly signOut: (headers: Headers) => Effect.Effect<void, AuthError>;
-    readonly getSession: (headers: Headers) => Effect.Effect<Session, AuthError>;
+    readonly getSession: (headers: Headers) => Effect.Effect<Option.Option<Session>, GeneralAuthError>;
+    readonly requireSession: (headers: Headers) => Effect.Effect<Session, AuthError>;
     readonly isSessionUser: (userId: string, headers: Headers) => Effect.Effect<boolean, never>;
   }
 >()("myvinylcollection/services/auth/AuthService") {
@@ -74,7 +75,7 @@ export class AuthService extends Context.Service<
       );
 
       const getSession = Effect.fn("Auth.GetSession")(
-        (headers: Headers): Effect.Effect<Session, AuthError> =>
+        (headers: Headers): Effect.Effect<Option.Option<Session>, GeneralAuthError> =>
           Effect.gen(function* () {
             const session = yield* Effect.tryPromise({
               try: () => auth.api.getSession({ headers }),
@@ -85,14 +86,22 @@ export class AuthService extends Context.Service<
                 }),
             });
 
-            if (session === null) {
-              return yield* new UnauthorizedError({
-                message: ErrorMessage.make("Session could not be found!"),
-                cause: new Error("Session is null"),
-              });
-            }
+            return Option.fromNullishOr(session);
+          }),
+      );
 
-            return session;
+      const requireSession = Effect.fn("Auth.RequireSession")(
+        (headers: Headers): Effect.Effect<Session, AuthError> =>
+          Effect.gen(function* () {
+            const session = yield* getSession(headers);
+            return yield* Option.match(session, {
+              onNone: () =>
+                new UnauthorizedError({
+                  message: ErrorMessage.make("Session could not be found!"),
+                  cause: new Error("Session is null"),
+                }),
+              onSome: (session) => Effect.succeed(session),
+            });
           }),
       );
 
@@ -100,11 +109,11 @@ export class AuthService extends Context.Service<
         (userId: string, headers: Headers): Effect.Effect<boolean, never> =>
           Effect.gen(function* () {
             const session = yield* getSession(headers);
-            return userId === session.user.id;
+            return Option.isSome(session) && userId === session.value.user.id;
           }).pipe(Effect.catch(() => Effect.succeed(false))),
       );
 
-      return { signIn, signOut, signUp, getSession, isSessionUser };
+      return { signIn, signOut, signUp, getSession, requireSession, isSessionUser };
     }),
   );
 }

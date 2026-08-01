@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reference 0001 · Trigram search in Drizzle</title>
+    <link rel="stylesheet" href="../assets/lesson.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <p class="kicker">Reference · 0001 · Search backend</p>
+        <h1>Trigram search in Drizzle</h1>
+        <p class="subtitle">
+          From <code>ILIKE '%term%'</code> to a working index + tested service —
+          the whole path as a cheat sheet.
+        </p>
+      </header>
+
+      <h2><span class="secno">1.</span>Why plain <code>ILIKE '%term%'</code> is slow</h2>
+      <p>
+        A normal btree index works by ordered prefixes. A query like
+        <code>WHERE name ILIKE '%beatles%'</code> has a leading wildcard, so the
+        planner cannot seek the index — it must scan every row and test the
+        pattern. That is an O(n) full scan per keystroke.
+      </p>
+      <pre><code>-- btree index is useless for a leading-wildcard search
+WHERE name ILIKE '%beatles%'   -- 'beatles%' would use btree, '%beatles%' cannot</code></pre>
+      <p>
+        <code>ILIKE</code> is the case-insensitive variant of <code>LIKE</code>;
+        <code>%</code> matches any run of characters. (<a
+          href="https://www.postgresql.org/docs/current/functions-matching.html"
+          >Postgres pattern matching docs</a
+        >)
+      </p>
+
+      <h2><span class="secno">2.</span>The fix: trigram + GIN</h2>
+      <p>
+        <code>pg_trgm</code> splits text into overlapping 3-character chunks
+        ("trigrams") and indexes them. <code>LIKE</code>/<code>ILIKE</code>
+        patterns become trigram containment queries, which a GIN index can
+        answer fast. (<a
+          href="https://www.postgresql.org/docs/current/pgtrgm.html"
+          >pg_trgm docs</a
+        >)
+      </p>
+      <table>
+        <tr>
+          <th>Index type</th>
+          <th>Good for</th>
+          <th>Used here</th>
+        </tr>
+        <tr>
+          <td><code>GIN</code> + <code>gin_trgm_ops</code></td>
+          <td>fast lookup / containment (<code>ILIKE '%x%'</code>)</td>
+          <td>yes</td>
+        </tr>
+        <tr>
+          <td><code>GiST</code> + <code>gist_trgm_ops</code></td>
+          <td><code>ORDER BY similarity()</code> / nearest</td>
+          <td>no (app ranks instead)</td>
+        </tr>
+      </table>
+      <p>
+        The index is declared <em>per column</em>. We index
+        <code>vinyl.name</code>, <code>vinyl.artist</code>,
+        <code>vinyl.label</code>, <code>genre.title</code> and
+        <code>user.name</code> — only the fields the contract says are
+        searchable.
+      </p>
+
+      <h2><span class="secno">3.</span>Declaring the index in Drizzle</h2>
+      <p>
+        Drizzle's <code>index()</code> builder takes the method via
+        <code>.using(...)</code> and an operator class via
+        <code>column.op(...)</code>. Verified against this repo:
+        <code>src/db/schema.ts:119</code>.
+      </p>
+      <pre><code>export const vinyl = pgTable(
+  "vinyl",
+  {
+    id: text("id").primaryKey(),
+    name: text("name"),
+    artist: text("artist"),
+    label: text("label"),
+    // …
+  },
+  (table) => ({
+    artistTitleUnique: unique().on(table.artist, table.title),
+    nameSearchIdx: index("vinyl_name_trgm_idx").using("gin", table.name.op("gin_trgm_ops")),
+    artistSearchIdx: index("vinyl_artist_trgm_idx").using("gin", table.artist.op("gin_trgm_ops")),
+    labelSearchIdx: index("vinyl_label_trgm_idx").using("gin", table.label.op("gin_trgm_ops")),
+  }),
+);</code></pre>
+      <ul>
+        <li>
+          A single-column table like <code>user</code> uses the shorter
+          array-callback form: <code>pgTable("user", {…}, (t) => [index(...)])</code>
+        </li>
+        <li>
+          Multi-column tables use the object form <code>(t) =&gt; ({ … })</code>,
+          so named indexes can sit next to <code>unique()</code> constraints.
+        </li>
+        <li>
+          Pick stable, descriptive index names — they land verbatim in SQL and
+          in <code>pg_indexes</code>.
+        </li>
+      </ul>
+
+      <h2><span class="secno">4.</span>The migration gotcha: CREATE EXTENSION</h2>
+      <p>
+        <code>drizzle-kit generate</code> emits the
+        <code>CREATE INDEX … USING gin (… gin_trgm_ops)</code> statements but
+        <strong>not</strong> <code>CREATE EXTENSION pg_trgm</code>. The extension
+        must exist before the index can, so it has to be hand-added to the
+        generated SQL — first statement, with its own
+        <code>--&gt; statement-breakpoint</code>:
+      </p>
+      <pre><code>-- drizzle/0005_warm_tyger_tiger.sql (hand-edited)
+CREATE EXTENSION IF NOT EXISTS pg_trgm;--&gt; statement-breakpoint
+CREATE INDEX "vinyl_name_trgm_idx" ON "vinyl" USING gin ("name" gin_trgm_ops);--&gt; statement-breakpoint
+-- …</code></pre>
+      <p>Then apply with <code>pnpm db:migrate</code> (runs
+      <code>drizzle-kit migrate</code>). Verify the extension and indexes are
+      live before moving on.</p>
+      <pre><code>select indexname from pg_indexes where indexname like '%trgm%';
+select extname from pg_extension where extname = 'pg_trgm';</code></pre>
+
+      <h2><span class="secno">5.</span>Query it: repo does SQL</h2>
+      <p>
+        The repository method owns the SQL — <code>or</code> + <code>ilike</code>
+        across the three searchable vinyl columns. It returns full rows; ranking
+        and shaping are <em>not</em> its job. (See
+        <code>src/services/vinyl/repository.ts:searchVinyls</code>.)
+      </p>
+      <pre><code>const pattern = `%${term}%`;
+db.select().from(vinyl)
+  .where(or(
+    ilike(vinyl.name, pattern),
+    ilike(vinyl.artist, pattern),
+    ilike(vinyl.label, pattern),
+  ))
+  .orderBy(vinyl.name)</code></pre>
+
+      <h2><span class="secno">6.</span>Rank + slice: service does domain</h2>
+      <p>
+        The service sorts rows by <strong>name-weighted ranking</strong> (a name
+        match beats an artist match beats a label match) and maps to a lean
+        slice — only the fields the client needs. This split is what makes the
+        ranking unit-testable with a fake repo. (See
+        <code>src/services/vinyl/index.ts:searchVinyls</code>.)
+      </p>
+      <pre><code>const rank = (v: Vinyl): number => {
+  if (v.name?.toLowerCase().includes(term)) return 0;   // name match
+  if (v.artist?.toLowerCase().includes(term)) return 1; // artist match
+  return 2;                                              // label match
+};
+rows.sort((a, b) =&gt; rank(a) - rank(b))
+  .map(({ id, title, name, artist }) =&gt; ({ id, title, name, artist }));</code></pre>
+
+      <h2><span class="secno">7.</span>Testing the seam</h2>
+      <p>
+        The fake repository injects a <code>VinylRepo</code> layer whose
+        <code>searchVinyls</code> returns fixtures; the service's ranking and
+        slicing are then asserted without touching a database.
+        (<code>src/services/vinyl/vinyl.test.ts</code>, via the
+        <code>testEffect</code> helper.)
+      </p>
+
+      <h2><span class="secno">8.</span>Gotchas</h2>
+      <div class="callout gotcha">
+        <span class="ct-label">Gotcha · short terms are invisible to trigrams</span>
+        <p>
+          Trigram indexes only help once the term is long enough to form
+          trigrams (≥ 3 chars). The UI contract already guards with a
+          ≥ 2-char / ~300ms debounce before calling the server.
+        </p>
+      </div>
+      <div class="callout gotcha">
+        <span class="ct-label">Gotcha · index per column, not per expression</span>
+        <p>
+          <code>ILIKE</code> on one column uses that column's index. We index
+          each searchable column separately; don't expect a single index to
+          serve <code>or()</code> across three columns at once.
+        </p>
+      </div>
+      <div class="callout gotcha">
+        <span class="ct-label">Gotcha · .op() is the operator class</span>
+        <p>
+          <code>table.name.op("gin_trgm_ops")</code> — without it, Drizzle
+          defaults to <code>btree</code> and the trigram index never happens.
+          <code>.using("gin", …)</code> is the method; the op class is the
+          how.
+        </p>
+      </div>
+
+      <footer>
+        <p>
+          Search-backend track · Linked from
+          <a href="../lessons/0001-trigram-index-and-search-seam.html">Lesson 0001</a>
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>

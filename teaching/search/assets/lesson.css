@@ -1,0 +1,228 @@
+/* myvinylcollection teaching workspace — shared lesson stylesheet */
+/* Tufte-inspired: readable serif, quiet margins, ink on paper. */
+
+:root {
+  --paper: #fdfcf8;
+  --ink: #1a1a17;
+  --muted: #6b6a63;
+  --line: #dedbd0;
+  --accent: #8a3324;
+  --accent-soft: #f3e8e2;
+  --code-bg: #f2f1ea;
+  --good: #1f6b3a;
+  --good-bg: #e6f1e9;
+  --bad: #8a2414;
+  --bad-bg: #f8e8e4;
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, "Times New Roman", serif;
+  --mono: "SFMono-Regular", ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 18px; }
+
+body {
+  margin: 0;
+  padding: 3rem 1.25rem 5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  line-height: 1.62;
+}
+
+.wrap {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+/* Header */
+header { margin-bottom: 2.6rem; }
+.kicker {
+  margin: 0 0 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1.02rem;
+  font-style: italic;
+}
+
+/* Body text */
+p { margin: 0 0 1rem; }
+strong { font-weight: 600; }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: #5f2116; }
+
+h2 {
+  margin: 2.6rem 0 0.7rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h2 .secno {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.8em;
+  margin-right: 0.35rem;
+}
+h3 { margin: 1.8rem 0 0.5rem; font-size: 1.02rem; font-weight: 600; }
+
+/* Code */
+code, pre, .mono {
+  font-family: var(--mono);
+  font-size: 0.86em;
+}
+code { background: var(--code-bg); padding: 0.12em 0.32em; border-radius: 3px; }
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  line-height: 1.5;
+  font-size: 0.8rem;
+  margin: 0 0 1.2rem;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+pre .tok-ok  { color: var(--good); }
+pre .tok-bad { color: var(--bad); text-decoration: line-through; text-decoration-color: rgba(138,36,20,.6); }
+
+/* Callouts */
+.callout {
+  border-radius: 4px;
+  padding: 0.85rem 1rem 0.85rem 1.1rem;
+  margin: 0 0 1.2rem;
+  border: 1px solid var(--line);
+  background: #faf9f4;
+}
+.callout .ct-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout.principle { border-left: 3px solid var(--accent); }
+.callout.principle .ct-label { color: var(--accent); }
+.callout.gotcha { border-left: 3px solid var(--bad); }
+.callout.gotcha .ct-label { color: var(--bad); }
+.callout.note { border-left: 3px solid var(--muted); }
+.callout.note .ct-label { color: var(--muted); }
+
+/* Before/after */
+.before-after { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.1rem; margin: 0 0 1.2rem; }
+.before-after h4 { margin: 0 0 0.4rem; font-size: 0.8rem; font-family: var(--mono); }
+.before-after h4 .tag-bad  { color: var(--bad); }
+.before-after h4 .tag-good { color: var(--good); }
+.before-after pre { margin: 0; }
+
+/* Quiz */
+.quiz { margin: 0 0 1.4rem; counter-reset: qi; }
+.quiz-item {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.1rem;
+  background: #fffefb;
+}
+.quiz-item .q {
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+.quiz-item .q .qnum {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.8em;
+  margin-right: 0.4rem;
+}
+.quiz-item .option {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.42rem 0.6rem;
+  margin: 0.3rem 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.quiz-item .option .key {
+  font-family: var(--mono);
+  font-size: 0.78em;
+  color: var(--muted);
+  min-width: 1.2rem;
+}
+.quiz-item .option code { font-size: 0.9em; }
+.quiz-item .option:hover { background: var(--accent-soft); }
+.quiz-item .option.correct {
+  background: var(--good-bg);
+  border-color: var(--good);
+}
+.quiz-item .option.wrong {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+}
+.quiz-item .option.disabled { cursor: default; opacity: 0.75; }
+.quiz-item .option.disabled:hover { background: transparent; }
+.quiz-item .feedback { display: none; margin: 0.55rem 0 0; font-size: 0.92rem; }
+.quiz-item .feedback.visible { display: block; }
+.quiz-item .feedback .fb-true  { color: var(--good); }
+.quiz-item .feedback .fb-false { color: var(--bad); }
+.quiz-score {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: right;
+  margin: 0.4rem 0 0;
+}
+.quiz-score.visible { display: block; }
+
+/* Source / footer */
+.reading { list-style: none; padding: 0; margin: 0 0 1.2rem; }
+.reading li { margin-bottom: 0.6rem; padding-left: 1.2rem; text-indent: -1.2rem; }
+.reading li::before { content: "→"; color: var(--accent); padding-right: 0.45rem; }
+
+.ask {
+  margin-top: 2.6rem;
+  border: 1px dashed var(--accent);
+  border-radius: 6px;
+  background: var(--accent-soft);
+  padding: 0.9rem 1.1rem;
+}
+.ask p { margin: 0; }
+
+footer {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Reference-doc extras */
+table { border-collapse: collapse; margin: 0 0 1.2rem; font-size: 0.92rem; width: 100%; }
+th, td { text-align: left; padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+tr:nth-child(even) td { background: #faf9f4; }
+
+@media print {
+  html { font-size: 11pt; }
+  body { padding: 0; background: #fff; }
+  .quiz-item .option { break-inside: avoid; }
+  a { color: var(--ink); text-decoration: none; }
+}
