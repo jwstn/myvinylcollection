@@ -289,7 +289,7 @@ describe("VinylService", () => {
     testEffect(
       serviceWith(
         fakeRepository({
-          searchVinyls: (term) =>
+          searchVinyls: (_term) =>
             Effect.succeed(
               [
                 vinylFixture({

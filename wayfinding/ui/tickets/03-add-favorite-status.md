@@ -1,7 +1,7 @@
 # Add `favorite` to vinyl status enum
 
 Type: task
-Status:
+Status: resolved
 Blocked by:
 
 ## Question
@@ -16,3 +16,11 @@ Manual work before the status UI can be decided:
 - Confirm `setStatus`/`getStatus`/`getVinylsByStatus`/`removeStatus` work with the new state (run `src/services/vinyl/vinyl.test.ts`? user-vinyl has no tests — note that).
 
 AFK where possible; hand the human the precise steps if DB access is needed. Resolves when the enum, migration, and service all accept `favorite`.
+
+## Resolution notes
+
+- `userVinyl.status` is a plain `text` column in Postgres (migration `0003_tidy_luminals.sql`), so Drizzle's `enum` option is type-level only — **no migration is generated** (`pnpm db:generate` → "No schema changes"). The DB already accepts `favorite`; verified via `pg_constraint` (no check constraint on status).
+- Added `favorite` to the schema enum in `src/db/schema.ts`.
+- Single source of truth: `src/db/vinyl-status.ts` exports `VINYL_STATUSES`, `VinylStatus`, and `isVinylStatus`; `src/db/schema.ts` and `src/services/user-vinyl/index.ts` both import from it. Service guard uses `isVinylStatus(status)` instead of a literal `===` check.
+- Tests: `src/db/vinyl-status.test.ts` (unit tests pinning the vocabulary to the schema enum) and `src/services/user-vinyl/user-vinyl.test.ts` (live-DB smoke: `setStatus`/`getStatus`/`getVinylsByStatus`/`removeStatus` round-trip `favorite` against the real DB, self-cleaning). All unit tests pass.
+- Exported `UserVinylService` as a runtime value (`Service` class) to match the vinyl service pattern, so tests can `yield* UserVinylService`.

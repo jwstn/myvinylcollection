@@ -1,0 +1,88 @@
+import { redirect } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeaders } from "@tanstack/react-start/server";
+import { Effect } from "effect";
+import * as Option from "effect/Option";
+import { z } from "zod";
+import { VINYL_STATUSES } from "#/db/vinyl-status";
+import { effectRuntimeMiddleware } from "#/middleware/effect";
+import { AuthService } from "#/services/auth";
+import { UserVinylService } from "#/services/user-vinyl";
+
+const GetUserVinylStatusSchema = z.object({
+  vinylId: z.string(),
+});
+
+export const getUserVinylStatusFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserVinylStatusSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.getSession(getRequestHeaders());
+        if (Option.isNone(session)) {
+          return null;
+        }
+        return yield* userVinylService.getStatus(session.value.user.id, data.vinylId);
+      }),
+    );
+  });
+
+const SetUserVinylStatusSchema = z.object({
+  vinylId: z.string(),
+  status: z.enum(VINYL_STATUSES),
+});
+
+export const setUserVinylStatusFn = createServerFn({ method: "POST" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(SetUserVinylStatusSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.requireSession(getRequestHeaders());
+        return yield* userVinylService.setStatus(session.user.id, data.vinylId, data.status);
+      }).pipe(Effect.catchTag("UnauthorizedError", () => Effect.die(redirect({ to: "/signin" })))),
+    );
+  });
+
+const RemoveUserVinylStatusSchema = z.object({
+  vinylId: z.string(),
+});
+
+export const removeUserVinylStatusFn = createServerFn({ method: "POST" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(RemoveUserVinylStatusSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.requireSession(getRequestHeaders());
+        return yield* userVinylService.removeStatus(session.user.id, data.vinylId);
+      }).pipe(Effect.catchTag("UnauthorizedError", () => Effect.die(redirect({ to: "/signin" })))),
+    );
+  });
+
+const GetUserVinylsByStatusSchema = z.object({
+  userId: z.string(),
+  status: z.enum(VINYL_STATUSES),
+});
+
+export const getUserVinylsByStatusFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserVinylsByStatusSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const userVinylService = yield* UserVinylService;
+        return yield* userVinylService.getVinylsByStatus(data.userId, data.status);
+      }),
+    );
+  });

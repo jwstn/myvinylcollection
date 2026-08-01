@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 import { bigint, boolean, index, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
+import { VINYL_STATUSES } from "#/db/vinyl-status";
 
 export const user = pgTable(
   "user",
@@ -207,7 +208,7 @@ export const userVinyl = pgTable(
       .notNull()
       .references(() => vinyl.id, { onDelete: "cascade" }),
     status: text("status", {
-      enum: ["collected", "wishlist", "ordered"],
+      enum: VINYL_STATUSES,
     }).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },

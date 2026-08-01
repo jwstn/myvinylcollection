@@ -4,11 +4,10 @@ import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
 import { CouldNotSetUserVinylStatusError, GeneralUserVinylError, UserVinylNotFoundError } from "#/db/errors";
 import { userVinyl } from "#/db/schema";
+import { isVinylStatus, type VinylStatus } from "#/db/vinyl-status";
 import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { ErrorMessage } from "#/services/types";
-
-type VinylStatus = "collected" | "wishlist" | "ordered";
 
 const UserVinylError = Schema.Union([GeneralUserVinylError, UserVinylNotFoundError, CouldNotSetUserVinylStatusError]);
 
@@ -63,7 +62,7 @@ const layer = Layer.effect(
               .where(and(eq(userVinyl.userId, userId), eq(userVinyl.vinylId, vinylId)))
               .limit(1);
             const status = result[0]?.status;
-            if (status === "collected" || status === "wishlist" || status === "ordered") {
+            if (isVinylStatus(status)) {
               return status;
             }
             return null;
@@ -148,5 +147,4 @@ const layer = Layer.effect(
   }),
 );
 
-export type UserVinylService = Service;
-export const UserVinylLayer = layer;
+export { Service as UserVinylService, layer as UserVinylLayer, type UserVinylError };

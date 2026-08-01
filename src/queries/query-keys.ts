@@ -14,6 +14,12 @@ export const queryKeys = {
   user: {
     one: (username: string) => ["user", username] as const,
   },
+  userVinyl: {
+    status: (vinylId: string) => ["userVinyl", "status", vinylId] as const,
+    setStatus: (vinylId: string) => ["userVinyl", "setStatus", vinylId] as const,
+    removeStatus: (vinylId: string) => ["userVinyl", "removeStatus", vinylId] as const,
+    byStatus: (userId: string, status: string) => ["userVinyl", "byStatus", userId, status] as const,
+  },
   session: {
     current: () => ["session"] as const,
   },
