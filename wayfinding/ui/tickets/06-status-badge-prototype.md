@@ -1,7 +1,7 @@
 # Design the status badge on vinyl cards
 
 Type: prototype
-Status:
+Status: resolved
 Blocked by: 04
 
 ## Question
@@ -17,3 +17,10 @@ Design and prototype (via the `/prototype` skill) a badge that:
 - Notes whether the favorite star is togglable directly on the card or only links to the detail page.
 
 Resolves when there's a concrete prototype of the badge, linked as an asset, that the human has reacted to.
+
+## Resolution
+
+- Three card variants prototyped on `/database/vinyl?variant=A|B|C` (inline title chip / sleeve band / footer meta row). Human picked **variant A — inline title chip**, no changes.
+- Folded into `VinylCard` in commit `90a2b7f`: status chip inline next to the album name, favorite star (interactive toggle, auth-gated) in the corner action slot.
+- **New list endpoint**: the query module needs a batch endpoint. Added `UserVinylService.getVinylStates(userId, vinylIds)` (single query via `IN`), `getUserVinylStatesFn` server-fn (anonymous → `[]`), and `queryKeys.userVinyl.states(vinylIds)` / `getUserVinylStatesOptions`. Both `/database/vinyl` and `/home/$genreTitle` fetch one batch per grid and pass state down per card. Detail-page mutations invalidate the `["userVinyl", "states"]` prefix so badges stay fresh.
+- Favorite star toggles directly on the card (`setUserVinylFavoriteFn`), not just a link to the detail page.
