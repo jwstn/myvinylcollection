@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
@@ -39,6 +39,10 @@ interface Interface {
   ) => Effect.Effect<void, CouldNotSetUserVinylFavoriteError>;
   readonly getFavorite: (userId: string, vinylId: string) => Effect.Effect<boolean, UserVinylNotFoundError>;
   readonly getFavoriteVinyls: (userId: string) => Effect.Effect<string[], GeneralUserVinylError>;
+  readonly getVinylStates: (
+    userId: string,
+    vinylIds: string[],
+  ) => Effect.Effect<Array<{ vinylId: string; status: VinylStatus | null; favorite: boolean }>, GeneralUserVinylError>;
 }
 
 class Service extends Context.Service<Service, Interface>()("myvinylcollection/services/user-vinyl/UserVinylService") {}
@@ -287,6 +291,41 @@ const layer = Layer.effect(
         }),
     );
 
+    const getVinylStates = Effect.fn("UserVinyl.GetStates")(
+      (
+        userId: string,
+        vinylIds: string[],
+      ): Effect.Effect<
+        Array<{ vinylId: string; status: VinylStatus | null; favorite: boolean }>,
+        GeneralUserVinylError
+      > =>
+        Effect.tryPromise({
+          try: async () => {
+            if (vinylIds.length === 0) {
+              return [];
+            }
+            const results = await db
+              .select({
+                vinylId: userVinyl.vinylId,
+                status: userVinyl.status,
+                favorite: userVinyl.favorite,
+              })
+              .from(userVinyl)
+              .where(and(eq(userVinyl.userId, userId), inArray(userVinyl.vinylId, vinylIds)));
+            return results.map((r) => ({
+              vinylId: r.vinylId,
+              status: r.status !== null && isVinylStatus(r.status) ? r.status : null,
+              favorite: r.favorite,
+            }));
+          },
+          catch: (cause) =>
+            new GeneralUserVinylError({
+              message: ErrorMessage.make("Could not get user vinyl states"),
+              cause,
+            }),
+        }),
+    );
+
     return Service.of({
       setStatus,
       getStatus,
@@ -295,6 +334,7 @@ const layer = Layer.effect(
       setFavorite,
       getFavorite,
       getFavoriteVinyls,
+      getVinylStates,
     });
   }),
 );

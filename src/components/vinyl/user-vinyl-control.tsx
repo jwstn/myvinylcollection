@@ -13,22 +13,18 @@ import {
   DropdownMenuTrigger,
 } from "#/components/ui/dropdown-menu";
 import { MetadataItem, MetadataLabel, MetadataValue } from "#/components/ui/metadata";
-import { VINYL_STATUSES, type VinylStatus } from "#/db/vinyl-status";
+import { STATUS_LABELS, VINYL_STATUSES, type VinylStatus } from "#/db/vinyl-status";
 import { cn } from "#/lib/utils";
 import { queryKeys } from "#/queries/query-keys";
 import { getSessionOptions } from "#/queries/session/query-options";
 import { getUserVinylFavoriteOptions, getUserVinylStatusOptions } from "#/queries/user-vinyl/query-options";
 import { removeUserVinylStatusFn, setUserVinylFavoriteFn, setUserVinylStatusFn } from "#/queries/user-vinyl/server-fn";
 
-const STATUS_LABELS: Record<VinylStatus, string> = {
-  collected: "Collected",
-  wishlist: "Wishlist",
-  ordered: "Ordered",
-};
-
 type Props = {
   vinylId: string;
 };
+
+const STATES_QUERY_KEY = ["userVinyl", "states"] as const;
 
 // Status dropdown + independent favorite star, rendered as two metadata rows on the vinyl detail page.
 // See wayfinding/ui/tickets/05-status-control-prototype.md (variant A) and 14-favorite-boolean-column.md.
@@ -41,17 +37,26 @@ export function UserVinylControl({ vinylId }: Props) {
   const setStatusMutation = useMutation({
     mutationFn: (status: VinylStatus) => setUserVinylStatusFn({ data: { vinylId, status } }),
     onError: () => toast.error("Could not set status"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.userVinyl.status(vinylId) }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.userVinyl.status(vinylId) });
+      queryClient.invalidateQueries({ queryKey: STATES_QUERY_KEY });
+    },
   });
   const removeStatusMutation = useMutation({
     mutationFn: () => removeUserVinylStatusFn({ data: { vinylId } }),
     onError: () => toast.error("Could not remove status"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.userVinyl.status(vinylId) }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.userVinyl.status(vinylId) });
+      queryClient.invalidateQueries({ queryKey: STATES_QUERY_KEY });
+    },
   });
   const setFavoriteMutation = useMutation({
     mutationFn: (favorite: boolean) => setUserVinylFavoriteFn({ data: { vinylId, favorite } }),
     onError: () => toast.error("Could not update favorite"),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.userVinyl.favorite(vinylId) }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.userVinyl.favorite(vinylId) });
+      queryClient.invalidateQueries({ queryKey: STATES_QUERY_KEY });
+    },
   });
 
   const isLoggedIn = Boolean(sessionData.data?.user);

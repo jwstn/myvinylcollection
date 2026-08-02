@@ -144,3 +144,25 @@ export const getUserFavoriteVinylsFn = createServerFn({ method: "GET" })
       }),
     );
   });
+
+const GetUserVinylStatesSchema = z.object({
+  vinylIds: z.array(z.string()).max(200),
+});
+
+export const getUserVinylStatesFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserVinylStatesSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.getSession(getRequestHeaders());
+        if (Option.isNone(session)) {
+          return [];
+        }
+        return yield* userVinylService.getVinylStates(session.value.user.id, data.vinylIds);
+      }),
+    );
+  });

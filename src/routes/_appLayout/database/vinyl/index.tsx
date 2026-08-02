@@ -6,19 +6,25 @@ import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
 import { buttonVariants } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { VinylCard } from "#/components/vinyl/card";
+import type { Vinyl } from "#/db/types";
 import { cn } from "#/lib/utils";
+import { getUserVinylStatesOptions } from "#/queries/user-vinyl/query-options";
 import { getVinylsOptions } from "#/queries/vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/")({
   loader: ({ context }) =>
-    Sentry.startSpan({ name: "loader /_appLayout/database/", op: "function" }, () =>
-      context.queryClient.ensureQueryData(getVinylsOptions()),
-    ),
+    Sentry.startSpan({ name: "loader /_appLayout/database/", op: "function" }, async () => {
+      await context.queryClient.ensureQueryData(getVinylsOptions());
+      const vinyls = context.queryClient.getQueryData<Vinyl[]>(getVinylsOptions().queryKey) ?? [];
+      await context.queryClient.ensureQueryData(getUserVinylStatesOptions(vinyls.map((vinyl) => vinyl.id)));
+    }),
   component: RouteComponent,
 });
 
 function RouteComponent() {
   const vinylData = useSuspenseQuery(getVinylsOptions());
+  const statesData = useSuspenseQuery(getUserVinylStatesOptions(vinylData.data.map((vinyl) => vinyl.id)));
+  const statesByVinylId = new Map(statesData.data.map((state) => [state.vinylId, state]));
 
   return (
     <div className="container mx-auto">
@@ -43,7 +49,14 @@ function RouteComponent() {
                     params={{ vinylTitle: vinyl.title }}
                     aria-label={`${vinyl.name} by ${vinyl.artist}`}
                   >
-                    <VinylCard name={vinyl.name} artist={vinyl.artist} genre={null} />
+                    <VinylCard
+                      id={vinyl.id}
+                      name={vinyl.name}
+                      artist={vinyl.artist}
+                      genre={null}
+                      status={statesByVinylId.get(vinyl.id)?.status ?? null}
+                      favorite={statesByVinylId.get(vinyl.id)?.favorite ?? false}
+                    />
                   </Link>
                 ),
             )}

@@ -4,6 +4,7 @@ import { queryKeys } from "#/queries/query-keys";
 import {
   getUserFavoriteVinylsFn,
   getUserVinylFavoriteFn,
+  getUserVinylStatesFn,
   getUserVinylStatusFn,
   getUserVinylsByStatusFn,
 } from "#/queries/user-vinyl/server-fn";
@@ -36,6 +37,14 @@ export function getUserFavoriteVinylsOptions(userId: string) {
   return queryOptions({
     queryKey: queryKeys.userVinyl.favorites(userId),
     queryFn: () => getUserFavoriteVinylsFn({ data: { userId } }),
+    staleTime: 5 * 1000,
+  });
+}
+
+export function getUserVinylStatesOptions(vinylIds: string[]) {
+  return queryOptions({
+    queryKey: queryKeys.userVinyl.states(vinylIds),
+    queryFn: () => getUserVinylStatesFn({ data: { vinylIds } }),
     staleTime: 5 * 1000,
   });
 }
