@@ -1,0 +1,4 @@
+.demo-code .slidev-code {
+  --slidev-code-font-size: 9.5px !important;
+  --slidev-code-line-height: 14px !important;
+}
