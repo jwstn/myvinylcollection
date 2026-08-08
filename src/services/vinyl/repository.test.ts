@@ -7,70 +7,7 @@ import type { Vinyl, VinylWithGenre } from "#/db/types";
 import { Database } from "#/services/database";
 import { type RepositoryError, VinylRepo, VinylRepoLayer } from "#/services/vinyl/repository";
 import { testEffect } from "#/test/effect";
-
-function nodeError(message: string, code?: string): Error {
-  return Object.assign(new Error(message), code ? { code } : {});
-}
-
-class Query<T> extends Promise<T> {
-  leftJoin(): this {
-    return this;
-  }
-
-  innerJoin(): this {
-    return this;
-  }
-
-  where(): this {
-    return this;
-  }
-
-  orderBy(): this {
-    return this;
-  }
-}
-
-function query<T>(value: T | Error): Query<T> {
-  return new Query((resolve, reject) => {
-    if (value instanceof Error) {
-      reject(value);
-    } else {
-      resolve(value);
-    }
-  });
-}
-
-function fakeDb(selectResult: () => unknown): {
-  db: PostgresJsDatabase<typeof schema>;
-  selectCalls: () => number;
-  transactionCalls: () => number;
-} {
-  let selectCalls = 0;
-  let transactionCalls = 0;
-  const db = {
-    select() {
-      return {
-        from() {
-          selectCalls += 1;
-          return query(selectResult());
-        },
-      };
-    },
-    async transaction(fn: (tx: unknown) => Promise<unknown>) {
-      transactionCalls += 1;
-      return fn({
-        insert: () => ({
-          values: () => Promise.reject(nodeError("read ECONNRESET", "ECONNRESET")),
-        }),
-      });
-    },
-  };
-  return {
-    db: db as unknown as PostgresJsDatabase<typeof schema>,
-    selectCalls: () => selectCalls,
-    transactionCalls: () => transactionCalls,
-  };
-}
+import { fakeDb, transientError } from "#/test/fake-db";
 
 function vinylFixture(overrides: Partial<Vinyl> = {}): Vinyl {
   return {
@@ -106,12 +43,14 @@ describe("VinylRepository retry behavior", () => {
     (() => {
       let failures = 2;
       return repoLayer(
-        fakeDb(() => {
-          if (failures > 0) {
-            failures -= 1;
-            return nodeError("read ECONNRESET", "ECONNRESET");
-          }
-          return [vinylFixture()];
+        fakeDb({
+          select: () => {
+            if (failures > 0) {
+              failures -= 1;
+              return transientError();
+            }
+            return [vinylFixture()];
+          },
         }).db,
       );
     })(),
@@ -129,12 +68,14 @@ describe("VinylRepository retry behavior", () => {
     (() => {
       let failures = 1;
       return repoLayer(
-        fakeDb(() => {
-          if (failures > 0) {
-            failures -= 1;
-            return nodeError("read ECONNRESET", "ECONNRESET");
-          }
-          return [{ vinyl: vinylFixture(), genre: null }] satisfies VinylWithGenre[];
+        fakeDb({
+          select: () => {
+            if (failures > 0) {
+              failures -= 1;
+              return transientError();
+            }
+            return [{ vinyl: vinylFixture(), genre: null }] satisfies VinylWithGenre[];
+          },
         }).db,
       );
     })(),
@@ -148,7 +89,9 @@ describe("VinylRepository retry behavior", () => {
     }),
   );
 
-  const permanent = fakeDb(() => nodeError("duplicate key value violates unique constraint", undefined));
+  const permanent = fakeDb({
+    select: () => transientError("duplicate key value violates unique constraint", null),
+  });
   testEffect(repoLayer(permanent.db))(
     "fails immediately on a permanent failure without retrying",
     Effect.gen(function* () {
@@ -159,7 +102,7 @@ describe("VinylRepository retry behavior", () => {
     }),
   );
 
-  const create = fakeDb(() => []);
+  const create = fakeDb({ select: () => [] });
   testEffect(repoLayer(create.db))(
     "does not retry create even on a transient database failure",
     Effect.gen(function* () {
@@ -181,7 +124,7 @@ describe("VinylRepository retry behavior", () => {
         )
         .pipe(Effect.exit);
       expect(Exit.isFailure(exit)).toBe(true);
-      expect(create.transactionCalls()).toBe(1);
+      expect(create.writeCalls()).toBe(1);
     }),
   );
 });
