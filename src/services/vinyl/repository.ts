@@ -5,6 +5,7 @@ import * as Layer from "effect/Layer";
 import { comment, genre, user, vinyl, vinylGenre } from "#/db/schema";
 import type { NewVinyl, Vinyl, VinylWithComment, VinylWithGenre } from "#/db/types";
 import { Database } from "#/services/database";
+import { retryTransient } from "#/services/retry";
 
 class RepositoryError extends Schema.TaggedErrorClass<RepositoryError>()(
   "@myvinylcollection/service/vinyl/Repository/RepositoryError",
@@ -31,69 +32,77 @@ const layer = Layer.effect(
     const db = yield* Database;
 
     const findAll = Effect.fn("@myvinylcollection/service/vinyl/Repository/findAll")(function* () {
-      return yield* Effect.tryPromise({
-        try: () => db.select().from(vinyl),
-        catch: (cause) =>
-          new RepositoryError({
-            message: "Failed to query vinyls",
-            cause,
-          }),
-      });
+      return yield* retryTransient(
+        Effect.tryPromise({
+          try: () => db.select().from(vinyl),
+          catch: (cause) =>
+            new RepositoryError({
+              message: "Failed to query vinyls",
+              cause,
+            }),
+        }),
+      );
     });
 
     const findByTitle = Effect.fn("@myvinylcollection/service/vinyl/Repository/findByTitle")(function* (title: string) {
-      return yield* Effect.tryPromise({
-        try: () =>
-          db
-            .select()
-            .from(vinyl)
-            .leftJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
-            .leftJoin(genre, eq(genre.title, vinylGenre.genreId))
-            .where(eq(vinyl.title, title)),
-        catch: (cause) =>
-          new RepositoryError({
-            message: `Failed to find vinyl by title: ${title}`,
-            cause,
-          }),
-      });
+      return yield* retryTransient(
+        Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(vinyl)
+              .leftJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
+              .leftJoin(genre, eq(genre.title, vinylGenre.genreId))
+              .where(eq(vinyl.title, title)),
+          catch: (cause) =>
+            new RepositoryError({
+              message: `Failed to find vinyl by title: ${title}`,
+              cause,
+            }),
+        }),
+      );
     });
 
     const findByGenre = Effect.fn("@myvinylcollection/service/vinyl/Repository/findByGenre")(function* (
       genreTitle: string,
     ) {
-      return yield* Effect.tryPromise({
-        try: () =>
-          db
-            .select()
-            .from(vinyl)
-            .innerJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
-            .innerJoin(genre, eq(genre.title, vinylGenre.genreId))
-            .where(eq(vinylGenre.genreId, genreTitle)),
-        catch: (cause) =>
-          new RepositoryError({
-            message: `Failed to find vinyl by genre: ${genreTitle}`,
-            cause,
-          }),
-      });
+      return yield* retryTransient(
+        Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(vinyl)
+              .innerJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
+              .innerJoin(genre, eq(genre.title, vinylGenre.genreId))
+              .where(eq(vinylGenre.genreId, genreTitle)),
+          catch: (cause) =>
+            new RepositoryError({
+              message: `Failed to find vinyl by genre: ${genreTitle}`,
+              cause,
+            }),
+        }),
+      );
     });
 
     const findWithComments = Effect.fn("@myvinylcollection/service/vinyl/Repository/findWithComments")(function* (
       vinylTitle: string,
     ) {
-      return yield* Effect.tryPromise({
-        try: () =>
-          db
-            .select()
-            .from(comment)
-            .innerJoin(vinyl, eq(comment.vinylId, vinyl.id))
-            .innerJoin(user, eq(comment.userId, user.id))
-            .where(and(eq(vinyl.title, vinylTitle), isNull(comment.deletedAt))),
-        catch: (cause) =>
-          new RepositoryError({
-            message: `Failed to find comments for: ${vinylTitle}`,
-            cause,
-          }),
-      });
+      return yield* retryTransient(
+        Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(comment)
+              .innerJoin(vinyl, eq(comment.vinylId, vinyl.id))
+              .innerJoin(user, eq(comment.userId, user.id))
+              .where(and(eq(vinyl.title, vinylTitle), isNull(comment.deletedAt))),
+          catch: (cause) =>
+            new RepositoryError({
+              message: `Failed to find comments for: ${vinylTitle}`,
+              cause,
+            }),
+        }),
+      );
     });
 
     const create = Effect.fn("@myvinylcollection/service/vinyl/Repository/create")(function* (
@@ -126,19 +135,21 @@ const layer = Layer.effect(
       term: string,
     ) {
       const pattern = `%${term}%`;
-      return yield* Effect.tryPromise({
-        try: () =>
-          db
-            .select()
-            .from(vinyl)
-            .where(or(ilike(vinyl.name, pattern), ilike(vinyl.artist, pattern), ilike(vinyl.label, pattern)))
-            .orderBy(vinyl.name),
-        catch: (cause) =>
-          new RepositoryError({
-            message: `Failed to search vinyls for: ${term}`,
-            cause,
-          }),
-      });
+      return yield* retryTransient(
+        Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(vinyl)
+              .where(or(ilike(vinyl.name, pattern), ilike(vinyl.artist, pattern), ilike(vinyl.label, pattern)))
+              .orderBy(vinyl.name),
+          catch: (cause) =>
+            new RepositoryError({
+              message: `Failed to search vinyls for: ${term}`,
+              cause,
+            }),
+        }),
+      );
     });
 
     return { findAll, findByTitle, findByGenre, findWithComments, create, searchVinyls };
