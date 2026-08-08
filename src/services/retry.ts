@@ -59,13 +59,19 @@ export function isTransientCause(cause: unknown): boolean {
 
 const transientRetrySchedule = Schedule.exponential("200 millis", 2).pipe(Schedule.jittered, Schedule.take(3));
 
+export const tightTransientRetrySchedule = Schedule.exponential("50 millis", 2).pipe(
+  Schedule.jittered,
+  Schedule.take(2),
+);
+
 export function retryTransient<A, E extends { readonly cause: unknown }>(
   effect: Effect.Effect<A, E>,
+  schedule: Schedule.Schedule<unknown, unknown, never, never> = transientRetrySchedule,
 ): Effect.Effect<A, E> {
   return effect.pipe(
     Effect.retry({
       while: (error) => isTransientCause(error.cause),
-      schedule: transientRetrySchedule,
+      schedule,
     }),
   );
 }
