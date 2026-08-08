@@ -35,25 +35,18 @@ const TRANSIENT_MESSAGE_FRAGMENTS = [
   "end of file",
   "pool destroyed",
   "getaddrinfo",
-  "econnreset",
-  "econnrefused",
-  "etimedout",
-  "enotfound",
-  "eai_again",
-  "epipe",
+  ...[...TRANSIENT_CODES].map((code) => code.toLowerCase()),
 ];
 
 function isTransientError(error: Error): boolean {
-  const code = "code" in error ? (error as { code?: unknown }).code : undefined;
-  if (typeof code === "string" && TRANSIENT_CODES.has(code)) return true;
+  if ("code" in error && typeof error.code === "string" && TRANSIENT_CODES.has(error.code)) {
+    return true;
+  }
   const message = error.message.toLowerCase();
   return TRANSIENT_MESSAGE_FRAGMENTS.some((fragment) => message.includes(fragment));
 }
 
 export function isTransientCause(cause: unknown): boolean {
-  if (cause instanceof AggregateError) {
-    return cause.errors.some((error) => isTransientCause(error));
-  }
   const seen = new Set<unknown>();
   let current: unknown = cause;
   while (current instanceof Error && !seen.has(current)) {
@@ -64,7 +57,7 @@ export function isTransientCause(cause: unknown): boolean {
   return false;
 }
 
-export const transientRetrySchedule = Schedule.exponential("200 millis", 2).pipe(Schedule.take(3));
+const transientRetrySchedule = Schedule.exponential("200 millis", 2).pipe(Schedule.jittered, Schedule.take(3));
 
 export function retryTransient<A, E extends { readonly cause: unknown }>(
   effect: Effect.Effect<A, E>,
