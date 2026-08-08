@@ -4,9 +4,11 @@
 
 **Blocked by:** 01 — Transient-failure classifier + shared retry policy
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Session read operations retry on a transient failure and succeed once the underlying service recovers.
-- [ ] A tighter retry policy (fewer attempts, shorter backoff) than the database service tickets keeps added per-request latency bounded.
-- [ ] Real auth failures never retry — no-session, bad-credentials, and expired-session outcomes fail through unchanged.
-- [ ] Tests exercise the session paths against a layer that fails transiently then recovers, using the repo's Effect test helpers.
+- [x] Session read operations retry on a transient failure and succeed once the underlying service recovers.
+- [x] A tighter retry policy (fewer attempts, shorter backoff) than the database service tickets keeps added per-request latency bounded.
+- [x] Real auth failures never retry — no-session, bad-credentials, and expired-session outcomes fail through unchanged.
+- [x] Tests exercise the session paths against a layer that fails transiently then recovers, using the repo's Effect test helpers.
+
+**Commit:** `64fd88a` — retry auth session reads on transient failures with a tighter policy
