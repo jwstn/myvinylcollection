@@ -7,6 +7,7 @@ import { genre } from "#/db/schema";
 import type { Genre } from "#/db/types";
 import { GenreId } from "#/services/branded";
 import { Database } from "#/services/database";
+import { retryTransient } from "#/services/retry";
 import { ErrorMessage } from "#/services/types";
 
 const GenreError = Schema.Union([GeneralGenreError, GenreNotFoundError, GenreCouldNotBeCreatedError]);
@@ -29,39 +30,45 @@ export class GenreService extends Context.Service<
 
       const getGenre = Effect.fn("Genre.getGenre")(
         (genreTitle: string): Effect.Effect<Genre[], GenreNotFoundError> =>
-          Effect.tryPromise({
-            try: () => db.select().from(genre).where(eq(genre.title, genreTitle)),
-            catch: (cause) =>
-              new GenreNotFoundError({
-                id: GenreId.make(genreTitle),
-                message: ErrorMessage.make("Genre could not be found!"),
-                cause,
-              }),
-          }),
+          retryTransient(
+            Effect.tryPromise({
+              try: () => db.select().from(genre).where(eq(genre.title, genreTitle)),
+              catch: (cause) =>
+                new GenreNotFoundError({
+                  id: GenreId.make(genreTitle),
+                  message: ErrorMessage.make("Genre could not be found!"),
+                  cause,
+                }),
+            }),
+          ),
       );
 
       const getTop5Genre = Effect.fn("Genre.getTop5Genre")(
         (): Effect.Effect<Genre[], GeneralGenreError> =>
-          Effect.tryPromise({
-            try: () => db.select().from(genre).limit(5),
-            catch: (cause) =>
-              new GeneralGenreError({
-                message: ErrorMessage.make("Could not query top 5 genre"),
-                cause,
-              }),
-          }),
+          retryTransient(
+            Effect.tryPromise({
+              try: () => db.select().from(genre).limit(5),
+              catch: (cause) =>
+                new GeneralGenreError({
+                  message: ErrorMessage.make("Could not query top 5 genre"),
+                  cause,
+                }),
+            }),
+          ),
       );
 
       const getGenres = Effect.fn("Genre.getGenres")(
         (): Effect.Effect<Genre[], GeneralGenreError> =>
-          Effect.tryPromise({
-            try: () => db.select().from(genre),
-            catch: (cause) =>
-              new GeneralGenreError({
-                message: ErrorMessage.make("Could not query Genre"),
-                cause,
-              }),
-          }),
+          retryTransient(
+            Effect.tryPromise({
+              try: () => db.select().from(genre),
+              catch: (cause) =>
+                new GeneralGenreError({
+                  message: ErrorMessage.make("Could not query Genre"),
+                  cause,
+                }),
+            }),
+          ),
       );
 
       const createGenre = Effect.fn("Genre.createGenre")(

@@ -8,6 +8,7 @@ import type { User } from "#/db/types";
 import { UserId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { UnauthorizedError } from "#/services/errors";
+import { retryTransient } from "#/services/retry";
 import { ErrorMessage } from "#/services/types";
 
 const UserError = Schema.Union([UnauthorizedError, UserNotFoundError, CouldNotUpdateUser]);
@@ -32,15 +33,17 @@ export class UserService extends Context.Service<
 
       const getUser = Effect.fn("User.GetUser")(
         (username: string): Effect.Effect<User[], UserNotFoundError> =>
-          Effect.tryPromise({
-            try: () => db.select().from(user).where(eq(user.name, username)),
-            catch: (cause) =>
-              new UserNotFoundError({
-                id: UserId.make(username),
-                message: ErrorMessage.make(`Could not find user by name: ${username}`),
-                cause,
-              }),
-          }),
+          retryTransient(
+            Effect.tryPromise({
+              try: () => db.select().from(user).where(eq(user.name, username)),
+              catch: (cause) =>
+                new UserNotFoundError({
+                  id: UserId.make(username),
+                  message: ErrorMessage.make(`Could not find user by name: ${username}`),
+                  cause,
+                }),
+            }),
+          ),
       );
 
       const updateUser = Effect.fn("User.UpdateUser")(

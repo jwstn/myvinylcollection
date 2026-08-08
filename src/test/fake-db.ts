@@ -25,6 +25,14 @@ class Query<T> extends Promise<T> {
   onConflictDoUpdate(): this {
     return this;
   }
+
+  onConflictDoNothing(): this {
+    return this;
+  }
+
+  returning(): this {
+    return this;
+  }
 }
 
 function query<T>(value: T | Error): Query<T> {
