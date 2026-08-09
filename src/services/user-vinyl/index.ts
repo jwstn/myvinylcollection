@@ -12,7 +12,7 @@ import { userVinyl } from "#/db/schema";
 import { isVinylStatus, type VinylStatus } from "#/db/vinyl-status";
 import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
-import { retryTransient } from "#/services/retry";
+import { transientRetry } from "#/services/retry";
 import { ErrorMessage } from "#/services/types";
 
 const UserVinylError = Schema.Union([
@@ -76,7 +76,7 @@ const layer = Layer.effect(
 
     const getStatus = Effect.fn("UserVinyl.GetStatus")(
       (userId: string, vinylId: string): Effect.Effect<VinylStatus | null, UserVinylNotFoundError> =>
-        retryTransient(
+        Effect.retry(
           Effect.tryPromise({
             try: async () => {
               const result = await db
@@ -98,12 +98,13 @@ const layer = Layer.effect(
                 cause,
               }),
           }),
+          transientRetry,
         ),
     );
 
     const getVinylsByStatus = Effect.fn("UserVinyl.GetByStatus")(
       (userId: string, status: VinylStatus): Effect.Effect<string[], GeneralUserVinylError> =>
-        retryTransient(
+        Effect.retry(
           Effect.tryPromise({
             try: async () => {
               const results = await db
@@ -118,6 +119,7 @@ const layer = Layer.effect(
                 cause,
               }),
           }),
+          transientRetry,
         ),
     );
 
@@ -259,7 +261,7 @@ const layer = Layer.effect(
 
     const getFavorite = Effect.fn("UserVinyl.GetFavorite")(
       (userId: string, vinylId: string): Effect.Effect<boolean, UserVinylNotFoundError> =>
-        retryTransient(
+        Effect.retry(
           Effect.tryPromise({
             try: async () => {
               const result = await db
@@ -277,12 +279,13 @@ const layer = Layer.effect(
                 cause,
               }),
           }),
+          transientRetry,
         ),
     );
 
     const getFavoriteVinyls = Effect.fn("UserVinyl.GetFavoriteVinyls")(
       (userId: string): Effect.Effect<string[], GeneralUserVinylError> =>
-        retryTransient(
+        Effect.retry(
           Effect.tryPromise({
             try: async () => {
               const results = await db
@@ -297,6 +300,7 @@ const layer = Layer.effect(
                 cause,
               }),
           }),
+          transientRetry,
         ),
     );
 
@@ -308,7 +312,7 @@ const layer = Layer.effect(
         Array<{ vinylId: string; status: VinylStatus | null; favorite: boolean }>,
         GeneralUserVinylError
       > =>
-        retryTransient(
+        Effect.retry(
           Effect.tryPromise({
             try: async () => {
               if (vinylIds.length === 0) {
@@ -334,6 +338,7 @@ const layer = Layer.effect(
                 cause,
               }),
           }),
+          transientRetry,
         ),
     );
 

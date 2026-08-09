@@ -1,4 +1,4 @@
-import { Effect, Schedule } from "effect";
+import { type Effect, Schedule } from "effect";
 
 const TRANSIENT_CODES = new Set([
   "ECONNRESET",
@@ -59,19 +59,13 @@ export function isTransientCause(cause: unknown): boolean {
 
 const transientRetrySchedule = Schedule.exponential("200 millis", 2).pipe(Schedule.jittered, Schedule.take(3));
 
-export const tightTransientRetrySchedule = Schedule.exponential("50 millis", 2).pipe(
-  Schedule.jittered,
-  Schedule.take(2),
-);
+const tightTransientRetrySchedule = Schedule.exponential("50 millis", 2).pipe(Schedule.jittered, Schedule.take(2));
 
-export function retryTransient<A, E extends { readonly cause: unknown }>(
-  effect: Effect.Effect<A, E>,
-  schedule: Schedule.Schedule<unknown, unknown, never, never> = transientRetrySchedule,
-): Effect.Effect<A, E> {
-  return effect.pipe(
-    Effect.retry({
-      while: (error) => isTransientCause(error.cause),
-      schedule,
-    }),
-  );
-}
+const makeTransientRetry = (schedule: Schedule.Schedule<unknown, unknown, never, never>) =>
+  ({
+    while: (error: { readonly cause: unknown }) => isTransientCause(error.cause),
+    schedule,
+  }) satisfies Effect.Retry.Options<{ readonly cause: unknown }>;
+
+export const transientRetry = makeTransientRetry(transientRetrySchedule);
+export const tightTransientRetry = makeTransientRetry(tightTransientRetrySchedule);

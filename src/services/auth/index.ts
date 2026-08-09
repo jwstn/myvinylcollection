@@ -5,7 +5,7 @@ import { UserNotFoundError } from "#/db/errors";
 import { auth } from "#/lib/auth";
 import type { Session } from "#/services/auth/types";
 import { CouldNotCreateUserError, GeneralAuthError, UnauthorizedError } from "#/services/errors";
-import { retryTransient, tightTransientRetrySchedule } from "#/services/retry";
+import { tightTransientRetry } from "#/services/retry";
 import { ErrorMessage } from "#/services/types";
 
 const AuthError = Schema.Union([UnauthorizedError, CouldNotCreateUserError, UserNotFoundError, GeneralAuthError]);
@@ -78,7 +78,7 @@ export class AuthService extends Context.Service<
       const getSession = Effect.fn("Auth.GetSession")(
         (headers: Headers): Effect.Effect<Option.Option<Session>, GeneralAuthError> =>
           Effect.gen(function* () {
-            const session = yield* retryTransient(
+            const session = yield* Effect.retry(
               Effect.tryPromise({
                 try: () => auth.api.getSession({ headers }),
                 catch: (cause) =>
@@ -87,7 +87,7 @@ export class AuthService extends Context.Service<
                     cause,
                   }),
               }),
-              tightTransientRetrySchedule,
+              tightTransientRetry,
             );
 
             return Option.fromNullishOr(session);

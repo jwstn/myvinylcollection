@@ -1,7 +1,7 @@
 import { Cause, Effect, Exit, Fiber, Option } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect, it } from "vitest";
-import { isTransientCause, retryTransient } from "#/services/retry";
+import { isTransientCause, transientRetry } from "#/services/retry";
 import { testEffect } from "#/test/effect";
 
 function nodeError(message: string, code?: string): Error {
@@ -79,12 +79,12 @@ describe("isTransientCause", () => {
   });
 });
 
-describe("retryTransient", () => {
+describe("transientRetry", () => {
   testEffect(TestClock.layer())(
     "succeeds after transient failures once the cause recovers",
     Effect.gen(function* () {
       const { effect, attempts } = failingEffect(nodeError("read ECONNRESET", "ECONNRESET"), 2);
-      const fiber = yield* retryTransient(effect).pipe(Effect.forkDetach);
+      const fiber = yield* Effect.retry(effect, transientRetry).pipe(Effect.forkDetach);
       const result = yield* advanceUntilDone(fiber);
       expect(result).toBe("recovered");
       expect(attempts()).toBe(3);
@@ -95,7 +95,7 @@ describe("retryTransient", () => {
     "does not retry permanent failures",
     Effect.gen(function* () {
       const { effect, attempts } = failingEffect(new Error("invalid input syntax for type integer"), Infinity);
-      const exit = yield* retryTransient(effect).pipe(Effect.exit);
+      const exit = yield* Effect.retry(effect, transientRetry).pipe(Effect.exit);
       expect(Exit.isFailure(exit)).toBe(true);
       expect(attempts()).toBe(1);
     }),
@@ -105,7 +105,7 @@ describe("retryTransient", () => {
     "propagates the last failure once retries are exhausted",
     Effect.gen(function* () {
       const { effect, attempts } = failingEffect(nodeError("connect ECONNREFUSED", "ECONNREFUSED"), Infinity);
-      const fiber = yield* retryTransient(effect).pipe(Effect.forkDetach);
+      const fiber = yield* Effect.retry(effect, transientRetry).pipe(Effect.forkDetach);
       const exit = yield* advanceUntilDone(fiber).pipe(Effect.exit);
       expect(Exit.isFailure(exit)).toBe(true);
       expect(attempts()).toBe(4);
@@ -121,7 +121,7 @@ describe("retryTransient", () => {
     "is interruptible while waiting on a retry backoff",
     Effect.gen(function* () {
       const { effect } = failingEffect(nodeError("read ECONNRESET", "ECONNRESET"), Infinity);
-      const fiber = yield* retryTransient(effect).pipe(Effect.forkDetach);
+      const fiber = yield* Effect.retry(effect, transientRetry).pipe(Effect.forkDetach);
       yield* TestClock.adjust("100 millis");
       yield* Fiber.interrupt(fiber);
       const exit = yield* Fiber.join(fiber).pipe(Effect.exit);

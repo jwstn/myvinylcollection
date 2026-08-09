@@ -5,7 +5,7 @@ import * as Layer from "effect/Layer";
 import { comment, genre, user, vinyl, vinylGenre } from "#/db/schema";
 import type { NewVinyl, Vinyl, VinylWithComment, VinylWithGenre } from "#/db/types";
 import { Database } from "#/services/database";
-import { retryTransient } from "#/services/retry";
+import { transientRetry } from "#/services/retry";
 
 class RepositoryError extends Schema.TaggedErrorClass<RepositoryError>()(
   "@myvinylcollection/service/vinyl/Repository/RepositoryError",
@@ -32,7 +32,7 @@ const layer = Layer.effect(
     const db = yield* Database;
 
     const findAll = Effect.fn("@myvinylcollection/service/vinyl/Repository/findAll")(function* () {
-      return yield* retryTransient(
+      return yield* Effect.retry(
         Effect.tryPromise({
           try: () => db.select().from(vinyl),
           catch: (cause) =>
@@ -41,11 +41,12 @@ const layer = Layer.effect(
               cause,
             }),
         }),
+        transientRetry,
       );
     });
 
     const findByTitle = Effect.fn("@myvinylcollection/service/vinyl/Repository/findByTitle")(function* (title: string) {
-      return yield* retryTransient(
+      return yield* Effect.retry(
         Effect.tryPromise({
           try: () =>
             db
@@ -60,13 +61,14 @@ const layer = Layer.effect(
               cause,
             }),
         }),
+        transientRetry,
       );
     });
 
     const findByGenre = Effect.fn("@myvinylcollection/service/vinyl/Repository/findByGenre")(function* (
       genreTitle: string,
     ) {
-      return yield* retryTransient(
+      return yield* Effect.retry(
         Effect.tryPromise({
           try: () =>
             db
@@ -81,13 +83,14 @@ const layer = Layer.effect(
               cause,
             }),
         }),
+        transientRetry,
       );
     });
 
     const findWithComments = Effect.fn("@myvinylcollection/service/vinyl/Repository/findWithComments")(function* (
       vinylTitle: string,
     ) {
-      return yield* retryTransient(
+      return yield* Effect.retry(
         Effect.tryPromise({
           try: () =>
             db
@@ -102,6 +105,7 @@ const layer = Layer.effect(
               cause,
             }),
         }),
+        transientRetry,
       );
     });
 
@@ -135,7 +139,7 @@ const layer = Layer.effect(
       term: string,
     ) {
       const pattern = `%${term}%`;
-      return yield* retryTransient(
+      return yield* Effect.retry(
         Effect.tryPromise({
           try: () =>
             db
@@ -149,6 +153,7 @@ const layer = Layer.effect(
               cause,
             }),
         }),
+        transientRetry,
       );
     });
 
