@@ -4,9 +4,11 @@
 
 **Blocked by:** 01 — Transient-failure classifier + shared retry policy
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Each user-vinyl and comment read operation retries on a transient database failure and succeeds once the database recovers.
-- [ ] A permanent failure on any of those reads still fails immediately, surfaced as the existing domain error.
-- [ ] Status/favorite writes and comment writes never retry; their failure behavior is unchanged.
-- [ ] Tests exercise the read paths against a layer that fails transiently then recovers, using the repo's Effect test helpers.
+- [x] Each user-vinyl and comment read operation retries on a transient database failure and succeeds once the database recovers.
+- [x] A permanent failure on any of those reads still fails immediately, surfaced as the existing domain error.
+- [x] Status/favorite writes and comment writes never retry; their failure behavior is unchanged.
+- [x] Tests exercise the read paths against a layer that fails transiently then recovers, using the repo's Effect test helpers.
+
+**Commit:** `75027af` — retry user-vinyl reads on transient database failures

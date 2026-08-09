@@ -4,9 +4,11 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] A pure, unit-tested classifier distinguishes transient causes (connection reset, connection terminated, pool timeout) from permanent ones, matching the postgres client's actual error surface used in this repo.
-- [ ] A shared retry helper applies exponential backoff with jitter, a bounded attempt count, and interrupts cleanly on fiber interruption.
-- [ ] The helper retries only when the classifier marks the failure transient; permanent failures surface immediately, unmodified.
-- [ ] Tests use the repo's existing Effect test helpers; the classifier's behavior is verified against realistic transient and permanent causes.
+- [x] A pure, unit-tested classifier distinguishes transient causes (connection reset, connection terminated, pool timeout) from permanent ones, matching the postgres client's actual error surface used in this repo.
+- [x] A shared retry helper applies exponential backoff with jitter, a bounded attempt count, and interrupts cleanly on fiber interruption.
+- [x] The helper retries only when the classifier marks the failure transient; permanent failures surface immediately, unmodified.
+- [x] Tests use the repo's existing Effect test helpers; the classifier's behavior is verified against realistic transient and permanent causes.
+
+**Commits:** `3fbad80` (add transient-failure retry helper for effect services), `dfeb2e3` (restore jitter and make retry tests deterministic with TestClock)
