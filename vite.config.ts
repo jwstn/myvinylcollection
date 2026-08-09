@@ -28,7 +28,7 @@ const config = defineConfig({
       presets: [reactCompilerPreset()],
     }),
     sentryTanstackStart({
-      org: "jwstn-99",
+      org: "jwstn",
       project: "myvinylcollection",
       authToken: process.env.SENTRY_AUTH_TOKEN!,
     }),
