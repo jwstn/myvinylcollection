@@ -3,6 +3,7 @@ import type { VinylStatus } from "#/db/vinyl-status";
 import { queryKeys } from "#/queries/query-keys";
 import {
   getUserFavoriteVinylsFn,
+  getUserProfileCollectionFn,
   getUserVinylFavoriteFn,
   getUserVinylStatesFn,
   getUserVinylStatusFn,
@@ -37,6 +38,14 @@ export function getUserFavoriteVinylsOptions(userId: string) {
   return queryOptions({
     queryKey: queryKeys.userVinyl.favorites(userId),
     queryFn: () => getUserFavoriteVinylsFn({ data: { userId } }),
+    staleTime: 5 * 1000,
+  });
+}
+
+export function getUserProfileCollectionOptions(userId: string) {
+  return queryOptions({
+    queryKey: queryKeys.userVinyl.profileCollection(userId),
+    queryFn: () => getUserProfileCollectionFn({ data: { userId } }),
     staleTime: 5 * 1000,
   });
 }

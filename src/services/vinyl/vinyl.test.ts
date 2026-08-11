@@ -142,7 +142,7 @@ describe("VinylService", () => {
       "returns vinyl with genres when found via join",
       Effect.gen(function* () {
         const svc = yield* VinylService;
-        const result = yield* svc.getVinyl("Abbey Road");
+        const result = yield* svc.getVinylByTitle("Abbey Road");
         expect(result).toHaveLength(1);
         expect(result[0].genre).toEqual(["Rock", "Pop"]);
       }),
@@ -158,7 +158,7 @@ describe("VinylService", () => {
       "returns a vinyl without genres from the left join",
       Effect.gen(function* () {
         const svc = yield* VinylService;
-        const result = yield* svc.getVinyl("Abbey Road");
+        const result = yield* svc.getVinylByTitle("Abbey Road");
         expect(result).toHaveLength(1);
         expect(result[0].genre).toEqual([]);
       }),
@@ -174,7 +174,7 @@ describe("VinylService", () => {
       "returns empty array when vinyl not found anywhere",
       Effect.gen(function* () {
         const svc = yield* VinylService;
-        const result = yield* svc.getVinyl("Nonexistent");
+        const result = yield* svc.getVinylByTitle("Nonexistent");
         expect(result).toEqual([]);
       }),
     );
@@ -197,7 +197,7 @@ describe("VinylService", () => {
       "deduplicates genres",
       Effect.gen(function* () {
         const svc = yield* VinylService;
-        const result = yield* svc.getVinyl("Test");
+        const result = yield* svc.getVinylByTitle("Test");
         expect(result[0].genre).toEqual(["Rock", "Pop"]);
       }),
     );

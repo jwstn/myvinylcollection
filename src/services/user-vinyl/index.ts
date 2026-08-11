@@ -14,6 +14,7 @@ import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { transientRetry } from "#/services/retry";
 import { ErrorMessage } from "#/services/types";
+import { type VinylError, VinylService, type VinylWithGenres } from "#/services/vinyl";
 
 const UserVinylError = Schema.Union([
   GeneralUserVinylError,
@@ -32,6 +33,10 @@ interface Interface {
   ) => Effect.Effect<void, CouldNotSetUserVinylStatusError>;
   readonly getStatus: (userId: string, vinylId: string) => Effect.Effect<VinylStatus | null, UserVinylNotFoundError>;
   readonly getVinylsByStatus: (userId: string, status: VinylStatus) => Effect.Effect<string[], GeneralUserVinylError>;
+  readonly getVinylCollectionByStatus: (
+    userId: string,
+    status: VinylStatus,
+  ) => Effect.Effect<VinylWithGenres[], VinylError | GeneralUserVinylError, VinylService>;
   readonly removeStatus: (userId: string, vinylId: string) => Effect.Effect<void, UserVinylNotFoundError>;
   readonly setFavorite: (
     userId: string,
@@ -121,6 +126,20 @@ const layer = Layer.effect(
           }),
           transientRetry,
         ),
+    );
+
+    const getVinylCollectionByStatus = Effect.fn("UserVinyl.GetVinylCollectionByStatus")(
+      (
+        userId: string,
+        status: VinylStatus,
+      ): Effect.Effect<VinylWithGenres[], VinylError | GeneralUserVinylError, VinylService> =>
+        Effect.gen(function* () {
+          const vinylService = yield* VinylService;
+
+          const vinylIds = yield* getVinylsByStatus(userId, status);
+          const vinyls = yield* Effect.all(vinylIds.map((vinylId) => vinylService.getVinylById(vinylId)));
+          return vinyls.flat();
+        }),
     );
 
     const removeStatus = Effect.fn("UserVinyl.RemoveStatus")(
@@ -346,6 +365,7 @@ const layer = Layer.effect(
       setStatus,
       getStatus,
       getVinylsByStatus,
+      getVinylCollectionByStatus,
       removeStatus,
       setFavorite,
       getFavorite,

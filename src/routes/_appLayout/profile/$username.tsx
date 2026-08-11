@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { EditIcon, InfoIcon } from "lucide-react";
+import { ProfileCollection } from "#/components/profile/collection";
 import { buttonVariants } from "#/components/ui/button";
 import {
   ContentBoxGroup,
@@ -9,14 +10,20 @@ import {
   ContentBoxGroupContent,
   ContentBoxGroupText,
 } from "#/components/ui/content-box";
+import type { User } from "#/db/types";
 import { getUserQueryOptions } from "#/queries/user/query-options";
+import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
-  loader: ({ context, params }) => {
-    Sentry.startSpan({ name: "loader /_appLayout/profile/$username", op: "function" }, () => {
-      return context.queryClient.ensureQueryData(getUserQueryOptions(params.username));
-    });
-  },
+  loader: ({ context, params }) =>
+    Sentry.startSpan({ name: "loader /_appLayout/profile/$username", op: "function" }, async () => {
+      const userOptions = getUserQueryOptions(params.username);
+      await context.queryClient.ensureQueryData(userOptions);
+      const [user] = context.queryClient.getQueryData<User[]>(userOptions.queryKey) ?? [];
+      if (user) {
+        await context.queryClient.ensureQueryData(getUserProfileCollectionOptions(user.id));
+      }
+    }),
   component: RouteComponent,
 });
 
@@ -66,6 +73,8 @@ function RouteComponent() {
         </ContentBoxGroupAddon>
         <ContentBoxGroupContent>dasdas</ContentBoxGroupContent>
       </ContentBoxGroup>
+
+      <ProfileCollection owner={user} />
 
       <Outlet />
     </div>

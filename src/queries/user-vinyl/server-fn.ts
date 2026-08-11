@@ -145,6 +145,23 @@ export const getUserFavoriteVinylsFn = createServerFn({ method: "GET" })
     );
   });
 
+const GetUserProfileCollectionSchema = z.object({
+  userId: z.string(),
+  status: z.string(),
+});
+
+export const getUserProfileCollectionFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserProfileCollectionSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const userVinylService = yield* UserVinylService;
+        return yield* userVinylService.getProfileCollectionByUserName(data.userId, data.status);
+      }),
+    );
+  });
+
 const GetUserVinylStatesSchema = z.object({
   vinylIds: z.array(z.string()).max(200),
 });

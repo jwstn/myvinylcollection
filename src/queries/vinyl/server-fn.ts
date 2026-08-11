@@ -57,7 +57,7 @@ export const getVinyl = createServerFn({ method: "GET" })
     return await context.runEffect(
       Effect.gen(function* () {
         const vinylService = yield* VinylService;
-        return yield* vinylService.getVinyl(data.title);
+        return yield* vinylService.getVinylByTitle(data.title);
       }),
     );
   });

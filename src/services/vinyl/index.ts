@@ -8,7 +8,7 @@ import { CommentsNotFoundError, CreateError, GeneralError, NotFoundError } from 
 import { VinylRepo } from "#/services/vinyl/repository";
 import type { CreateVinylInput } from "#/services/vinyl/types";
 
-type VinylWithGenres = Vinyl & { genre: string[] };
+export type VinylWithGenres = Vinyl & { genre: string[] };
 
 function deduplicateGenres(rows: VinylWithGenre[]): VinylWithGenres[] {
   if (rows.length === 0) return [];
@@ -16,10 +16,11 @@ function deduplicateGenres(rows: VinylWithGenre[]): VinylWithGenres[] {
   return [{ ...rows[0].vinyl, genre: genreNames }];
 }
 
-type VinylError = GeneralError | NotFoundError | CommentsNotFoundError | CreateError;
+export type VinylError = GeneralError | NotFoundError | CommentsNotFoundError | CreateError;
 
 interface Interface {
-  readonly getVinyl: (title: string) => Effect.Effect<VinylWithGenres[], NotFoundError>;
+  readonly getVinylByTitle: (title: string) => Effect.Effect<VinylWithGenres[], NotFoundError>;
+  readonly getVinylById: (id: string) => Effect.Effect<VinylWithGenres[], NotFoundError>;
   readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralError>;
   readonly getVinylBasedOnGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], NotFoundError>;
   readonly getVinylWithComment: (vinylTitle: string) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>;
@@ -47,7 +48,24 @@ const layer = Layer.effect(
         ),
     );
 
-    const getVinyl = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinyl")(
+    const getVinylById = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylById")(
+      (id: string): Effect.Effect<VinylWithGenres[], NotFoundError> =>
+        Effect.gen(function* () {
+          const rows = yield* repo.findById(id);
+          return deduplicateGenres(rows);
+        }).pipe(
+          Effect.mapError(
+            (cause) =>
+              new NotFoundError({
+                id: VinylTitle.make(title),
+                cause,
+                message: ErrorMessage.make(`Error trying to find Vinyl: ${title}`),
+              }),
+          ),
+        ),
+    );
+
+    const getVinylByTitle = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylByTitle")(
       (title: string): Effect.Effect<VinylWithGenres[], NotFoundError> =>
         Effect.gen(function* () {
           const rows = yield* repo.findByTitle(title);
@@ -149,7 +167,8 @@ const layer = Layer.effect(
     );
 
     return Service.of({
-      getVinyl,
+      getVinylByTitle,
+      getVinylById,
       getVinyls,
       getVinylBasedOnGenre,
       getVinylWithComment,
@@ -159,4 +178,4 @@ const layer = Layer.effect(
   }),
 );
 
-export { Service as VinylService, layer as VinylLayer, type VinylWithGenre, type VinylError };
+export { Service as VinylService, layer as VinylLayer, type VinylWithGenre };
