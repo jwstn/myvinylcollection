@@ -1,14 +1,11 @@
 ---
-theme: default
+theme: bricks
 title: Why Effect
 info: |
   Why Effect — TypeScript types your data. Effect types your program.
 class: text-left
 mdc: true
-transition: fade-out
----
-
----
+transition: slide-up
 layout: cover
 ---
 
@@ -16,7 +13,18 @@ layout: cover
 
 TypeScript types your **data**. Effect types your **program**.
 
-The five problems plain TypeScript can't solve well — and what Effect does about them.
+---
+layout: section
+---
+
+# What I'm going to talk about today
+
+::right::
+
+- Five problems plain TypeScript can't solve well — and what Effect does about them.
+
+- *this is not a pitch, just a comparison
+
 
 ---
 
@@ -44,9 +52,13 @@ TypeScript is silent about all of it. Effect makes the type system describe the 
 -->
 
 ---
+layout: section
+---
 
 # The five things plain TypeScript is bad at
 
+
+::right::
 1. **Failure** — `throw` is invisible to the compiler
 2. **Time & retries** — you re-implement them by hand, every project
 3. **Dependencies** — not expressible in the type system
@@ -74,32 +86,38 @@ async function chargeCard(user: User, amount: number) {
 - You find out what can fail at **2am in the logs**, not at compile time
 
 ---
+layout: items
+cols: 2
+class: text-left! grid-cols-2
+---
 
 # 1 · What Effect does: errors become values
+
+::items::
 
 ```ts
 class ChargeError extends Data.TaggedError("ChargeError")<{...}> {}
 class UserNotFound extends Data.TaggedError("UserNotFound")<{...}> {}
 const charge = (user: User, amount: number) =>   Effect.gen(function* () {...})
-
 // the CALLER sees the exact error union — the compiler forces a decision:
 // -> Effect<Receipt, ChargeError | UserNotFound, CardProcessor>
-const checkout = (user: User, amount: number) =>  Effect.gen(function* () {
-    yield* charge(user, amount).pipe(
-      Effect.catchTag("ChargeError", (err) =>
-        Effect.fail(new ChargeError({... })),
-      ),
-      Effect.catchTag("UserNotFound", () =>
-        Effect.fail(new UserNotFound({ ... })),
-      ),
+const checkout = Effect.fnUntraced((user: User, amount: number) => 
+    Effect.gen(function* () {
+        yield* charge(user, amount).pipe(
+            Effect.catchTag("ChargeError", (err) =>
+                Effect.fail(new ChargeError({... })),
+            ),
+            Effect.catchTag("UserNotFound", () =>
+                Effect.fail(new UserNotFound({ ... })),
+            ),
+        )
     )
-})
+)    
 ```
 
 - **The compiler knows** every error `charge` can produce — and refuses to let you ignore it
 - `Effect.catchTag("...")` matches errors by `_tag` — no `instanceof` chains, and the compiler tells you if a tag is unhandled
-- Errors are **data** → they can be `retry`ed, `timeout`ed, logged, serialized
-- No `try/catch` anywhere — failure is just a value flowing through the type
+
 
 <!--
 - The two error classes are `Data.TaggedError` — they carry a `_tag` field that lets
@@ -108,6 +126,79 @@ const checkout = (user: User, amount: number) =>  Effect.gen(function* () {
   `checkout` is forced to handle both before the effect type allows it to return.
 - The compiler checks exhaustively: add a third error to `charge`, and `checkout`
   stops compiling until you handle it. With `instanceof` nothing would change.
+-->
+
+
+---
+layout: items
+cols: 2
+class: text-left!
+---
+
+# 1 · What Effect does: errors become values
+
+::items::
+
+```ts
+class ChargeError extends Data.TaggedError("ChargeError")<{...}> {}
+class UserNotFound extends Data.TaggedError("UserNotFound")<{...}> {}
+const charge = (user: User, amount: number) =>   Effect.gen(function* () {...})
+// the CALLER sees the exact error union — the compiler forces a decision:
+// -> Effect<Receipt, ChargeError | UserNotFound, CardProcessor>
+const checkout = Effect.fnUntraced((user: User, amount: number) => 
+    Effect.gen(function* () {
+        yield* charge(user, amount).pipe(
+            Effect.catchTag("ChargeError", (err) =>
+                Effect.fail(new ChargeError({... })),
+            ),
+            Effect.catchTag("UserNotFound", () =>
+                Effect.fail(new UserNotFound({ ... })),
+            ),
+        )
+    )
+)    
+```
+
+- Errors are **data** → they can be `retry`ed, `timeout`ed, logged, serialized
+- No `try/catch` anywhere — failure is just a value flowing through the type
+
+---
+
+# 2 · Time & retries
+
+
+```ts
+// hand-rolled: timeout + retry + backoff, rebuilt (badly) in every project:
+// -> Promise<string>
+async function fetchWithRetry(url: string) {
+  for (let attempt = 0; ; attempt++) {
+    const controller = new AbortController()   // 1. timeout wiring, per attempt
+    const timer = setTimeout(() => controller.abort(), 5_000)
+    try {
+      const res = await fetch(url, { signal: controller.signal })
+      clearTimeout(timer)
+      if (res.ok) return await res.text()
+    } catch {
+      // 2. this catches the abort TOO — a timeout looks like a failure
+    }
+    await sleep(100 * 2 ** attempt)            // 3. backoff: 100ms, 200ms, 400ms...
+  }
+}
+```
+
+- `Promise` has **no timeout, no retry, no backoff** — those are yours to write
+- The backoff (`100 * 2 ** attempt`) doubles on each try — and nothing stops this loop from going **forever**
+
+<!--
+Walk the loop with the presenter:
+- the backoff is "100ms × 2^attempt": 100ms, 200ms, 400ms, 800ms — it doubles each retry.
+- the loop has NO upper bound on attempts: if the server stays down, this retries
+  forever, sleeping longer and longer between tries.
+- the catch() also swallows the AbortController's abort(): a timeout and a real
+  failure are indistinguishable here — you can't even decide whether to retry.
+- if fetch() throws before clearTimeout runs, the timer leaks.
+Each of these is a real production bug, and the plain-TS version can't tell you
+any of them exist.
 -->
 
 ---
@@ -133,8 +224,6 @@ async function fetchWithRetry(url: string) {
 }
 ```
 
-- `Promise` has **no timeout, no retry, no backoff** — those are yours to write
-- The backoff (`100 * 2 ** attempt`) doubles on each try — and nothing stops this loop from going **forever**
 - The `catch` swallows **both** real errors and our own `abort` — you can't tell them apart
 - None of it composes — want "timeout the whole retry loop"? Rewrite it
 
@@ -150,20 +239,20 @@ Each of these is a real production bug, and the plain-TS version can't tell you
 any of them exist.
 -->
 
+
 ---
 
 # 2 · What Effect does: time is a combinator
 
+
 ```ts
 // -> Effect<string>
 const getPage = Effect.tryPromise(() => fetch(url).then((r) => r.text()))
-
 // exponential backoff — capped: 100ms, 200ms, 400ms, max 3 retries
 const schedule = Schedule.max([
   Schedule.exponential("100 millis"),
   Schedule.recurs(3),
 ])
-
 // the attempts: 1 call + 3 retries, backoff between each:
 //   req1 ─[≤5s]─✗ ─100ms→ req2 ─[≤5s]─✗ ─200ms→ req3 ─[≤5s]─✗ ─400ms→ req4 ─[≤5s]─✗ give up
 //   └─────────────────────────────── whole loop capped at 15s ───────────────────────────────┘
@@ -176,6 +265,48 @@ const robust = getPage.pipe(
 
 - Timeouts, retries, backoff, and repetition are **composable primitives**
 - `Schedule.exponential` alone retries **forever** — `Schedule.recurs(3)` puts a cap on it
+
+<!--
+Answer the two questions this slide raises:
+- "Does it retry forever?" — Schedule.exponential alone WOULD retry forever. We cap it
+  with Schedule.recurs(3): at most 3 retries, even though the backoff keeps growing.
+  Schedule.max means "both constraints must hold" (never more than 3, never skip the
+  growing delay).
+- "Why two timeouts?" — the inner Effect.timeout("5 seconds") caps ONE attempt: a
+  request that hangs 5s is aborted and becomes retry material. The outer
+  Effect.timeout("15 seconds") caps the ENTIRE sequence, wall-clock, including the
+  backoff sleeps. It's a RACE: whichever constraint is hit first wins.
+  - If the schedule burns its 3 retries before 15s → the effect fails with the last error.
+  - If 15s comes first → the effect is interrupted and the schedule is abandoned
+    mid-flight (it does NOT get to finish its remaining attempts). Worst case the
+    sequence needs 4 × 5s + (0.1 + 0.2 + 0.4)s = 20.7s, so the cap fires first.
+  That is the composition the plain-TS loop can't do — adding "give up after 15s"
+  there meant rewriting the loop.
+-->
+
+---
+
+# 2 · What Effect does: time is a combinator
+
+
+```ts
+// -> Effect<string>
+const getPage = Effect.tryPromise(() => fetch(url).then((r) => r.text()))
+// exponential backoff — capped: 100ms, 200ms, 400ms, max 3 retries
+const schedule = Schedule.max([
+  Schedule.exponential("100 millis"),
+  Schedule.recurs(3),
+])
+// the attempts: 1 call + 3 retries, backoff between each:
+//   req1 ─[≤5s]─✗ ─100ms→ req2 ─[≤5s]─✗ ─200ms→ req3 ─[≤5s]─✗ ─400ms→ req4 ─[≤5s]─✗ give up
+//   └─────────────────────────────── whole loop capped at 15s ───────────────────────────────┘
+const robust = getPage.pipe(
+  Effect.timeout("5 seconds"),  // cap EACH attempt at 5s
+  Effect.retry(schedule),       // retry max 3×, with backoff
+  Effect.timeout("15 seconds"), // cap the WHOLE retry loop at 15s
+)
+```
+
 - Two timeouts, two jobs: the inner one kills a single hanging attempt, the outer one kills the whole retry sequence
 - Cancellation actually stops the underlying work (no leaked timers)
 
@@ -346,18 +477,16 @@ const results = Effect.all(urls.map(fetchText), {
 TypeScript removed `undefined` chaos at the type level.
 Effect does the same for the **rest** of the program:
 
-| your program | plain TypeScript | Effect |
+|  | plain TypeScript | Effect |
 | --- | --- | --- |
 | data | typed | typed |
 | failure | untyped chaos | typed values |
 | time & retries | hand-rolled | combinators |
 | dependencies | globals / threading | typed requirements |
 | cleanup | trust the developer | owned by the effect |
-| concurrency | wild west | structured fibers |
+| concurrency | hard to implement yourself | structured fibers |
 
 Correctness moves from **runtime discipline** → **compile-time guarantee**.
-
----
 
 ---
 class: demo-code
@@ -414,8 +543,6 @@ and the hand-rolled backoff maps to one Schedule.
 -->
 
 ---
-
----
 class: demo-code
 ---
 
@@ -467,6 +594,12 @@ Walk the parallels with the previous slide:
 -->
 
 ---
+layout: quote
+---
+
+# TypeScript describes your *data*. Effect describes the *whole program*.
+
+---
 
 # Where it fits
 
@@ -475,7 +608,7 @@ Walk the parallels with the previous slide:
 - The cost: a real learning curve, unfamiliar signatures for a week
 - The payoff: one vocabulary for everything, and dramatically simpler tests
 
-## One more thing — the ecosystem (just the names)
+## One more thing — the ecosystem
 
 `@effect/sql` · `@effect/schema` · `@effect/platform` (http) · Redis · Kafka · RPC · Cluster
 
@@ -483,18 +616,13 @@ They all share the **same error / DI / observability model** — typed errors, d
 
 ---
 
-# The one-liner
-
-> TypeScript makes **data** honest.
-> Effect makes the **whole program** honest.
-
-Try it on one error-prone function in your codebase.
-Compile-time honesty is addictive.
-
----
-
 # Thank you
 
-Questions? Feedback?
+## Questions? Feedback? 
 
-Slides: `teaching/effect-presentation/` · run with `pnpm dev`
+**Let's talk!**
+
+Contact me at: 
+
+- github.com/jwstn
+- @jwstn.bsky.social
