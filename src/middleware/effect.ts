@@ -15,7 +15,7 @@ export type ServiceLayer = AuthService | VinylService | CommentService | GenreSe
 
 const serviceLayer: Layer.Layer<ServiceLayer> = Layer.mergeAll(
   AuthService.Live,
-  VinylLayer.pipe(Layer.provide(VinylRepoLayer)),
+  VinylLayer.pipe(Layer.provide(VinylRepoLayer), Layer.provide(Database.Live)),
   CommentService.Live,
   GenreService.Live,
   UserService.Live,

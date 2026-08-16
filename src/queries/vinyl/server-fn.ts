@@ -13,8 +13,8 @@ const CreateVinylSchema = z.object({
   artist: z.string(),
   productLabel: z.string(),
   description: z.string(),
-  releaseDate: z.string(),
-  recordDate: z.string(),
+  releaseDate: z.coerce.date(),
+  recordDate: z.coerce.date(),
   genre: z.array(z.object({ title: z.string(), value: z.string() })),
   tracklist: z.array(z.object({ title: z.string() })),
 });
@@ -46,18 +46,34 @@ export const getVinyls = createServerFn({ method: "GET" })
     );
   });
 
-const GetVinylSchema = z.object({
+const GetVinylByTitleSchema = z.object({
   title: z.string(),
 });
 
-export const getVinyl = createServerFn({ method: "GET" })
+export const getVinylByTitle = createServerFn({ method: "GET" })
   .middleware([effectRuntimeMiddleware])
-  .validator(GetVinylSchema)
+  .validator(GetVinylByTitleSchema)
   .handler(async ({ data, context }) => {
     return await context.runEffect(
       Effect.gen(function* () {
         const vinylService = yield* VinylService;
         return yield* vinylService.getVinylByTitle(data.title);
+      }),
+    );
+  });
+
+const GetVinylByIdSchema = z.object({
+  id: z.string(),
+});
+
+export const getVinylById = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetVinylByIdSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const vinylService = yield* VinylService;
+        return yield* vinylService.getVinylById(data.id);
       }),
     );
   });

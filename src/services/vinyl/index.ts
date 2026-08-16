@@ -1,8 +1,11 @@
+import { eq, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
+import { genre, vinyl, vinylGenre } from "#/db/schema";
 import type { Vinyl, VinylSearchResult, VinylWithComment, VinylWithGenre } from "#/db/types";
 import { VinylTitle } from "#/services/branded";
+import { Database } from "#/services/database";
 import { ErrorMessage } from "#/services/types";
 import { CommentsNotFoundError, CreateError, GeneralError, NotFoundError } from "#/services/vinyl/errors";
 import { VinylRepo } from "#/services/vinyl/repository";
@@ -10,17 +13,11 @@ import type { CreateVinylInput } from "#/services/vinyl/types";
 
 export type VinylWithGenres = Vinyl & { genre: string[] };
 
-function deduplicateGenres(rows: VinylWithGenre[]): VinylWithGenres[] {
-  if (rows.length === 0) return [];
-  const genreNames = [...new Set(rows.flatMap(({ genre }) => (genre ? [genre.value] : [])))];
-  return [{ ...rows[0].vinyl, genre: genreNames }];
-}
-
 export type VinylError = GeneralError | NotFoundError | CommentsNotFoundError | CreateError;
 
 interface Interface {
-  readonly getVinylByTitle: (title: string) => Effect.Effect<VinylWithGenres[], NotFoundError>;
-  readonly getVinylById: (id: string) => Effect.Effect<VinylWithGenres[], NotFoundError>;
+  readonly getVinylByTitle: (title: string) => Effect.Effect<VinylWithGenres, NotFoundError>;
+  readonly getVinylById: (id: string) => Effect.Effect<VinylWithGenres, NotFoundError>;
   readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralError>;
   readonly getVinylBasedOnGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], NotFoundError>;
   readonly getVinylWithComment: (vinylTitle: string) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>;
@@ -33,6 +30,7 @@ class Service extends Context.Service<Service, Interface>()("@myvinylcollection/
 const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
+    const db = yield* Database;
     const repo = yield* VinylRepo;
 
     const getVinyls = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinyls")(
@@ -49,37 +47,51 @@ const layer = Layer.effect(
     );
 
     const getVinylById = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylById")(
-      (id: string): Effect.Effect<VinylWithGenres[], NotFoundError> =>
-        Effect.gen(function* () {
-          const rows = yield* repo.findById(id);
-          return deduplicateGenres(rows);
-        }).pipe(
-          Effect.mapError(
-            (cause) =>
-              new NotFoundError({
-                id: VinylTitle.make(title),
-                cause,
-                message: ErrorMessage.make(`Error trying to find Vinyl: ${title}`),
-              }),
-          ),
-        ),
+      (id: string): Effect.Effect<VinylWithGenres, NotFoundError> => {
+        return Effect.tryPromise({
+          try: () =>
+            db
+              .select({
+                vinyl,
+                genres: sql<string[]>`array_agg(${genre.value})`,
+              })
+              .from(vinyl)
+              .leftJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
+              .leftJoin(genre, eq(genre.title, vinylGenre.genreId))
+              .where(eq(vinyl.id, id))
+              .groupBy(vinyl.id),
+          catch: (cause) =>
+            new NotFoundError({
+              id: VinylTitle.make(id),
+              cause,
+              message: ErrorMessage.make(`Error trying to find Vinyl: ${id}`),
+            }),
+        }).pipe(Effect.map((rows) => rows.flatMap((r) => ({ ...r.vinyl, genre: r.genres }))[0]));
+      },
     );
 
     const getVinylByTitle = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylByTitle")(
-      (title: string): Effect.Effect<VinylWithGenres[], NotFoundError> =>
-        Effect.gen(function* () {
-          const rows = yield* repo.findByTitle(title);
-          return deduplicateGenres(rows);
-        }).pipe(
-          Effect.mapError(
-            (cause) =>
-              new NotFoundError({
-                id: VinylTitle.make(title),
-                cause,
-                message: ErrorMessage.make(`Error trying to find Vinyl: ${title}`),
-              }),
-          ),
-        ),
+      (title: string): Effect.Effect<VinylWithGenres, NotFoundError> => {
+        return Effect.tryPromise({
+          try: () =>
+            db
+              .select({
+                vinyl,
+                genres: sql<string[]>`array_agg(${genre.value})`,
+              })
+              .from(vinyl)
+              .leftJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
+              .leftJoin(genre, eq(genre.title, vinylGenre.genreId))
+              .where(eq(vinyl.title, title))
+              .groupBy(vinyl.id),
+          catch: (cause) =>
+            new NotFoundError({
+              id: VinylTitle.make(title),
+              cause,
+              message: ErrorMessage.make(`Error trying to find Vinyl: ${title}`),
+            }),
+        }).pipe(Effect.map((rows) => rows.flatMap((r) => ({ ...r.vinyl, genre: r.genres }))[0]));
+      },
     );
 
     const getVinylBasedOnGenre = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylBasedOnGenre")(
@@ -118,28 +130,39 @@ const layer = Layer.effect(
           const recordDateMs = input.recordDate.getTime();
           const newVinylId = crypto.randomUUID();
 
-          yield* repo.create(
-            {
-              id: newVinylId,
-              title: input.title,
-              artist: input.artist,
-              label: input.productLabel,
-              description: input.description,
-              releaseDate: releaseDateMs,
-              recordDate: recordDateMs,
-              tracklist: input.tracklist,
+          const genreIds = input.genre.map((g) => g.title);
+
+          yield* Effect.tryPromise({
+            try: () => {
+              return db.transaction(async (tx) => {
+                await tx.insert(vinyl).values({
+                  id: newVinylId,
+                  title: input.title,
+                  artist: input.artist,
+                  label: input.productLabel,
+                  description: input.description,
+                  releaseDate: releaseDateMs,
+                  recordDate: recordDateMs,
+                  tracklist: input.tracklist,
+                });
+
+                if (genreIds.length > 0) {
+                  await tx.insert(vinylGenre).values(
+                    genreIds.map((genreId) => ({
+                      vinylId: newVinylId,
+                      genreId,
+                    })),
+                  );
+                }
+              });
             },
-            input.genre.map((g) => g.title),
-          );
-        }).pipe(
-          Effect.mapError(
-            (cause) =>
+            catch: (cause) =>
               new CreateError({
                 message: ErrorMessage.make("Failed to create vinyl"),
                 cause,
               }),
-          ),
-        ),
+          });
+        }),
     );
 
     const searchVinyls = Effect.fn("@myvinylcollection/service/vinyl/VinylService/searchVinyls")(
@@ -178,4 +201,4 @@ const layer = Layer.effect(
   }),
 );
 
-export { Service as VinylService, layer as VinylLayer, type VinylWithGenre };
+export { layer as VinylLayer, Service as VinylService, type VinylWithGenre };

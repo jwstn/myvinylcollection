@@ -17,7 +17,6 @@ export function formatDate(date: Date | undefined) {
     year: "numeric",
   }).format(date);
 }
-
 export function isValidDate(date: Date | undefined) {
   if (!date) {
     return false;

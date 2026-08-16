@@ -17,8 +17,6 @@ class RepositoryError extends Schema.TaggedErrorClass<RepositoryError>()(
 
 interface Interface {
   readonly findAll: () => Effect.Effect<Vinyl[], RepositoryError>;
-  readonly findByTitle: (title: string) => Effect.Effect<VinylWithGenre[], RepositoryError>;
-  readonly findById: (id: string) => Effect.Effect<VinylWithGenre[], RepositoryError>;
   readonly findByGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], RepositoryError>;
   readonly findWithComments: (vinylTitle: string) => Effect.Effect<VinylWithComment[], RepositoryError>;
   readonly create: (input: NewVinyl, genreIds: string[]) => Effect.Effect<void, RepositoryError>;
@@ -39,46 +37,6 @@ const layer = Layer.effect(
           catch: (cause) =>
             new RepositoryError({
               message: "Failed to query vinyls",
-              cause,
-            }),
-        }),
-        transientRetry,
-      );
-    });
-
-    const findById = Effect.fn("@myvinylcollection/service/vinyl/Repository/findById")(function* (id: string) {
-      return yield* Effect.retry(
-        Effect.tryPromise({
-          try: () =>
-            db
-              .select()
-              .from(vinyl)
-              .leftJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
-              .leftJoin(genre, eq(genre.title, vinylGenre.genreId))
-              .where(eq(vinyl.id, id)),
-          catch: (cause) =>
-            new RepositoryError({
-              message: `Failed to find vinyl by id: ${id}`,
-              cause,
-            }),
-        }),
-        transientRetry,
-      );
-    });
-
-    const findByTitle = Effect.fn("@myvinylcollection/service/vinyl/Repository/findByTitle")(function* (title: string) {
-      return yield* Effect.retry(
-        Effect.tryPromise({
-          try: () =>
-            db
-              .select()
-              .from(vinyl)
-              .leftJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
-              .leftJoin(genre, eq(genre.title, vinylGenre.genreId))
-              .where(eq(vinyl.title, title)),
-          catch: (cause) =>
-            new RepositoryError({
-              message: `Failed to find vinyl by title: ${title}`,
               cause,
             }),
         }),
@@ -178,18 +136,16 @@ const layer = Layer.effect(
       );
     });
 
-    return { findAll, findById, findByTitle, findByGenre, findWithComments, create, searchVinyls };
+    return { findAll, findByGenre, findWithComments, create, searchVinyls };
   }),
 );
 
 const testLayer: Layer.Layer<Repository> = Layer.succeed(Repository, {
   findAll: () => Effect.die("not stubbed"),
-  findByTitle: () => Effect.die("not stubbed"),
-  findById: () => Effect.die("not stubbed"),
   findByGenre: () => Effect.die("not stubbed"),
   findWithComments: () => Effect.die("not stubbed"),
   create: () => Effect.die("not stubbed"),
   searchVinyls: () => Effect.die("not stubbed"),
 });
 
-export { Repository as VinylRepo, RepositoryError, layer as VinylRepoLayer, testLayer as VinylRepoTestLayer };
+export { layer as VinylRepoLayer, Repository as VinylRepo, RepositoryError, testLayer as VinylRepoTestLayer };

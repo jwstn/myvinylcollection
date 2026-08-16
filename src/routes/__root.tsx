@@ -5,7 +5,6 @@ import { createRootRouteWithContext, HeadContent, Scripts } from "@tanstack/reac
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect } from "react";
-import { CommandMenu } from "#/components/command-menu";
 import { StatusAnnouncer } from "#/components/status-announcer";
 import { Toaster } from "#/components/ui/sonner";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
@@ -117,7 +116,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           <HeadContent />
         </head>
         <body className="w-dvw h-dvh">
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             {/*<ThemeHotkey />*/}
             <StatusAnnouncer />
             {/*<CommandMenu />*/}

@@ -1,11 +1,25 @@
 import { queryOptions } from "@tanstack/react-query";
 import { queryKeys } from "#/queries/query-keys";
-import { getCommentsForVinylFn, getVinyl, getVinyls, getVinylsBasedOnGenre } from "#/queries/vinyl/server-fn";
+import {
+  getCommentsForVinylFn,
+  getVinylById,
+  getVinylByTitle,
+  getVinyls,
+  getVinylsBasedOnGenre,
+} from "#/queries/vinyl/server-fn";
 
-export function getVinylOptions(title: string) {
+export function getVinylByTitleOptions(title: string) {
   return queryOptions({
     queryKey: queryKeys.vinyl.one(title),
-    queryFn: () => getVinyl({ data: { title } }),
+    queryFn: () => getVinylByTitle({ data: { title } }),
+    staleTime: 5 * 1000,
+  });
+}
+
+export function getVinylByIdOptions(id: string) {
+  return queryOptions({
+    queryKey: queryKeys.vinyl.one(id),
+    queryFn: () => getVinylById({ data: { id } }),
     staleTime: 5 * 1000,
   });
 }

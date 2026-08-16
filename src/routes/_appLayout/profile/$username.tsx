@@ -2,7 +2,6 @@ import * as Sentry from "@sentry/tanstackstart-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { EditIcon, InfoIcon } from "lucide-react";
-import { ProfileCollection } from "#/components/profile/collection";
 import { buttonVariants } from "#/components/ui/button";
 import {
   ContentBoxGroup,
@@ -10,7 +9,6 @@ import {
   ContentBoxGroupContent,
   ContentBoxGroupText,
 } from "#/components/ui/content-box";
-import type { User } from "#/db/types";
 import { getUserQueryOptions } from "#/queries/user/query-options";
 import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
 
@@ -73,8 +71,6 @@ function RouteComponent() {
         </ContentBoxGroupAddon>
         <ContentBoxGroupContent>dasdas</ContentBoxGroupContent>
       </ContentBoxGroup>
-
-      <ProfileCollection owner={user} />
 
       <Outlet />
     </div>

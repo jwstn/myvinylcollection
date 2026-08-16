@@ -35,14 +35,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#
 import { UserVinylControl } from "#/components/vinyl/user-vinyl-control";
 import { cn, formatDate } from "#/lib/utils";
 import { queryKeys } from "#/queries/query-keys";
-import { getCommentsForVinylOptions, getVinylOptions } from "#/queries/vinyl/query-options";
+import { getCommentsForVinylOptions, getVinylByTitleOptions } from "#/queries/vinyl/query-options";
 import { commentOnVinylFn } from "#/queries/vinyl/server-fn";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
     Sentry.startSpan({ name: "loader /_appLayout/database/vinyl/$vinylTitle", op: "function" }, () =>
       Promise.all([
-        context.queryClient.ensureQueryData(getVinylOptions(params.vinylTitle)),
+        context.queryClient.ensureQueryData(getVinylByTitleOptions(params.vinylTitle)),
         context.queryClient.ensureQueryData(getCommentsForVinylOptions(params.vinylTitle)),
       ]),
     ),
@@ -57,7 +57,7 @@ const formSchema = z.object({
 function RouteComponent() {
   const { vinylTitle } = Route.useParams();
   const queryClient = useQueryClient();
-  const vinylData = useSuspenseQuery(getVinylOptions(vinylTitle));
+  const vinylData = useSuspenseQuery(getVinylByTitleOptions(vinylTitle));
   const commentsData = useSuspenseQuery(getCommentsForVinylOptions(vinylTitle));
 
   const form = useForm({
@@ -70,7 +70,7 @@ function RouteComponent() {
     onSubmit: async ({ value }) => {
       const response = await commentOnVinylFn({
         data: {
-          vinylId: vinylData.data[0].id,
+          vinylId: vinylData.data.id,
           comment: value.comment,
         },
       });
@@ -97,80 +97,76 @@ function RouteComponent() {
   return (
     <div className="size-full md:max-w-2xl lg:max-w-4xl">
       <Card className="border-none bg-background shadow-none">
-        {vinylData.data.map((vinyl) => (
-          <Fragment key={vinyl.id}>
-            <CardHeader className="px-0">
-              <Metadata>
-                <MetadataItem>
-                  <DiscAlbumIcon />
-                  <MetadataLabel>Name</MetadataLabel>
-                  <MetadataValue>{vinyl.name}</MetadataValue>
-                </MetadataItem>
-                <MetadataItem>
-                  <UserIcon />
-                  <MetadataLabel>Artist</MetadataLabel>
-                  <MetadataValue>{vinyl.artist}</MetadataValue>
-                </MetadataItem>
-                {vinyl.genre.length > 0 && (
-                  <MetadataItem>
-                    <UserIcon />
-                    <MetadataLabel>Genre</MetadataLabel>
-                    <MetadataValue className="gap-0">
-                      {vinyl.genre.map((genre) => {
-                        return (
-                          <Fragment key={genre}>
-                            <span>{genre}</span>
-                            <span className="last:hidden pr-2">,</span>
-                          </Fragment>
-                        );
-                      })}
-                    </MetadataValue>
-                  </MetadataItem>
-                )}
-                <MetadataItem>
-                  <TagIcon />
-                  <MetadataLabel>Label</MetadataLabel>
-                  <MetadataValue>{vinyl.label}</MetadataValue>
-                </MetadataItem>
-                <MetadataItem>
-                  <CalendarCheckIcon />
-                  <MetadataLabel>Release Date</MetadataLabel>
-                  <MetadataValue>{formatDate(new Date(vinyl.releaseDate))}</MetadataValue>
-                </MetadataItem>
-                <MetadataItem>
-                  <CalendarCogIcon />
-                  <MetadataLabel>Record Datea</MetadataLabel>
-                  <MetadataValue>{formatDate(new Date(vinyl.recordDate))}</MetadataValue>
-                </MetadataItem>
-                <UserVinylControl vinylId={vinyl.id} />
-              </Metadata>
-            </CardHeader>
-            <CardContent className="px-0">
+        <CardHeader className="px-0">
+          <Metadata>
+            <MetadataItem>
+              <DiscAlbumIcon />
+              <MetadataLabel>Name</MetadataLabel>
+              <MetadataValue>{vinylData.data.name}</MetadataValue>
+            </MetadataItem>
+            <MetadataItem>
+              <UserIcon />
+              <MetadataLabel>Artist</MetadataLabel>
+              <MetadataValue>{vinylData.data.artist}</MetadataValue>
+            </MetadataItem>
+            {vinylData.data.genre.length > 0 && (
               <MetadataItem>
-                <TextIcon />
-                <MetadataValue>{vinyl.description}</MetadataValue>
+                <UserIcon />
+                <MetadataLabel>Genre</MetadataLabel>
+                <MetadataValue className="gap-0">
+                  {vinylData.data.genre.map((genre) => {
+                    return (
+                      <Fragment key={genre}>
+                        <span>{genre}</span>
+                        <span className="last:hidden pr-2">,</span>
+                      </Fragment>
+                    );
+                  })}
+                </MetadataValue>
               </MetadataItem>
-            </CardContent>
-            <CardFooter className="px-0">
-              {vinyl.tracklist && (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Track Name</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {vinyl.tracklist.map((track) => (
-                      <TableRow key={track.title}>
-                        <TableCell>{track.title}</TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </CardFooter>
-          </Fragment>
-        ))}
+            )}
+            <MetadataItem>
+              <TagIcon />
+              <MetadataLabel>Label</MetadataLabel>
+              <MetadataValue>{vinylData.data.label}</MetadataValue>
+            </MetadataItem>
+            <MetadataItem>
+              <CalendarCheckIcon />
+              <MetadataLabel>Release Date</MetadataLabel>
+              <MetadataValue>{formatDate(new Date(vinylData.data.releaseDate))}</MetadataValue>
+            </MetadataItem>
+            <MetadataItem>
+              <CalendarCogIcon />
+              <MetadataLabel>Record Datea</MetadataLabel>
+              <MetadataValue>{formatDate(new Date(vinylData.data.recordDate))}</MetadataValue>
+            </MetadataItem>
+            <UserVinylControl vinylId={vinylData.data.id} />
+          </Metadata>
+        </CardHeader>
+        <CardContent className="px-0">
+          <MetadataItem>
+            <TextIcon />
+            <MetadataValue>{vinylData.data.description}</MetadataValue>
+          </MetadataItem>
+        </CardContent>
+        <CardFooter className="px-0">
+          {vinylData.data.tracklist && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Track Name</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {vinylData.data.tracklist.map((track) => (
+                  <TableRow key={track.title}>
+                    <TableCell>{track.title}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </CardFooter>
       </Card>
 
       <Label className="my-4">Comments</Label>

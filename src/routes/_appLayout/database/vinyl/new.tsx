@@ -62,17 +62,17 @@ const formSchema = z.object({
       }),
     )
     .min(1, "At least one track is required"),
-  releaseDate: z.string().min(1, "Release date is required"),
-  recordDate: z.string().min(1, "Record date is required"),
+  releaseDate: z.date(),
+  recordDate: z.date(),
 });
 
 function RouteComponent() {
   const navigate = Route.useNavigate();
   const genre = useSuspenseQuery(getGenresOptions());
   const [releaseDateDialogState, setReleaseDateDialogState] = useState(false);
-  const [releaseDateValue, setReleaseDateValue] = useState(formatDate(new Date("2001-04-17")));
+  const [releaseDateValue, setReleaseDateValue] = useState(new Date("2001-04-17"));
   const [recordDateDialogState, setRecordDateDialogState] = useState(false);
-  const [recordDateValue, setRecordDateValue] = useState(formatDate(new Date("1996-04-19")));
+  const [recordDateValue, setRecordDateValue] = useState(new Date("1996-04-19"));
 
   const form = useForm({
     defaultValues: {
@@ -82,8 +82,8 @@ function RouteComponent() {
       genre: [] as Item[],
       tracklist: [{ title: "Cochise" }],
       description: "Test 123",
-      releaseDate: formatDate(new Date("2001-04-17")),
-      recordDate: formatDate(new Date("1996-04-19")),
+      releaseDate: new Date("2001-04-17"),
+      recordDate: new Date("1996-04-19"),
     },
     validators: {
       onSubmit: formSchema,
@@ -212,7 +212,7 @@ function RouteComponent() {
                       setReleaseDateValue(event.target.value);
                       const date = new Date(event.target.value);
                       if (isValidDate(date)) {
-                        field.handleChange(event.target.value);
+                        field.handleChange(date);
                       }
                     }}
                     placeholder="April 17, 2001"
@@ -247,7 +247,7 @@ function RouteComponent() {
                           selected={field.state.value ? new Date(field.state.value) : undefined}
                           onSelect={(date) => {
                             if (date) {
-                              field.handleChange(formatDate(date));
+                              field.handleChange(date);
                               setReleaseDateDialogState(false);
                             }
                           }}
@@ -278,7 +278,7 @@ function RouteComponent() {
                       setRecordDateValue(event.target.value);
                       const date = new Date(event.target.value);
                       if (isValidDate(date)) {
-                        field.handleChange(event.target.value);
+                        field.handleChange(date);
                       }
                     }}
                     placeholder="April 17, 2001"
@@ -313,7 +313,7 @@ function RouteComponent() {
                           selected={field.state.value ? new Date(field.state.value) : undefined}
                           onSelect={(date) => {
                             if (date) {
-                              field.handleChange(formatDate(date));
+                              field.handleChange(date);
                               setRecordDateDialogState(false);
                             }
                           }}
@@ -340,7 +340,6 @@ function RouteComponent() {
                 <FieldGroup className="gap-4">
                   {field.state.value.map((_, index) => (
                     <form.Field
-                      // biome-ignore lint/suspicious/noArrayIndexKey: form array items have no unique ID
                       key={index}
                       name={`tracklist[${index}].title`}
                       children={(subField) => {
