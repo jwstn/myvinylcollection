@@ -1,1 +1,1 @@
-export type { VinylStatus } from "#/db/vinyl-status";
+export type { VinylStatus } from "#/db/types";

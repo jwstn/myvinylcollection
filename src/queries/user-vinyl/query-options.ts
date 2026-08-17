@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { VinylStatus } from "#/db/vinyl-status";
+import type { VinylStatus } from "#/db/types";
 import { queryKeys } from "#/queries/query-keys";
 import {
   getUserFavoriteVinylsFn,
-  getUserProfileCollectionFn,
+  // getUserProfileCollectionFn,
   getUserVinylFavoriteFn,
   getUserVinylStatesFn,
   getUserVinylStatusFn,
@@ -42,13 +42,13 @@ export function getUserFavoriteVinylsOptions(userId: string) {
   });
 }
 
-export function getUserProfileCollectionOptions(userId: string) {
-  return queryOptions({
-    queryKey: queryKeys.userVinyl.profileCollection(userId),
-    queryFn: () => getUserProfileCollectionFn({ data: { userId } }),
-    staleTime: 5 * 1000,
-  });
-}
+// export function getUserProfileCollectionOptions(userId: string) {
+//   return queryOptions({
+//     queryKey: queryKeys.userVinyl.profileCollection(userId),
+//     queryFn: () => getUserProfileCollectionFn({ data: { userId } }),
+//     staleTime: 5 * 1000,
+//   });
+// }
 
 export function getUserVinylStatesOptions(vinylIds: string[]) {
   return queryOptions({

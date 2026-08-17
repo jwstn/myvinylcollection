@@ -29,7 +29,7 @@ import {
   InputGroupTextarea,
 } from "#/components/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover";
-import { formatDate, isValidDate, toLowerCaseId } from "#/lib/utils";
+import { isValidDate, toLowerCaseId } from "#/lib/utils";
 import { getGenresOptions } from "#/queries/genre/query-options";
 import { createVinyl } from "#/queries/vinyl/server-fn";
 import type { Item } from "#/routes/_appLayout/database/vinyl/-types";

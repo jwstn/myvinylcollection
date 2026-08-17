@@ -9,7 +9,7 @@ import {
   UserVinylNotFoundError,
 } from "#/db/errors";
 import { userVinyl } from "#/db/schema";
-import { isVinylStatus, type VinylStatus } from "#/db/vinyl-status";
+import { isVinylStatus, type VinylStatus } from "#/db/types";
 import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { transientRetry } from "#/services/retry";

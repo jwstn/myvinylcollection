@@ -5,7 +5,7 @@ import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from "#/components/ui/card";
-import { STATUS_LABELS, type VinylStatus } from "#/db/vinyl-status";
+import { STATUS_LABELS, type VinylStatus } from "#/db/types";
 import { cn } from "#/lib/utils";
 import { queryKeys } from "#/queries/query-keys";
 import { setUserVinylFavoriteFn } from "#/queries/user-vinyl/server-fn";

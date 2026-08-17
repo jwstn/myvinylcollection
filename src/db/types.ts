@@ -38,3 +38,18 @@ export type UserSearchResult = {
   name: string;
   image: string | null;
 };
+
+export const VINYL_STATUSES = ["not-set", "collected", "wishlist", "ordered"] as const;
+
+export type VinylStatus = (typeof VINYL_STATUSES)[number];
+
+export const STATUS_LABELS: Record<VinylStatus, string> = {
+  "not-set": "Not Set",
+  collected: "Collected",
+  wishlist: "Wishlist",
+  ordered: "Ordered",
+};
+
+export function isVinylStatus(value: string): value is VinylStatus {
+  return (VINYL_STATUSES as readonly string[]).includes(value);
+}

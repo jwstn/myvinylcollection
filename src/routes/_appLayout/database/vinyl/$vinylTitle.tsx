@@ -1,23 +1,20 @@
 import * as Sentry from "@sentry/tanstackstart-react";
-import { useForm } from "@tanstack/react-form";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import {
   CalendarCheckIcon,
   CalendarCogIcon,
   DiscAlbumIcon,
   EllipsisIcon,
+  StarIcon,
   TagIcon,
   TextIcon,
   UserIcon,
 } from "lucide-react";
 import { Fragment } from "react/jsx-runtime";
-import { toast } from "sonner";
-import * as z from "zod";
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
-import { Button, buttonVariants } from "#/components/ui/button";
+import { Button } from "#/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "#/components/ui/card";
-import { Field, FieldError, FieldGroup } from "#/components/ui/field";
 import {
   InboxItem,
   InboxItemActions,
@@ -28,15 +25,15 @@ import {
   InboxItemHeader,
   InboxItemTitle,
 } from "#/components/ui/inbox-item";
-import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from "#/components/ui/input-group";
 import { Label } from "#/components/ui/label";
 import { Metadata, MetadataItem, MetadataLabel, MetadataValue } from "#/components/ui/metadata";
+
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#/components/ui/table";
-import { UserVinylControl } from "#/components/vinyl/user-vinyl-control";
-import { cn, formatDate } from "#/lib/utils";
-import { queryKeys } from "#/queries/query-keys";
+import { VinylCommentForm } from "#/components/vinyl/vinyl-comment-form";
+import { VinylFavoriteForm } from "#/components/vinyl/vinyl-favorite-form";
+import { VinylStatusForm } from "#/components/vinyl/vinyl-status-form";
+import { formatDate } from "#/lib/utils";
 import { getCommentsForVinylOptions, getVinylByTitleOptions } from "#/queries/vinyl/query-options";
-import { commentOnVinylFn } from "#/queries/vinyl/server-fn";
 
 export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   loader: ({ params, context }) =>
@@ -49,50 +46,10 @@ export const Route = createFileRoute("/_appLayout/database/vinyl/$vinylTitle")({
   component: RouteComponent,
 });
 
-const MAX_COMMENT_LENGTH = 500;
-const formSchema = z.object({
-  comment: z.string().min(1).max(MAX_COMMENT_LENGTH),
-});
-
 function RouteComponent() {
   const { vinylTitle } = Route.useParams();
-  const queryClient = useQueryClient();
   const vinylData = useSuspenseQuery(getVinylByTitleOptions(vinylTitle));
   const commentsData = useSuspenseQuery(getCommentsForVinylOptions(vinylTitle));
-
-  const form = useForm({
-    defaultValues: {
-      comment: "",
-    },
-    validators: {
-      onSubmit: formSchema,
-    },
-    onSubmit: async ({ value }) => {
-      const response = await commentOnVinylFn({
-        data: {
-          vinylId: vinylData.data.id,
-          comment: value.comment,
-        },
-      });
-
-      if (response === undefined) {
-        toast.error("You need to be logged in to comment!", {
-          description: (
-            <Link to="/signin" className={cn(buttonVariants({ variant: "link" }), "ml-0 pl-0")}>
-              To Login
-            </Link>
-          ),
-        });
-        form.resetField("comment");
-        return;
-      }
-      toast.success("Comment added!");
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.comment.forVinyl(vinylTitle),
-      });
-      form.resetField("comment");
-    },
-  });
 
   return (
     <div className="size-full md:max-w-2xl lg:max-w-4xl">
@@ -140,7 +97,22 @@ function RouteComponent() {
               <MetadataLabel>Record Datea</MetadataLabel>
               <MetadataValue>{formatDate(new Date(vinylData.data.recordDate))}</MetadataValue>
             </MetadataItem>
-            <UserVinylControl vinylId={vinylData.data.id} />
+            <AuthRestrictWrapper>
+              <MetadataItem>
+                <DiscAlbumIcon />
+                <MetadataLabel>Status</MetadataLabel>
+                <MetadataValue>
+                  <VinylStatusForm vinylId={vinylData.data.id} />
+                </MetadataValue>
+              </MetadataItem>
+            </AuthRestrictWrapper>
+            <MetadataItem>
+              <StarIcon />
+              <MetadataLabel>Favorite</MetadataLabel>
+              <MetadataValue>
+                <VinylFavoriteForm vinylId={vinylData.data.id} />
+              </MetadataValue>
+            </MetadataItem>
           </Metadata>
         </CardHeader>
         <CardContent className="px-0">
@@ -172,48 +144,7 @@ function RouteComponent() {
       <Label className="my-4">Comments</Label>
       <div className="space-y-4">
         <AuthRestrictWrapper>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              form.handleSubmit();
-            }}
-          >
-            <FieldGroup>
-              <form.Field name="comment">
-                {(field) => {
-                  const isInvalid = field.state.meta.isTouched && !field.state.meta.isValid;
-                  return (
-                    <Field data-invalid={isInvalid}>
-                      <InputGroup>
-                        <InputGroupTextarea
-                          id={field.name}
-                          name={field.name}
-                          value={field.state.value}
-                          onBlur={field.handleBlur}
-                          onChange={(event) => field.handleChange(event.target.value)}
-                          placeholder="Leave a Comment. Something you want to know or want to tell other members!"
-                          rows={6}
-                          className="min-h-24 resize-none"
-                          aria-invalid={isInvalid}
-                          aria-describedby={isInvalid ? `${field.name}-error` : undefined}
-                        />
-
-                        <InputGroupAddon align="block-end">
-                          <InputGroupText className="tabular-nums">
-                            {field.state.value.length}/{MAX_COMMENT_LENGTH} characters
-                          </InputGroupText>
-                          <Button className="ml-auto" type="submit">
-                            Comment
-                          </Button>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      {isInvalid && <FieldError id={`${field.name}-error`} errors={field.state.meta.errors} />}
-                    </Field>
-                  );
-                }}
-              </form.Field>
-            </FieldGroup>
-          </form>
+          <VinylCommentForm vinylId={vinylData.data.id} vinylTitle={vinylTitle} />
         </AuthRestrictWrapper>
         {commentsData.data.map(({ comment, user }) => (
           <InboxItem key={comment.id}>

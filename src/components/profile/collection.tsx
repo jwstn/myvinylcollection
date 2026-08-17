@@ -6,9 +6,10 @@ import { Button, buttonVariants } from "#/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "#/components/ui/empty";
 import { VinylCard } from "#/components/vinyl/card";
 import type { User, VinylWithGenre } from "#/db/types";
-import { STATUS_LABELS, type VinylStatus } from "#/db/vinyl-status";
+import { STATUS_LABELS, type VinylStatus } from "#/db/types";
 import { getSessionOptions } from "#/queries/session/query-options";
-import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
+
+// import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
 
 type GroupKey = VinylStatus | "favorite";
 
@@ -111,7 +112,7 @@ function CollectionGrid({ group, isOwner }: { group: CollectionGroup; isOwner: b
 
 export function ProfileCollection({ owner }: { owner: User }) {
   const sessionData = useSuspenseQuery(getSessionOptions());
-  const collectionData = useSuspenseQuery(getUserProfileCollectionOptions(owner.id));
+  // const collectionData = useSuspenseQuery(getUserProfileCollectionOptions(owner.id));
   const [activeKey, setActiveKey] = useState<GroupKey>("collected");
 
   const collection = collectionData.data;

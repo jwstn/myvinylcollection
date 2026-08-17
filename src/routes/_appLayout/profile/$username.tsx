@@ -9,8 +9,9 @@ import {
   ContentBoxGroupContent,
   ContentBoxGroupText,
 } from "#/components/ui/content-box";
+import type { User } from "#/db/types";
 import { getUserQueryOptions } from "#/queries/user/query-options";
-import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
+// import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
   loader: ({ context, params }) =>
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/_appLayout/profile/$username")({
       await context.queryClient.ensureQueryData(userOptions);
       const [user] = context.queryClient.getQueryData<User[]>(userOptions.queryKey) ?? [];
       if (user) {
-        await context.queryClient.ensureQueryData(getUserProfileCollectionOptions(user.id));
+        // await context.queryClient.ensureQueryData(getUserProfileCollectionOptions(user.id));
       }
     }),
   component: RouteComponent,

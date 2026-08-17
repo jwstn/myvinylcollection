@@ -4,7 +4,7 @@ import { getRequestHeaders } from "@tanstack/react-start/server";
 import { Effect } from "effect";
 import * as Option from "effect/Option";
 import { z } from "zod";
-import { VINYL_STATUSES } from "#/db/vinyl-status";
+import { VINYL_STATUSES } from "#/db/types";
 import { effectRuntimeMiddleware } from "#/middleware/effect";
 import { AuthService } from "#/services/auth";
 import { UserVinylService } from "#/services/user-vinyl";
@@ -145,22 +145,22 @@ export const getUserFavoriteVinylsFn = createServerFn({ method: "GET" })
     );
   });
 
-const GetUserProfileCollectionSchema = z.object({
-  userId: z.string(),
-  status: z.string(),
-});
+// const GetUserProfileCollectionSchema = z.object({
+//   userId: z.string(),
+//   status: z.string(),
+// });
 
-export const getUserProfileCollectionFn = createServerFn({ method: "GET" })
-  .middleware([effectRuntimeMiddleware])
-  .validator(GetUserProfileCollectionSchema)
-  .handler(async ({ data, context }) => {
-    return await context.runEffect(
-      Effect.gen(function* () {
-        const userVinylService = yield* UserVinylService;
-        return yield* userVinylService.getProfileCollectionByUserName(data.userId, data.status);
-      }),
-    );
-  });
+// export const getUserProfileCollectionFn = createServerFn({ method: "GET" })
+//   .middleware([effectRuntimeMiddleware])
+//   .validator(GetUserProfileCollectionSchema)
+//   .handler(async ({ data, context }) => {
+//     return await context.runEffect(
+//       Effect.gen(function* () {
+//         const userVinylService = yield* UserVinylService;
+//         return yield* userVinylService.getProfileCollectionByUserName(data.userId, data.status);
+//       }),
+//     );
+//   });
 
 const GetUserVinylStatesSchema = z.object({
   vinylIds: z.array(z.string()).max(200),

@@ -1,6 +1,6 @@
 import { relations } from "drizzle-orm";
 import { bigint, boolean, index, jsonb, pgTable, primaryKey, text, timestamp, unique, uuid } from "drizzle-orm/pg-core";
-import { VINYL_STATUSES } from "#/db/vinyl-status";
+import { VINYL_STATUSES } from "#/db/types";
 
 export const user = pgTable(
   "user",
