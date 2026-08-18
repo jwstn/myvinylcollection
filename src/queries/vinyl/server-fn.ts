@@ -10,6 +10,7 @@ import { VinylService } from "#/services/vinyl";
 
 const CreateVinylSchema = z.object({
   title: z.string(),
+  name: z.string(),
   artist: z.string(),
   productLabel: z.string(),
   description: z.string(),

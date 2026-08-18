@@ -138,6 +138,7 @@ const layer = Layer.effect(
                 await tx.insert(vinyl).values({
                   id: newVinylId,
                   title: input.title,
+                  name: input.name,
                   artist: input.artist,
                   label: input.productLabel,
                   description: input.description,

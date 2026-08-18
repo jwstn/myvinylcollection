@@ -1,5 +1,6 @@
 export type CreateVinylInput = {
   title: string;
+  name: string;
   artist: string;
   productLabel: string;
   description: string;
