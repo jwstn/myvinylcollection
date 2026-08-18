@@ -45,7 +45,7 @@ export function getUserFavoriteVinylsOptions(userId: string) {
 
 export function getVinylCollectionByStatusOptions(userId: string, status: "collected" | "wishlist" | "ordered") {
   return queryOptions({
-    queryKey: queryKeys.userVinyl.profileCollection(userId),
+    queryKey: queryKeys.userVinyl.collectionByStatus(userId, status),
     queryFn: () => getVinylCollectionByStatusFn({ data: { userId, status } }),
     staleTime: 5 * 1000,
   });
