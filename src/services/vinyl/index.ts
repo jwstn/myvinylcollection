@@ -18,7 +18,7 @@ export type VinylError = GeneralError | NotFoundError | CommentsNotFoundError | 
 interface Interface {
   readonly getVinylByTitle: (title: string) => Effect.Effect<VinylWithGenres, NotFoundError>;
   readonly getVinylById: (id: string) => Effect.Effect<VinylWithGenres, NotFoundError>;
-  readonly getVinyls: () => Effect.Effect<Vinyl[], GeneralError>;
+  readonly getVinyls: () => Effect.Effect<VinylWithGenres[], GeneralError>;
   readonly getVinylBasedOnGenre: (genreTitle: string) => Effect.Effect<VinylWithGenre[], NotFoundError>;
   readonly getVinylWithComment: (vinylTitle: string) => Effect.Effect<VinylWithComment[], CommentsNotFoundError>;
   readonly createVinyl: (input: CreateVinylInput) => Effect.Effect<void, CreateError>;
@@ -33,17 +33,17 @@ const layer = Layer.effect(
     const db = yield* Database;
     const repo = yield* VinylRepo;
 
-    const getVinyls = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinyls")(
-      (): Effect.Effect<Vinyl[], GeneralError> =>
-        repo.findAll().pipe(
-          Effect.mapError(
-            (cause) =>
-              new GeneralError({
-                message: ErrorMessage.make("Error trying to query vinyls"),
-                cause,
-              }),
-          ),
-        ),
+    const getVinylIds = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylIds")(
+      (): Effect.Effect<string[], GeneralError> => {
+        return Effect.tryPromise({
+          try: () => db.select({ vinylId: vinyl.id }).from(vinyl),
+          catch: (cause) =>
+            new GeneralError({
+              message: ErrorMessage.make("Error trying to query vinyls"),
+              cause,
+            }),
+        }).pipe(Effect.map((rows) => rows.flatMap((r) => r.vinylId)));
+      },
     );
 
     const getVinylById = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylById")(
@@ -67,6 +67,26 @@ const layer = Layer.effect(
               message: ErrorMessage.make(`Error trying to find Vinyl: ${id}`),
             }),
         }).pipe(Effect.map((rows) => rows.flatMap((r) => ({ ...r.vinyl, genre: r.genres }))[0]));
+      },
+    );
+
+    const getVinyls = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinyls")(
+      (): Effect.Effect<VinylWithGenres[], GeneralError> => {
+        return Effect.gen(function* () {
+          const ids = yield* getVinylIds().pipe(
+            Effect.catchTag("@myvinylcollection/service/vinyl/VinylService/GeneralError", () => Effect.succeed([])),
+          );
+          return yield* Effect.all(ids.map((id) => getVinylById(id)));
+        }).pipe(
+          Effect.catchTag("@myvinylcollection/service/vinyl/VinylService/NotFoundError", (error) =>
+            Effect.die(
+              new GeneralError({
+                cause: error.cause,
+                message: ErrorMessage.make(error.message),
+              }),
+            ),
+          ),
+        );
       },
     );
 

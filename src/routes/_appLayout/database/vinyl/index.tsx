@@ -5,7 +5,16 @@ import { Plus } from "lucide-react";
 import { AuthRestrictWrapper } from "#/components/auth-restricted-wrapper";
 import { buttonVariants } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { VinylCard } from "#/components/vinyl/card";
+import {
+  VinylCard,
+  VinylCardAction,
+  VinylCardDescription,
+  VinylCardFooter,
+  VinylCardGenre,
+  VinylCardHeader,
+  VinylCardStatus,
+  VinylCardTitle,
+} from "#/components/vinyl/card";
 import type { Vinyl } from "#/db/types";
 import { cn } from "#/lib/utils";
 import { getUserVinylStatesOptions } from "#/queries/user-vinyl/query-options";
@@ -49,14 +58,19 @@ function RouteComponent() {
                     params={{ vinylTitle: vinyl.title }}
                     aria-label={`${vinyl.name} by ${vinyl.artist}`}
                   >
-                    <VinylCard
-                      id={vinyl.id}
-                      name={vinyl.name}
-                      artist={vinyl.artist}
-                      genre={null}
-                      status={statesByVinylId.get(vinyl.id)?.status ?? null}
-                      favorite={statesByVinylId.get(vinyl.id)?.favorite ?? false}
-                    />
+                    <VinylCard>
+                      <VinylCardHeader>
+                        <VinylCardTitle>
+                          {vinyl.name}
+                          <VinylCardStatus>{statesByVinylId.get(vinyl.id)?.status}</VinylCardStatus>
+                        </VinylCardTitle>
+                        <VinylCardDescription>{vinyl.artist}</VinylCardDescription>
+                        <VinylCardAction>Foobar</VinylCardAction>
+                      </VinylCardHeader>
+                      <VinylCardFooter>
+                        <VinylCardGenre genre={vinyl.genre} />
+                      </VinylCardFooter>
+                    </VinylCard>
                   </Link>
                 ),
             )}

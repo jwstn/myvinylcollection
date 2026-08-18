@@ -4,6 +4,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { zodValidator } from "@tanstack/zod-adapter";
 import { BookmarkIcon, DiscAlbumIcon, EditIcon, InfoIcon, PackageIcon } from "lucide-react";
 import * as z from "zod";
+import { CollectionGrid, EmptyState } from "#/components/profile/user-vinyl-collection";
 import { buttonVariants } from "#/components/ui/button";
 import {
   ContentBoxGroup,
@@ -11,7 +12,7 @@ import {
   ContentBoxGroupContent,
   ContentBoxGroupText,
 } from "#/components/ui/content-box";
-import { VinylCard } from "#/components/vinyl/card";
+
 import type { User } from "#/db/types";
 import { cn } from "#/lib/utils";
 import { getUserQueryOptions } from "#/queries/user/query-options";
@@ -30,7 +31,6 @@ export const Route = createFileRoute("/_appLayout/profile/$username")({
       const userOptions = getUserQueryOptions(params.username);
       await context.queryClient.ensureQueryData(userOptions);
       const [user] = context.queryClient.getQueryData<User[]>(userOptions.queryKey) ?? [];
-      console.log(deps.collectionStatus, "[deps.collectionStatus]");
       if (user) {
         await context.queryClient.ensureQueryData(getVinylCollectionByStatusOptions(user.id, deps.collectionStatus));
       }
@@ -93,64 +93,51 @@ function RouteComponent() {
       <section aria-label="Collection" className="space-y-4">
         <h2 className="text-xl font-medium">Collection</h2>
         <div className="flex gap-6">
-          <nav aria-label="Collection filters" className="flex w-44 shrink-0 flex-col gap-1">
+          <nav aria-label="Collection filters" className="flex shrink-0 flex-col gap-1">
             <Link
               to="/profile/$username"
               params={{ username: user.name }}
               search={(prev) => ({ ...prev, collectionStatus: "collected" })}
-              className={cn(buttonVariants({ size: "sm", variant: "default" }), "justify-center")}
+              className={cn(buttonVariants({ size: "lg", variant: "default" }), "justify-center")}
             >
               <span className="inline-flex items-center gap-2">
                 <DiscAlbumIcon className="size-4" />
                 Collected
               </span>
-              <span className="tabular-nums">2</span>
+              <span className="tabular-nums">undefined</span>
             </Link>
             <Link
               to="/profile/$username"
               params={{ username: user.name }}
               search={(prev) => ({ ...prev, collectionStatus: "wishlist" })}
-              className={cn(buttonVariants({ size: "sm", variant: "default" }), "justify-center")}
+              className={cn(buttonVariants({ size: "lg", variant: "default" }), "justify-center")}
             >
               <span className="inline-flex items-center gap-2">
                 <BookmarkIcon className="size-4" />
                 Wishlist
               </span>
-              <span className="tabular-nums">2</span>
+              <span className="tabular-nums">undefined</span>
             </Link>
             <Link
               to="/profile/$username"
               params={{ username: user.name }}
               search={(prev) => ({ ...prev, collectionStatus: "ordered" })}
-              className={cn(buttonVariants({ size: "sm", variant: "default" }), "justify-center")}
+              className={cn(buttonVariants({ size: "lg", variant: "default" }), "justify-center")}
             >
               <span className="inline-flex items-center gap-2">
                 <PackageIcon className="size-4" />
                 Ordered
               </span>
-              <span className="tabular-nums">2</span>
+              <span className="tabular-nums">undefined</span>
             </Link>
           </nav>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-row flex-wrap gap-2">
+            {userVinylByStatusData.data.length === 0 && <EmptyState status={collectionStatus} />}
+
+            <div className="flex flex-row flex-wrap gap-2 flex-1 shrink-0">
               {userVinylByStatusData.data.length !== 0 &&
-                userVinylByStatusData.data.map(({ title, id, name, artist, genre }) => (
-                  <Link
-                    key={id}
-                    to="/database/vinyl/$vinylTitle"
-                    params={{ vinylTitle: title }}
-                    className="min-w-xs"
-                    aria-label={`${name} by ${artist}`}
-                  >
-                    <VinylCard
-                      id={id}
-                      name={name}
-                      artist={artist}
-                      genre={genre}
-                      status={"collected"}
-                      favorite={false}
-                    />
-                  </Link>
+                userVinylByStatusData.data.map((vinyl) => (
+                  <CollectionGrid key={vinyl.id} vinyl={vinyl} status={collectionStatus} />
                 ))}
             </div>
           </div>
