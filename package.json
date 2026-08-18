@@ -51,6 +51,7 @@
     "@tanstack/react-table": "latest",
     "@tanstack/router-plugin": "^1.168.27",
     "@tanstack/store": "latest",
+    "@tanstack/zod-adapter": "^1.167.0",
     "@vitejs/plugin-rsc": "^0.5.34",
     "better-auth": "^1.6.26",
     "class-variance-authority": "^0.7.1",
