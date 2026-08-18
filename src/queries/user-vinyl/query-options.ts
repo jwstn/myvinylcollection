@@ -8,6 +8,7 @@ import {
   getUserVinylStatesFn,
   getUserVinylStatusFn,
   getUserVinylsByStatusFn,
+  getVinylCollectionByStatusFn,
 } from "#/queries/user-vinyl/server-fn";
 
 export function getUserVinylStatusOptions(vinylId: string) {
@@ -42,13 +43,13 @@ export function getUserFavoriteVinylsOptions(userId: string) {
   });
 }
 
-// export function getUserProfileCollectionOptions(userId: string) {
-//   return queryOptions({
-//     queryKey: queryKeys.userVinyl.profileCollection(userId),
-//     queryFn: () => getUserProfileCollectionFn({ data: { userId } }),
-//     staleTime: 5 * 1000,
-//   });
-// }
+export function getVinylCollectionByStatusOptions(userId: string, status: "collected" | "wishlist" | "ordered") {
+  return queryOptions({
+    queryKey: queryKeys.userVinyl.profileCollection(userId),
+    queryFn: () => getVinylCollectionByStatusFn({ data: { userId, status } }),
+    staleTime: 5 * 1000,
+  });
+}
 
 export function getUserVinylStatesOptions(vinylIds: string[]) {
   return queryOptions({

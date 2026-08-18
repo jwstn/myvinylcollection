@@ -1,17 +1,18 @@
 import * as Sentry from "@sentry/tanstackstart-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { EditIcon, InfoIcon } from "lucide-react";
-import { buttonVariants } from "#/components/ui/button";
+import { BookmarkIcon, DiscAlbumIcon, EditIcon, InfoIcon, PackageIcon } from "lucide-react";
+import { Button, buttonVariants } from "#/components/ui/button";
 import {
   ContentBoxGroup,
   ContentBoxGroupAddon,
   ContentBoxGroupContent,
   ContentBoxGroupText,
 } from "#/components/ui/content-box";
+import { VinylCard } from "#/components/vinyl/card";
 import type { User } from "#/db/types";
 import { getUserQueryOptions } from "#/queries/user/query-options";
-// import { getUserProfileCollectionOptions } from "#/queries/user-vinyl/query-options";
+import { getVinylCollectionByStatusOptions } from "#/queries/user-vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
   loader: ({ context, params }) =>
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/_appLayout/profile/$username")({
       await context.queryClient.ensureQueryData(userOptions);
       const [user] = context.queryClient.getQueryData<User[]>(userOptions.queryKey) ?? [];
       if (user) {
-        // await context.queryClient.ensureQueryData(getUserProfileCollectionOptions(user.id));
+        await context.queryClient.ensureQueryData(getVinylCollectionByStatusOptions(user.id, "collected"));
       }
     }),
   component: RouteComponent,
@@ -31,6 +32,8 @@ function RouteComponent() {
   const {
     data: [user],
   } = useSuspenseQuery(getUserQueryOptions(params.username));
+
+  const userVinylByStatusData = useSuspenseQuery(getVinylCollectionByStatusOptions(user.id, "collected"));
 
   return (
     <div className="size-full flex flex-col space-y-4 mt-4">
@@ -72,6 +75,58 @@ function RouteComponent() {
         </ContentBoxGroupAddon>
         <ContentBoxGroupContent>dasdas</ContentBoxGroupContent>
       </ContentBoxGroup>
+
+      <section aria-label="Collection" className="space-y-4">
+        <h2 className="text-xl font-medium">Collection</h2>
+        <div className="flex gap-6">
+          <nav aria-label="Collection filters" className="flex w-44 shrink-0 flex-col gap-1">
+            <Button type="button" size="sm" className="justify-between">
+              <span className="inline-flex items-center gap-2">
+                <DiscAlbumIcon className="size-4" />
+                Collected
+              </span>
+              <span className="tabular-nums">2</span>
+            </Button>
+            <Button type="button" size="sm" className="justify-between">
+              <span className="inline-flex items-center gap-2">
+                <BookmarkIcon className="size-4" />
+                Wishlist
+              </span>
+              <span className="tabular-nums">2</span>
+            </Button>
+            <Button type="button" size="sm" className="justify-between">
+              <span className="inline-flex items-center gap-2">
+                <PackageIcon className="size-4" />
+                Ordered
+              </span>
+              <span className="tabular-nums">2</span>
+            </Button>
+          </nav>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-row flex-wrap gap-2">
+              {userVinylByStatusData.data.length !== 0 &&
+                userVinylByStatusData.data.map(({ title, id, name, artist, genre }) => (
+                  <Link
+                    key={id}
+                    to="/database/vinyl/$vinylTitle"
+                    params={{ vinylTitle: title }}
+                    className="min-w-xs"
+                    aria-label={`${name} by ${artist}`}
+                  >
+                    <VinylCard
+                      id={id}
+                      name={name}
+                      artist={artist}
+                      genre={genre}
+                      status={"collected"}
+                      favorite={false}
+                    />
+                  </Link>
+                ))}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <Outlet />
     </div>

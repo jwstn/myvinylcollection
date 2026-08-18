@@ -137,8 +137,7 @@ const layer = Layer.effect(
           const vinylService = yield* VinylService;
 
           const vinylIds = yield* getVinylsByStatus(userId, status);
-          const vinyls = yield* Effect.all(vinylIds.flatMap((vinylId) => vinylService.getVinylById(vinylId)));
-          return vinyls.flat();
+          return yield* Effect.all(vinylIds.flatMap((vinylId) => vinylService.getVinylById(vinylId)));
         }),
     );
 

@@ -14,10 +14,7 @@ type Props = {
   id: string;
   name: string | null;
   artist: string | null;
-  genre: {
-    title: string;
-    value: string;
-  } | null;
+  genre: string[] | null;
   status: VinylStatus | null;
   favorite: boolean;
 };
@@ -75,10 +72,14 @@ function VinylCard({ id, name, artist, genre, status, favorite }: Props) {
         </CardAction>
       </CardHeader>
       <CardFooter className="justify-between text-muted-foreground">
-        {genre && (
+        {genre !== null && (
           <span className="inline-flex gap-2">
             <LibraryIcon className="text-muted-foreground" />
-            {genre.value}
+            {genre.map((g) => (
+              <span key={g} className="last:ml-2">
+                {g}
+              </span>
+            ))}
           </span>
         )}
         <span className="inline-flex gap-0.5">LP</span>

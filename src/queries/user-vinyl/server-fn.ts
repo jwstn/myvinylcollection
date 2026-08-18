@@ -145,23 +145,6 @@ export const getUserFavoriteVinylsFn = createServerFn({ method: "GET" })
     );
   });
 
-// const GetUserProfileCollectionSchema = z.object({
-//   userId: z.string(),
-//   status: z.string(),
-// });
-
-// export const getUserProfileCollectionFn = createServerFn({ method: "GET" })
-//   .middleware([effectRuntimeMiddleware])
-//   .validator(GetUserProfileCollectionSchema)
-//   .handler(async ({ data, context }) => {
-//     return await context.runEffect(
-//       Effect.gen(function* () {
-//         const userVinylService = yield* UserVinylService;
-//         return yield* userVinylService.getProfileCollectionByUserName(data.userId, data.status);
-//       }),
-//     );
-//   });
-
 const GetUserVinylStatesSchema = z.object({
   vinylIds: z.array(z.string()).max(200),
 });
@@ -180,6 +163,30 @@ export const getUserVinylStatesFn = createServerFn({ method: "GET" })
           return [];
         }
         return yield* userVinylService.getVinylStates(session.value.user.id, data.vinylIds);
+      }),
+    );
+  });
+
+const GetVinylCollectionByStatusSchema = z.object({
+  userId: z.string(),
+  status: z.enum(["collected", "wishlist", "ordered"]),
+});
+
+export const getVinylCollectionByStatusFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetVinylCollectionByStatusSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const authService = yield* AuthService;
+        const userVinylService = yield* UserVinylService;
+
+        const session = yield* authService.getSession(getRequestHeaders());
+        if (Option.isNone(session)) {
+          return [];
+        }
+
+        return yield* userVinylService.getVinylCollectionByStatus(data.userId, data.status);
       }),
     );
   });
