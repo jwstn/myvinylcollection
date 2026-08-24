@@ -1,14 +1,13 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, ilike, isNull, or, sql } from "drizzle-orm";
 import { Effect } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
-import { genre, vinyl, vinylGenre } from "#/db/schema";
+import { comment, genre, user, vinyl, vinylGenre } from "#/db/schema";
 import type { Vinyl, VinylSearchResult, VinylWithComment, VinylWithGenre } from "#/db/types";
 import { VinylTitle } from "#/services/branded";
 import { Database } from "#/services/database";
 import { ErrorMessage } from "#/services/types";
 import { CommentsNotFoundError, CreateError, GeneralError, NotFoundError } from "#/services/vinyl/errors";
-import { VinylRepo } from "#/services/vinyl/repository";
 import type { CreateVinylInput } from "#/services/vinyl/types";
 
 export type VinylWithGenres = Vinyl & { genre: string[] };
@@ -31,7 +30,6 @@ const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
     const db = yield* Database;
-    const repo = yield* VinylRepo;
 
     const getVinylIds = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylIds")(
       (): Effect.Effect<string[], GeneralError> => {
@@ -116,31 +114,40 @@ const layer = Layer.effect(
 
     const getVinylBasedOnGenre = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylBasedOnGenre")(
       (genreTitle: string): Effect.Effect<VinylWithGenre[], NotFoundError> =>
-        repo.findByGenre(genreTitle).pipe(
-          Effect.map((queryData) => queryData.map((q) => ({ vinyl: q.vinyl, genre: q.genre }))),
-          Effect.mapError(
-            (cause) =>
-              new NotFoundError({
-                id: VinylTitle.make(genreTitle),
-                message: ErrorMessage.make("Could not find vinyl based on genre"),
-                cause,
-              }),
-          ),
-        ),
+        Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(vinyl)
+              .innerJoin(vinylGenre, eq(vinyl.id, vinylGenre.vinylId))
+              .innerJoin(genre, eq(genre.title, vinylGenre.genreId))
+              .where(eq(vinylGenre.genreId, genreTitle)),
+          catch: (cause) =>
+            new NotFoundError({
+              id: VinylTitle.make(String(vinyl.id)),
+              cause,
+              message: ErrorMessage.make(`Failed to find vinyl by genre: ${genreTitle}`),
+            }),
+        }).pipe(Effect.map((queryData) => queryData.map((q) => ({ vinyl: q.vinyl, genre: q.genre })))),
     );
 
     const getVinylWithComment = Effect.fn("@myvinylcollection/service/vinyl/VinylService/getVinylWithComment")(
       (vinylTitle: string): Effect.Effect<VinylWithComment[], CommentsNotFoundError> =>
-        repo.findWithComments(vinylTitle).pipe(
-          Effect.mapError(
-            (cause) =>
-              new CommentsNotFoundError({
-                id: VinylTitle.make(vinylTitle),
-                message: ErrorMessage.make("Could not query comments for vinyl"),
-                cause,
-              }),
-          ),
-        ),
+        Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(comment)
+              .innerJoin(vinyl, eq(comment.vinylId, vinyl.id))
+              .innerJoin(user, eq(comment.userId, user.id))
+              .where(and(eq(vinyl.title, vinylTitle), isNull(comment.deletedAt))),
+          catch: (cause) =>
+            new CommentsNotFoundError({
+              id: VinylTitle.make(vinylTitle),
+              message: ErrorMessage.make("Could not query comments for vinyl"),
+              cause,
+            }),
+        }),
     );
 
     const createVinyl = Effect.fn("@myvinylcollection/service/vinyl/VinylService/createVinyl")(
@@ -194,17 +201,23 @@ const layer = Layer.effect(
           if (vinyl.artist?.toLowerCase().includes(normalized)) return 1;
           return 2;
         };
+        const pattern = `%${term}%`;
 
-        return repo.searchVinyls(term).pipe(
+        return Effect.tryPromise({
+          try: () =>
+            db
+              .select()
+              .from(vinyl)
+              .where(or(ilike(vinyl.name, pattern), ilike(vinyl.artist, pattern), ilike(vinyl.label, pattern)))
+              .orderBy(vinyl.name),
+          catch: (cause) =>
+            new GeneralError({
+              message: ErrorMessage.make("Error trying to search vinyls"),
+              cause,
+            }),
+        }).pipe(
           Effect.map((rows) =>
             rows.sort((a, b) => rank(a) - rank(b)).map(({ id, title, name, artist }) => ({ id, title, name, artist })),
-          ),
-          Effect.mapError(
-            (cause) =>
-              new GeneralError({
-                message: ErrorMessage.make("Error trying to search vinyls"),
-                cause,
-              }),
           ),
         );
       },

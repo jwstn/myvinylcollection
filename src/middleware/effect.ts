@@ -9,13 +9,12 @@ import { SentryLive } from "#/services/sentry";
 import { UserService } from "#/services/user";
 import { UserVinylLayer, type UserVinylService } from "#/services/user-vinyl";
 import { VinylLayer, type VinylService } from "#/services/vinyl";
-import { VinylRepoLayer } from "#/services/vinyl/repository";
 
 export type ServiceLayer = AuthService | VinylService | CommentService | GenreService | UserService | UserVinylService;
 
 const serviceLayer: Layer.Layer<ServiceLayer> = Layer.mergeAll(
   AuthService.Live,
-  VinylLayer.pipe(Layer.provide(VinylRepoLayer), Layer.provide(Database.Live)),
+  VinylLayer.pipe(Layer.provide(Database.Live)),
   CommentService.Live,
   GenreService.Live,
   UserService.Live,
