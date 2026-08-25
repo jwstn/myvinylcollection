@@ -20,6 +20,17 @@ export const getUserFn = createServerFn({ method: "GET" })
     );
   });
 
+export const getUsesrFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .handler(async ({ context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const userService = yield* UserService;
+        return yield* userService.getUsers();
+      }),
+    );
+  });
+
 const UpdateUserSchema = z.object({
   id: z.string(),
   username: z.string(),

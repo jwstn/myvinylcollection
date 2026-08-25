@@ -21,6 +21,7 @@ import { Route as ApiGenreRouteImport } from './routes/api/genre'
 import { Route as AppLayoutHomeGenreTitleRouteImport } from './routes/_appLayout/home/$genreTitle'
 import { Route as AppLayoutProfileUsernameRouteImport } from './routes/_appLayout/profile/$username'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as AppLayoutDatabaseUserIndexRouteImport } from './routes/_appLayout/database/user/index'
 import { Route as AppLayoutDatabaseVinylIndexRouteImport } from './routes/_appLayout/database/vinyl/index'
 import { Route as AppLayoutDatabaseVinylVinylTitleRouteImport } from './routes/_appLayout/database/vinyl/$vinylTitle'
 import { Route as AppLayoutDatabaseVinylNewRouteImport } from './routes/_appLayout/database/vinyl/new'
@@ -86,6 +87,12 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppLayoutDatabaseUserIndexRoute =
+  AppLayoutDatabaseUserIndexRouteImport.update({
+    id: '/database/user/',
+    path: '/database/user/',
+    getParentRoute: () => AppLayoutRouteRoute,
+  } as any)
 const AppLayoutDatabaseVinylIndexRoute =
   AppLayoutDatabaseVinylIndexRouteImport.update({
     id: '/database/vinyl/',
@@ -126,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
   '/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
   '/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
+  '/database/user/': typeof AppLayoutDatabaseUserIndexRoute
   '/database/vinyl/': typeof AppLayoutDatabaseVinylIndexRoute
 }
 export interface FileRoutesByTo {
@@ -143,6 +151,7 @@ export interface FileRoutesByTo {
   '/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
   '/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
   '/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
+  '/database/user': typeof AppLayoutDatabaseUserIndexRoute
   '/database/vinyl': typeof AppLayoutDatabaseVinylIndexRoute
 }
 export interface FileRoutesById {
@@ -162,6 +171,7 @@ export interface FileRoutesById {
   '/_appLayout/database/vinyl/$vinylTitle': typeof AppLayoutDatabaseVinylVinylTitleRoute
   '/_appLayout/database/vinyl/new': typeof AppLayoutDatabaseVinylNewRoute
   '/_appLayout/profile/$username/edit': typeof AppLayoutProfileUsernameEditRoute
+  '/_appLayout/database/user/': typeof AppLayoutDatabaseUserIndexRoute
   '/_appLayout/database/vinyl/': typeof AppLayoutDatabaseVinylIndexRoute
 }
 export interface FileRouteTypes {
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/database/vinyl/$vinylTitle'
     | '/database/vinyl/new'
     | '/profile/$username/edit'
+    | '/database/user/'
     | '/database/vinyl/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/database/vinyl/$vinylTitle'
     | '/database/vinyl/new'
     | '/profile/$username/edit'
+    | '/database/user'
     | '/database/vinyl'
   id:
     | '__root__'
@@ -216,6 +228,7 @@ export interface FileRouteTypes {
     | '/_appLayout/database/vinyl/$vinylTitle'
     | '/_appLayout/database/vinyl/new'
     | '/_appLayout/profile/$username/edit'
+    | '/_appLayout/database/user/'
     | '/_appLayout/database/vinyl/'
   fileRoutesById: FileRoutesById
 }
@@ -316,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_appLayout/database/user/': {
+      id: '/_appLayout/database/user/'
+      path: '/database/user'
+      fullPath: '/database/user/'
+      preLoaderRoute: typeof AppLayoutDatabaseUserIndexRouteImport
+      parentRoute: typeof AppLayoutRouteRoute
+    }
     '/_appLayout/database/vinyl/': {
       id: '/_appLayout/database/vinyl/'
       path: '/database/vinyl'
@@ -378,6 +398,7 @@ interface AppLayoutRouteRouteChildren {
   AppLayoutProfileUsernameRoute: typeof AppLayoutProfileUsernameRouteWithChildren
   AppLayoutDatabaseVinylVinylTitleRoute: typeof AppLayoutDatabaseVinylVinylTitleRoute
   AppLayoutDatabaseVinylNewRoute: typeof AppLayoutDatabaseVinylNewRoute
+  AppLayoutDatabaseUserIndexRoute: typeof AppLayoutDatabaseUserIndexRoute
   AppLayoutDatabaseVinylIndexRoute: typeof AppLayoutDatabaseVinylIndexRoute
 }
 
@@ -387,6 +408,7 @@ const AppLayoutRouteRouteChildren: AppLayoutRouteRouteChildren = {
   AppLayoutProfileUsernameRoute: AppLayoutProfileUsernameRouteWithChildren,
   AppLayoutDatabaseVinylVinylTitleRoute: AppLayoutDatabaseVinylVinylTitleRoute,
   AppLayoutDatabaseVinylNewRoute: AppLayoutDatabaseVinylNewRoute,
+  AppLayoutDatabaseUserIndexRoute: AppLayoutDatabaseUserIndexRoute,
   AppLayoutDatabaseVinylIndexRoute: AppLayoutDatabaseVinylIndexRoute,
 }
 

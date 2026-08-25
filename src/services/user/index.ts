@@ -10,6 +10,7 @@ import { Database } from "#/services/database";
 import { UnauthorizedError } from "#/services/errors";
 import { transientRetry } from "#/services/retry";
 import { ErrorMessage } from "#/services/types";
+import { DatabaseError } from "../database/error";
 
 const UserError = Schema.Union([UnauthorizedError, UserNotFoundError, CouldNotUpdateUser]);
 export type UserError = typeof UserError.Type;
@@ -18,6 +19,7 @@ export class UserService extends Context.Service<
   UserService,
   {
     readonly getUser: (username: string) => Effect.Effect<User[], UserNotFoundError>;
+    readonly getUsers: () => Effect.Effect<User[], never>;
     readonly updateUser: (
       id: string,
       username: string,
@@ -47,6 +49,18 @@ export class UserService extends Context.Service<
           ),
       );
 
+      const getUsers = Effect.fn("User.GetUser")(
+        (): Effect.Effect<User[], never> =>
+          Effect.retry(
+            Effect.tryPromise({
+              try: () => db.select().from(user),
+              catch: (cause) =>
+                new DatabaseError({ cause, message: ErrorMessage.make("Error happend on database level") }),
+            }).pipe(Effect.orDie),
+            transientRetry,
+          ),
+      );
+
       const updateUser = Effect.fn("User.UpdateUser")(
         (id: string, username: string, email: string, image: string): Effect.Effect<void, CouldNotUpdateUser> =>
           Effect.tryPromise({
@@ -60,7 +74,7 @@ export class UserService extends Context.Service<
           }),
       );
 
-      return { getUser, updateUser };
+      return { getUser, updateUser, getUsers };
     }),
   );
 }

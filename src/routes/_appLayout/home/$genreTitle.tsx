@@ -1,7 +1,7 @@
 import * as Sentry from "@sentry/tanstackstart-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { VinylCard } from "#/components/vinyl/card";
+import { VinylCard, VinylCardDescription, VinylCardHeader, VinylCardTitle } from "#/components/vinyl/card";
 import type { VinylWithGenre } from "#/db/types";
 import { getUserVinylStatesOptions } from "#/queries/user-vinyl/query-options";
 import { getVinylBaseOnGenreOptions } from "#/queries/vinyl/query-options";
@@ -20,25 +20,23 @@ export const Route = createFileRoute("/_appLayout/home/$genreTitle")({
 function RouteComponent() {
   const { genreTitle } = Route.useParams();
   const vinylBasedOnGenreData = useSuspenseQuery(getVinylBaseOnGenreOptions(genreTitle));
-  const statesData = useSuspenseQuery(
-    getUserVinylStatesOptions(vinylBasedOnGenreData.data.map((vinyl) => vinyl.vinyl.id)),
-  );
-  const statesByVinylId = new Map(statesData.data.map((state) => [state.vinylId, state]));
 
   return (
-    <div className="mt-4 flex flex-col space-y-2">
+    <div className="w-full mt-4 flex flex-col gap-2 flex-1 shrink-0">
       {vinylBasedOnGenreData.data.map((vinylBasedOnGenre) => (
         <div key={vinylBasedOnGenre.vinyl.id}>
           {vinylBasedOnGenre.vinyl.title && (
-            <Link to="/database/vinyl/$vinylTitle" params={{ vinylTitle: vinylBasedOnGenre.vinyl.title }}>
-              <VinylCard
-                id={vinylBasedOnGenre.vinyl.id}
-                artist={vinylBasedOnGenre.vinyl.artist}
-                name={vinylBasedOnGenre.vinyl.name}
-                genre={vinylBasedOnGenre.genre}
-                status={statesByVinylId.get(vinylBasedOnGenre.vinyl.id)?.status ?? null}
-                favorite={statesByVinylId.get(vinylBasedOnGenre.vinyl.id)?.favorite ?? false}
-              />
+            <Link
+              to="/database/vinyl/$vinylTitle"
+              params={{ vinylTitle: vinylBasedOnGenre.vinyl.title }}
+              className="min-w-20"
+            >
+              <VinylCard id={vinylBasedOnGenre.vinyl.id}>
+                <VinylCardHeader>
+                  <VinylCardTitle>{vinylBasedOnGenre.vinyl.name}</VinylCardTitle>
+                  <VinylCardDescription>{vinylBasedOnGenre.vinyl.artist}</VinylCardDescription>
+                </VinylCardHeader>
+              </VinylCard>
             </Link>
           )}
         </div>

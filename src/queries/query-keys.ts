@@ -13,6 +13,7 @@ export const queryKeys = {
   },
   user: {
     one: (username: string) => ["user", username] as const,
+    all: () => ["users"] as const,
   },
   userVinyl: {
     status: (userId: string) => ["userVinyl", "status", userId] as const,
