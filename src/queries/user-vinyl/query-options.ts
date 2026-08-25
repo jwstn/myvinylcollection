@@ -3,6 +3,7 @@ import type { VinylStatus } from "#/db/types";
 import { queryKeys } from "#/queries/query-keys";
 import {
   getUserFavoriteVinylsFn,
+  getUserVinylCountByStatusFn,
   // getUserProfileCollectionFn,
   getUserVinylFavoriteFn,
   getUserVinylStatesFn,
@@ -55,6 +56,14 @@ export function getUserVinylStatesOptions(vinylIds: string[]) {
   return queryOptions({
     queryKey: queryKeys.userVinyl.states(vinylIds),
     queryFn: () => getUserVinylStatesFn({ data: { vinylIds } }),
+    staleTime: 5 * 1000,
+  });
+}
+
+export function getUserVinylCountByStatusOptions(userId: string, status: "collected" | "wishlist" | "ordered") {
+  return queryOptions({
+    queryKey: queryKeys.userVinyl.countByStatus(userId, status),
+    queryFn: () => getUserVinylCountByStatusFn({ data: { userId, status } }),
     staleTime: 5 * 1000,
   });
 }

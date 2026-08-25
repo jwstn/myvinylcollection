@@ -1,4 +1,4 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { Effect, Schema } from "effect";
 import * as Context from "effect/Context";
 import * as Layer from "effect/Layer";
@@ -49,6 +49,7 @@ interface Interface {
     userId: string,
     vinylIds: string[],
   ) => Effect.Effect<Array<{ vinylId: string; status: VinylStatus | null; favorite: boolean }>, GeneralUserVinylError>;
+  readonly getUserVinylCountByStatus: (userId: string, status: VinylStatus) => Effect.Effect<number, never, never>;
 }
 
 class Service extends Context.Service<Service, Interface>()("myvinylcollection/services/user-vinyl/UserVinylService") {}
@@ -126,6 +127,32 @@ const layer = Layer.effect(
           }),
           transientRetry,
         ),
+    );
+
+    const countVinylByStatus = Effect.fn("UserVinyl.countVinylByStatus")((userId: string, status: VinylStatus) => {
+      return Effect.gen(function* () {
+        const result = yield* Effect.tryPromise(() =>
+          db
+            .select({ count: count() })
+            .from(userVinyl)
+            .where(and(eq(userVinyl.userId, userId), eq(userVinyl.status, status))),
+        );
+        return result;
+      }).pipe(
+        Effect.catchTag("UnknownError", () => Effect.succeed([{ count: 0 }])),
+        Effect.tap((value) => Effect.log("This the count of the", status, ": ", value)),
+        Effect.map((value) => value.flatMap((v) => v.count)),
+      );
+    });
+
+    const getUserVinylCountByStatus = Effect.fn("UserVinyl.getUserVinylCountByStatus")(
+      (userId: string): Effect.Effect<number, never> =>
+        Effect.gen(function* () {
+          const status = ["collected", "ordered", "wishlist"];
+          const countByStatus = Effect.all(status.map((s) => countVinylByStatus(userId, s));
+          console.log(yield* countByStatus);
+          return yield* Effect.succeed(0);
+        }),
     );
 
     const getVinylCollectionByStatus = Effect.fn("UserVinyl.GetVinylCollectionByStatus")(
@@ -370,6 +397,7 @@ const layer = Layer.effect(
       getFavorite,
       getFavoriteVinyls,
       getVinylStates,
+      getUserVinylCountByStatus,
     });
   }),
 );

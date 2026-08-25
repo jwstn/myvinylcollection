@@ -87,6 +87,18 @@ export const getUserVinylsByStatusFn = createServerFn({ method: "GET" })
     );
   });
 
+export const getUserVinylCountByStatusFn = createServerFn({ method: "GET" })
+  .middleware([effectRuntimeMiddleware])
+  .validator(GetUserVinylsByStatusSchema)
+  .handler(async ({ data, context }) => {
+    return await context.runEffect(
+      Effect.gen(function* () {
+        const userVinylService = yield* UserVinylService;
+        return yield* userVinylService.getUserVinylCountByStatus(data.userId, data.status);
+      }),
+    );
+  });
+
 const GetUserVinylFavoriteSchema = z.object({
   vinylId: z.string(),
 });

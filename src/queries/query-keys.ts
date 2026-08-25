@@ -25,6 +25,8 @@ export const queryKeys = {
     favorites: (userId: string) => ["userVinyl", "favorites", userId] as const,
     collectionByStatus: (userId: string, status: "collected" | "wishlist" | "ordered") =>
       ["userVinyl", "collectionByStatus", userId, status] as const,
+    countByStatus: (userId: string, status: "collected" | "wishlist" | "ordered") =>
+      ["userVinyl", "countByStatus", userId, status] as const,
     states: (vinylIds: string[]) => ["userVinyl", "states", vinylIds] as const,
   },
   session: {

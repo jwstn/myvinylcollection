@@ -16,7 +16,10 @@ import {
 import type { User } from "#/db/types";
 import { cn } from "#/lib/utils";
 import { getUserQueryOptions } from "#/queries/user/query-options";
-import { getVinylCollectionByStatusOptions } from "#/queries/user-vinyl/query-options";
+import {
+  getUserVinylCountByStatusOptions,
+  getVinylCollectionByStatusOptions,
+} from "#/queries/user-vinyl/query-options";
 
 export const Route = createFileRoute("/_appLayout/profile/$username")({
   validateSearch: zodValidator(
@@ -33,6 +36,7 @@ export const Route = createFileRoute("/_appLayout/profile/$username")({
       const [user] = context.queryClient.getQueryData<User[]>(userOptions.queryKey) ?? [];
       if (user) {
         await context.queryClient.ensureQueryData(getVinylCollectionByStatusOptions(user.id, deps.collectionStatus));
+        await context.queryClient.ensureQueryData(getUserVinylCountByStatusOptions(user.id, deps.collectionStatus));
       }
     }),
   component: RouteComponent,
@@ -45,7 +49,10 @@ function RouteComponent() {
   } = useSuspenseQuery(getUserQueryOptions(params.username));
   const { collectionStatus } = Route.useLoaderDeps();
 
-  const userVinylByStatusData = useSuspenseQuery(getVinylCollectionByStatusOptions(user.id, collectionStatus));
+  const { data: userVinylByStatusData } = useSuspenseQuery(
+    getVinylCollectionByStatusOptions(user.id, collectionStatus),
+  );
+  const { data: userVinylCount } = useSuspenseQuery(getUserVinylCountByStatusOptions(user.id, collectionStatus));
 
   return (
     <div className="size-full flex flex-col space-y-4 mt-4">
@@ -104,7 +111,7 @@ function RouteComponent() {
                 <DiscAlbumIcon className="size-4" />
                 Collected
               </span>
-              <span className="tabular-nums">undefined</span>
+              <span className="tabular-nums">{JSON.stringify(userVinylCount)}</span>
             </Link>
             <Link
               to="/profile/$username"
@@ -116,7 +123,7 @@ function RouteComponent() {
                 <BookmarkIcon className="size-4" />
                 Wishlist
               </span>
-              <span className="tabular-nums">undefined</span>
+              <span className="tabular-nums">{JSON.stringify(userVinylCount)}</span>
             </Link>
             <Link
               to="/profile/$username"
@@ -128,15 +135,15 @@ function RouteComponent() {
                 <PackageIcon className="size-4" />
                 Ordered
               </span>
-              <span className="tabular-nums">undefined</span>
+              <span className="tabular-nums">{JSON.stringify(userVinylCount)}</span>
             </Link>
           </nav>
           <div className="min-w-0 flex-1">
-            {userVinylByStatusData.data.length === 0 && <EmptyState status={collectionStatus} />}
+            {userVinylByStatusData.length === 0 && <EmptyState status={collectionStatus} />}
 
             <div className="flex flex-row flex-wrap gap-2 flex-1 shrink-0">
-              {userVinylByStatusData.data.length !== 0 &&
-                userVinylByStatusData.data.map((vinyl) => (
+              {userVinylByStatusData.length !== 0 &&
+                userVinylByStatusData.map((vinyl) => (
                   <CollectionGrid key={vinyl.id} vinyl={vinyl} status={collectionStatus} />
                 ))}
             </div>
