@@ -149,7 +149,7 @@ const layer = Layer.effect(
       (userId: string): Effect.Effect<number, never> =>
         Effect.gen(function* () {
           const status = ["collected", "ordered", "wishlist"];
-          const countByStatus = Effect.all(status.map((s) => countVinylByStatus(userId, s));
+          const countByStatus = Effect.all(status.map((s) => countVinylByStatus(userId, s)));
           console.log(yield* countByStatus);
           return yield* Effect.succeed(0);
         }),
