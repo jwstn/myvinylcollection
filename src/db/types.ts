@@ -53,3 +53,8 @@ export const STATUS_LABELS: Record<VinylStatus, string> = {
 export function isVinylStatus(value: string): value is VinylStatus {
   return (VINYL_STATUSES as readonly string[]).includes(value);
 }
+
+export type UserVinylCountByStatus = {
+  count: number;
+  status: VinylStatus;
+}[];

@@ -9,7 +9,7 @@ import {
   UserVinylNotFoundError,
 } from "#/db/errors";
 import { userVinyl } from "#/db/schema";
-import { isVinylStatus, type VinylStatus } from "#/db/types";
+import { isVinylStatus, type UserVinylCountByStatus, type VinylStatus } from "#/db/types";
 import { UserId, VinylId } from "#/services/branded";
 import { Database } from "#/services/database";
 import { transientRetry } from "#/services/retry";
@@ -49,7 +49,10 @@ interface Interface {
     userId: string,
     vinylIds: string[],
   ) => Effect.Effect<Array<{ vinylId: string; status: VinylStatus | null; favorite: boolean }>, GeneralUserVinylError>;
-  readonly getUserVinylCountByStatus: (userId: string, status: VinylStatus) => Effect.Effect<number, never, never>;
+  readonly getUserVinylCountByStatus: (
+    userId: string,
+    status: VinylStatus,
+  ) => Effect.Effect<UserVinylCountByStatus, never, never>;
 }
 
 class Service extends Context.Service<Service, Interface>()("myvinylcollection/services/user-vinyl/UserVinylService") {}
@@ -141,17 +144,16 @@ const layer = Layer.effect(
       }).pipe(
         Effect.catchTag("UnknownError", () => Effect.succeed([{ count: 0 }])),
         Effect.tap((value) => Effect.log("This the count of the", status, ": ", value)),
-        Effect.map((value) => value.flatMap((v) => v.count)),
+        Effect.map((value) => value.flatMap((v) => ({ count: v.count, status }))),
       );
     });
 
     const getUserVinylCountByStatus = Effect.fn("UserVinyl.getUserVinylCountByStatus")(
-      (userId: string): Effect.Effect<number, never> =>
+      (userId: string): Effect.Effect<UserVinylCountByStatus, never> =>
         Effect.gen(function* () {
           const status = ["collected", "ordered", "wishlist"];
           const countByStatus = Effect.all(status.map((s) => countVinylByStatus(userId, s)));
-          console.log(yield* countByStatus);
-          return yield* Effect.succeed(0);
+          return yield* countByStatus.pipe(Effect.map((value) => value.flatMap((v) => ({ ...v[0] }))));
         }),
     );
 

@@ -53,7 +53,6 @@ function RouteComponent() {
     getVinylCollectionByStatusOptions(user.id, collectionStatus),
   );
   const { data: userVinylCount } = useSuspenseQuery(getUserVinylCountByStatusOptions(user.id, collectionStatus));
-
   return (
     <div className="size-full flex flex-col space-y-4 mt-4">
       <div className="inline-flex items-center justify-between">
@@ -111,7 +110,9 @@ function RouteComponent() {
                 <DiscAlbumIcon className="size-4" />
                 Collected
               </span>
-              <span className="tabular-nums">{JSON.stringify(userVinylCount)}</span>
+              <span className="tabular-nums">
+                {userVinylCount.filter((value) => value.status === "collected")[0].count}
+              </span>
             </Link>
             <Link
               to="/profile/$username"
@@ -123,7 +124,7 @@ function RouteComponent() {
                 <BookmarkIcon className="size-4" />
                 Wishlist
               </span>
-              <span className="tabular-nums">{JSON.stringify(userVinylCount)}</span>
+              {userVinylCount.filter((value) => value.status === "wishlist")[0].count}
             </Link>
             <Link
               to="/profile/$username"
@@ -135,7 +136,7 @@ function RouteComponent() {
                 <PackageIcon className="size-4" />
                 Ordered
               </span>
-              <span className="tabular-nums">{JSON.stringify(userVinylCount)}</span>
+              {userVinylCount.filter((value) => value.status === "ordered")[0].count}
             </Link>
           </nav>
           <div className="min-w-0 flex-1">
